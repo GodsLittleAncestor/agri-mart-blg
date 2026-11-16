@@ -1,0 +1,11 @@
+arrow==1.2.3
+Flask==2.2.3
+Flask_Cors==3.0.10
+flask_sqlalchemy==3.0.3
+matplotlib==3.5.3
+numpy==1.18.1
+pandas==1.1.5
+PyMySQL==1.1.0
+scikit_learn==1.0.2
+scipy==1.7.3
+statsmodels==0.13.2
