@@ -103,6 +103,12 @@ public class SeasonService {
         if (slot.getDepositRate() == null) {
             slot.setDepositRate(new BigDecimal("0.20"));
         }
+        if (slot.getUnit() == null || slot.getUnit().isBlank()) {
+            slot.setUnit("份");
+        }
+        if (slot.getPriceRef() == null) {
+            throw new BusinessException("请填写参考单价");
+        }
         slotMapper.insert(slot);
         return slot.getSlotId();
     }

@@ -27,7 +27,7 @@
          quota, sold, deposit_rate, price_ref, unit, farmer_name, remark, status)
         VALUES
         (#{slotNo}, #{productName}, #{category}, #{origin}, #{orderId}, #{slotOpen}, #{slotClose},
-         #{shipStart}, #{quota}, 0, #{depositRate}, #{priceRef}, #{unit}, #{farmerName}, #{remark}, 1)
+         #{shipStart}, #{quota}, 0, #{depositRate}, #{priceRef}, COALESCE(#{unit}, '份'), #{farmerName}, #{remark}, 1)
     </insert>
 
     <update id="update">

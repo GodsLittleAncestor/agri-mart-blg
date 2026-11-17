@@ -41,8 +41,10 @@ public class WebConfig implements WebMvcConfigurer {
         registry.addInterceptor(authInterceptor)
                 .addPathPatterns("/api/**")
                 .excludePathPatterns(
-                        "/api/auth/**",
-                        "/api/bank/auth/**",
+                        // 只放行登录/注册；/api/auth/me 需要拦截器解析 token，不能整体放行
+                        "/api/auth/login",
+                        "/api/auth/register",
+                        "/api/bank/auth/login",
                         "/api/market/**",
                         "/api/public/**",
                         "/api/trace/view/**",
