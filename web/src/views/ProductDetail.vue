@@ -78,7 +78,9 @@
 
         <!-- 农户卡 -->
         <div v-if="farmer" class="block farmer-card">
-          <el-avatar :size="52">{{ (farmer.realName || farmer.farmerName).slice(0, 1) }}</el-avatar>
+          <el-avatar :size="52" :src="farmerUser?.avatar">
+            {{ (farmer.realName || farmer.farmerName).slice(0, 1) }}
+          </el-avatar>
           <div class="farmer-info">
             <div class="farmer-name">
               {{ farmer.realName || farmer.farmerName }}
@@ -110,6 +112,7 @@ const product = ref({})
 const slot = ref(null)
 const trace = ref(null)
 const farmer = ref(null)
+const farmerUser = ref(null)
 const count = ref(1)
 const loading = ref(true)
 
@@ -181,6 +184,7 @@ onMounted(async () => {
     trace.value = tr.data
     const home = await get('/api/farmer/home/' + product.value.ownName).catch(() => ({ data: null }))
     farmer.value = home.data?.profile || null
+    farmerUser.value = home.data?.user || null
   } finally {
     loading.value = false
   }

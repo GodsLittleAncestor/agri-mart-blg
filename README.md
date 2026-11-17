@@ -23,6 +23,7 @@ agri-mart-blg/
 │   ├── 01_base.sql           原有 16 张表 + 测试数据
 │   ├── 02_ext_tables.sql     扩展 10 张表 + 2 个字段（溯源/时令/资质/主页/营养）
 │   ├── 03_seed_demo.sql      演示数据（账号、档期、批次、作品、营养库等）
+│   ├── 04_images.sql         把商品图/头像/封面/节点图指向 upload 目录
 │   └── tb_price.sql          价格预测数据集（可选，20 万条）
 ├── server/                   Spring Boot 主站后端（端口 9090）
 │   └── src/main/java/com/qst/crop/
@@ -39,6 +40,7 @@ agri-mart-blg/
 │       ├── layout/           PC 布局 / 后台布局
 │       ├── views/            16 个页面
 │       └── router/           路由与登录守卫
+├── upload/                   演示图片（商品图、头像、主页封面、溯源节点图）
 ├── bank-web/                 银行端前端（独立应用，端口 5174，只看本行申请）
 ├── python/                   价格预测 / 融资推荐（扩展，可选启动）
 └── docs/                     方案与可行性报告
@@ -62,6 +64,7 @@ net start MySQL80
 mysql -uroot -proot < sql\01_base.sql
 mysql -uroot -proot < sql\02_ext_tables.sql
 mysql -uroot -proot < sql\03_seed_demo.sql
+mysql -uroot -proot < sql\04_images.sql
 mysql -uroot -proot rongxiaotong < sql\tb_price.sql
 ```
 
@@ -192,3 +195,24 @@ GET  /api/admin/dashboard | /todo       管理后台
 
 - 开发阶段曾用项目内的独立 MySQL 实例（`.mysql-data`，端口 3307）做联调，现已切回系统 MySQL（3306，`root/root`）；该目录已删除，不影响运行。
 - 接口冒烟测试覆盖 32 项（公开接口 17、鉴权接口 12、安全隔离 3），全部通过。
+
+
+## 十、图片素材
+
+演示图片已从实训包 `项目素材（学生用）\前端图片素材` 里挑选并放进 `upload/`：
+
+| 目录 | 内容 |
+| --- | --- |
+| `upload/product/` | 4 个在售商品的实拍图（竹林、采茶、水果） |
+| `upload/avatar/` | 农户/买家的头像 |
+| `upload/banner/` | 首页 banner、农户主页封面 |
+| `upload/feed/` | 作品封面 |
+| `upload/trace/` | 溯源节点配图 |
+
+图片通过 `app.upload-path` 映射，访问方式是 `http://localhost:9090/upload/...`。
+**换电脑时只需改 `application.yml` 里这一行**：
+
+```yaml
+app:
+  upload-path: C:/Users/LHxHL/Desktop/agri-mart-blg/upload   # 改成你的路径
+```

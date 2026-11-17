@@ -28,6 +28,7 @@ public class TraceService {
     private final TraceNodeMapper nodeMapper;
     private final ProductMapper productMapper;
     private final FarmerProfileMapper farmerMapper;
+    private final com.qst.crop.mapper.UserMapper userMapper;
 
     /** 六个必填节点 */
     public static final List<String> REQUIRED_TYPES =
@@ -58,6 +59,7 @@ public class TraceService {
         result.put("batch", batch);
         result.put("nodes", fillNodeNames(nodes));
         result.put("farmer", farmerMapper.selectByFarmerName(batch.getFarmerName()));
+        result.put("farmerUser", userMapper.selectByUserName(batch.getFarmerName()));
         result.put("product", batch.getOrderId() == null ? null : productMapper.selectById(batch.getOrderId()));
         result.put("timeline", buildTimeline(nodes));
         return result;
@@ -74,6 +76,7 @@ public class TraceService {
         result.put("batch", batch);
         result.put("nodes", fillNodeNames(nodes.subList(0, Math.min(3, nodes.size()))));
         result.put("farmer", farmerMapper.selectByFarmerName(batch.getFarmerName()));
+        result.put("farmerUser", userMapper.selectByUserName(batch.getFarmerName()));
         result.put("nodeTotal", nodes.size());
         return result;
     }

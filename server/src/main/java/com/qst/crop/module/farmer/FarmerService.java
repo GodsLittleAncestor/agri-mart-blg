@@ -145,6 +145,7 @@ public class FarmerService {
     public Map<String, Object> home(String farmerName) {
         Map<String, Object> result = new LinkedHashMap<>();
         result.put("profile", profileMapper.selectByFarmerName(farmerName));
+        result.put("user", userMapper.selectByUserName(farmerName));
         List<Order> products = productMapper.selectByFarmer(farmerName);
         result.put("products", products);
         result.put("productCount", products.size());

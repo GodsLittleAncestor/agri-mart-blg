@@ -43,8 +43,8 @@ pagehelper:
   params: count=countSql
 
 app:
-  # 上传文件根目录，换成自己电脑上的路径
-  upload-path: D:/agri-mart/upload
+  # 上传文件根目录（项目内的 upload 目录，已放好演示图片）
+  upload-path: C:/Users/LHxHL/Desktop/agri-mart-blg/upload
   # 静态资源访问前缀，与前端拼图片地址用
   upload-url-prefix: /upload
   jwt:

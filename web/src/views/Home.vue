@@ -1,6 +1,6 @@
 <template>
   <div class="page">
-    <section class="hero">
+    <section class="hero" :style="heroStyle">
       <div class="hero-text">
         <div class="kicker">按季上架 · 定金锁份额</div>
         <h1>现在这个季节，该吃什么</h1>
@@ -65,6 +65,12 @@ const router = useRouter()
 const list = ref([])
 const products = ref([])
 const loading = ref(true)
+const heroStyle = {
+  backgroundImage:
+    'linear-gradient(120deg, rgba(24,49,34,0.92), rgba(47,158,68,0.72)), url(/upload/banner/home.png)',
+  backgroundSize: 'cover',
+  backgroundPosition: 'center'
+}
 
 function soldPercent(item) {
   return Math.min(100, Math.round((item.slot.sold / Math.max(item.slot.quota, 1)) * 100))

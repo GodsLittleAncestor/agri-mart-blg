@@ -29,7 +29,9 @@
           <div class="card">
             <div class="side-title">种植者</div>
             <div v-if="data.farmer" class="farmer">
-              <el-avatar :size="44">{{ (data.farmer.realName || '').slice(0, 1) }}</el-avatar>
+              <el-avatar :size="44" :src="data.farmerUser?.avatar">
+                {{ (data.farmer.realName || '').slice(0, 1) }}
+              </el-avatar>
               <div>
                 <div class="name">
                   {{ data.farmer.realName }}

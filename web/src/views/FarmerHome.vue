@@ -5,7 +5,9 @@
     </div>
 
     <div class="profile card">
-      <el-avatar :size="72" class="avatar">{{ (profile?.realName || name).slice(0, 1) }}</el-avatar>
+      <el-avatar :size="72" class="avatar" :src="avatarUrl">
+        {{ (profile?.realName || name).slice(0, 1) }}
+      </el-avatar>
       <div class="info">
         <div class="name">
           {{ profile?.realName || name }}
@@ -63,10 +65,12 @@ const route = useRoute()
 const store = useStore()
 const name = route.params.name
 const profile = ref(null)
+const homeUser = ref(null)
 const products = ref([])
 const posts = ref([])
 const tab = ref('posts')
 const loading = ref(true)
+const avatarUrl = computed(() => homeUser.value?.avatar || '')
 
 const isSelf = computed(() => store.state.user?.userName === name)
 
@@ -77,6 +81,7 @@ onMounted(async () => {
       get('/api/feed/list', { pageNum: 1, pageSize: 12, farmerName: name })
     ])
     profile.value = home.data?.profile
+    homeUser.value = home.data?.user || null
     products.value = home.data?.products || []
     posts.value = feed.data?.list || []
   } finally {
