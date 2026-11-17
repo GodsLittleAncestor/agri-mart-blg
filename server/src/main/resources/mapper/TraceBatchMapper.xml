@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qst.crop.mapper.TraceBatchMapper">
+
+    <select id="selectByBatchNo" resultType="com.qst.crop.entity.TraceBatch">
+        SELECT * FROM tb_trace_batch WHERE batch_no = #{batchNo}
+    </select>
+
+    <select id="selectByOrderId" resultType="com.qst.crop.entity.TraceBatch">
+        SELECT * FROM tb_trace_batch WHERE order_id = #{orderId} LIMIT 1
+    </select>
+
+    <select id="selectById" resultType="com.qst.crop.entity.TraceBatch">
+        SELECT * FROM tb_trace_batch WHERE batch_id = #{batchId}
+    </select>
+
+    <select id="selectByFarmer" resultType="com.qst.crop.entity.TraceBatch">
+        SELECT * FROM tb_trace_batch WHERE farmer_name = #{farmerName} ORDER BY create_time DESC
+    </select>
+
+    <select id="selectByStatus" resultType="com.qst.crop.entity.TraceBatch">
+        SELECT * FROM tb_trace_batch
+        <where>
+            <if test="status != null">status = #{status}</if>
+        </where>
+        ORDER BY submit_time ASC
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="batchId">
+        INSERT INTO tb_trace_batch
+        (batch_no, order_id, farmer_name, product_name, category, origin, lng, lat, altitude,
+         avg_temp, rainfall, frost_days, climate_note, story, produce_date, shelf_life, status)
+        VALUES
+        (#{batchNo}, #{orderId}, #{farmerName}, #{productName}, #{category}, #{origin}, #{lng},
+         #{lat}, #{altitude}, #{avgTemp}, #{rainfall}, #{frostDays}, #{climateNote}, #{story},
+         #{produceDate}, #{shelfLife}, 0)
+    </insert>
+
+    <update id="update">
+        UPDATE tb_trace_batch
+        <set>
+            <if test="productName != null">product_name = #{productName},</if>
+            <if test="category != null">category = #{category},</if>
+            <if test="origin != null">origin = #{origin},</if>
+            <if test="lng != null">lng = #{lng},</if>
+            <if test="lat != null">lat = #{lat},</if>
+            <if test="altitude != null">altitude = #{altitude},</if>
+            <if test="avgTemp != null">avg_temp = #{avgTemp},</if>
+            <if test="rainfall != null">rainfall = #{rainfall},</if>
+            <if test="frostDays != null">frost_days = #{frostDays},</if>
+            <if test="climateNote != null">climate_note = #{climateNote},</if>
+            <if test="story != null">story = #{story},</if>
+            <if test="produceDate != null">produce_date = #{produceDate},</if>
+            <if test="shelfLife != null">shelf_life = #{shelfLife},</if>
+            update_time = NOW()
+        </set>
+        WHERE batch_id = #{batchId}
+    </update>
+
+    <update id="submit">
+        UPDATE tb_trace_batch SET status = 1, submit_time = NOW(), update_time = NOW()
+        WHERE batch_id = #{batchId} AND status IN (0, 3)
+    </update>
+
+    <update id="audit">
+        UPDATE tb_trace_batch
+           SET status = #{status}, audit_remark = #{auditRemark}, audit_time = NOW(), update_time = NOW()
+         WHERE batch_id = #{batchId} AND status = 1
+    </update>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM tb_trace_batch
+    </select>
+
+    <select id="countByStatus" resultType="int">
+        SELECT COUNT(*) FROM tb_trace_batch WHERE status = #{status}
+    </select>
+</mapper>

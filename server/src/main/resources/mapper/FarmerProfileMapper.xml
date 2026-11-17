@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qst.crop.mapper.FarmerProfileMapper">
+
+    <select id="selectByFarmerName" resultType="com.qst.crop.entity.FarmerProfile">
+        SELECT * FROM tb_farmer_profile WHERE farmer_name = #{farmerName}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO tb_farmer_profile
+        (farmer_name, real_name, phone, origin, land_area, crop_category, years, annual_output,
+         assets, insurance, debt, level, level_score, level_reason, cover_img, bio, cert_status)
+        VALUES
+        (#{farmerName}, #{realName}, #{phone}, #{origin}, #{landArea}, #{cropCategory}, #{years},
+         #{annualOutput}, #{assets}, #{insurance}, #{debt}, #{level}, #{levelScore}, #{levelReason},
+         #{coverImg}, #{bio}, #{certStatus})
+    </insert>
+
+    <update id="update">
+        UPDATE tb_farmer_profile
+        <set>
+            <if test="realName != null">real_name = #{realName},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="origin != null">origin = #{origin},</if>
+            <if test="landArea != null">land_area = #{landArea},</if>
+            <if test="cropCategory != null">crop_category = #{cropCategory},</if>
+            <if test="years != null">years = #{years},</if>
+            <if test="annualOutput != null">annual_output = #{annualOutput},</if>
+            <if test="assets != null">assets = #{assets},</if>
+            <if test="insurance != null">insurance = #{insurance},</if>
+            <if test="debt != null">debt = #{debt},</if>
+            <if test="level != null">level = #{level},</if>
+            <if test="levelScore != null">level_score = #{levelScore},</if>
+            <if test="levelReason != null">level_reason = #{levelReason},</if>
+            <if test="coverImg != null">cover_img = #{coverImg},</if>
+            <if test="bio != null">bio = #{bio},</if>
+            <if test="certStatus != null">cert_status = #{certStatus},</if>
+            update_time = NOW()
+        </set>
+        WHERE farmer_name = #{farmerName}
+    </update>
+
+    <update id="updateCert">
+        UPDATE tb_farmer_profile SET cert_status = #{certStatus}, audit_remark = #{auditRemark},
+               update_time = NOW()
+        WHERE farmer_name = #{farmerName}
+    </update>
+
+    <select id="selectList" resultType="com.qst.crop.entity.FarmerProfile">
+        SELECT * FROM tb_farmer_profile
+        <where>
+            <if test="certStatus != null">AND cert_status = #{certStatus}</if>
+            <if test="level != null and level != ''">AND level = #{level}</if>
+        </where>
+        ORDER BY update_time DESC
+    </select>
+</mapper>

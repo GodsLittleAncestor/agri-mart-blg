@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qst.crop.mapper.PresaleOrderMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="presaleId">
+        INSERT INTO tb_presale_order
+        (presale_no, slot_id, user_name, count, unit_price, total_amount, deposit_amount,
+         balance_amount, pay_status, ship_status, address, remark)
+        VALUES
+        (#{presaleNo}, #{slotId}, #{userName}, #{count}, #{unitPrice}, #{totalAmount},
+         #{depositAmount}, #{balanceAmount}, 0, 0, #{address}, #{remark})
+    </insert>
+
+    <select id="selectById" resultType="com.qst.crop.entity.PresaleOrder">
+        SELECT * FROM tb_presale_order WHERE presale_id = #{presaleId}
+    </select>
+
+    <select id="selectByNo" resultType="com.qst.crop.entity.PresaleOrder">
+        SELECT * FROM tb_presale_order WHERE presale_no = #{presaleNo}
+    </select>
+
+    <select id="selectByUser" resultType="com.qst.crop.entity.PresaleOrder">
+        SELECT * FROM tb_presale_order WHERE user_name = #{userName} ORDER BY create_time DESC
+    </select>
+
+    <select id="selectBySlot" resultType="com.qst.crop.entity.PresaleOrder">
+        SELECT * FROM tb_presale_order WHERE slot_id = #{slotId} ORDER BY create_time DESC
+    </select>
+
+    <update id="updatePayStatus">
+        UPDATE tb_presale_order
+           SET pay_status = #{payStatus},
+               order_id = COALESCE(#{orderId}, order_id),
+               update_time = NOW()
+         WHERE presale_id = #{presaleId}
+    </update>
+
+    <update id="updateShipStatus">
+        UPDATE tb_presale_order SET ship_status = #{shipStatus}, update_time = NOW()
+        WHERE presale_id = #{presaleId}
+    </update>
+
+    <!-- 超过上市日 7 天仍未付尾款，关闭预定并释放份额 -->
+    <update id="closeExpired">
+        UPDATE tb_presale_order p
+          JOIN tb_season_slot s ON s.slot_id = p.slot_id
+           SET p.pay_status = 3, p.update_time = NOW()
+         WHERE p.pay_status = 1
+           AND NOW() &gt; DATE_ADD(s.ship_start, INTERVAL 7 DAY)
+    </update>
+
+    <select id="countByUser" resultType="int">
+        SELECT COUNT(*) FROM tb_presale_order WHERE user_name = #{userName}
+    </select>
+
+    <select id="countBySlot" resultType="map">
+        SELECT s.product_name AS name, COUNT(*) AS value
+          FROM tb_presale_order p JOIN tb_season_slot s ON s.slot_id = p.slot_id
+         GROUP BY s.product_name ORDER BY value DESC LIMIT 10
+    </select>
+</mapper>

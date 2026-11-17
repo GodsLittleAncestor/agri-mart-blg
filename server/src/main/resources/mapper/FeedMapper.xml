@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qst.crop.mapper.FeedMapper">
+
+    <sql id="published">status = 1</sql>
+
+    <select id="selectPage" resultType="com.qst.crop.entity.FeedPost">
+        SELECT * FROM tb_feed_post
+        <where>
+            <include refid="published"/>
+            <if test="farmerName != null and farmerName != ''">AND farmer_name = #{farmerName}</if>
+            <if test="keyword != null and keyword != ''">
+                AND (title LIKE CONCAT('%', #{keyword}, '%') OR content LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="selectById" resultType="com.qst.crop.entity.FeedPost">
+        SELECT * FROM tb_feed_post WHERE post_id = #{postId}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="postId">
+        INSERT INTO tb_feed_post
+        (farmer_name, title, content, media_type, cover, video_url, images, status)
+        VALUES
+        (#{farmerName}, #{title}, #{content}, #{mediaType}, #{cover}, #{videoUrl}, #{images}, 1)
+    </insert>
+
+    <update id="update">
+        UPDATE tb_feed_post
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="cover != null">cover = #{cover},</if>
+            <if test="videoUrl != null">video_url = #{videoUrl},</if>
+            <if test="images != null">images = #{images},</if>
+            update_time = NOW()
+        </set>
+        WHERE post_id = #{postId}
+    </update>
+
+    <update id="offShelf">
+        UPDATE tb_feed_post SET status = 2, update_time = NOW()
+        WHERE post_id = #{postId} AND farmer_name = #{farmerName}
+    </update>
+
+    <update id="incView">
+        UPDATE tb_feed_post SET view_count = view_count + 1 WHERE post_id = #{postId}
+    </update>
+
+    <update id="incLike">
+        UPDATE tb_feed_post SET like_count = like_count + 1 WHERE post_id = #{postId}
+    </update>
+
+    <delete id="deleteProducts">
+        DELETE FROM tb_feed_product WHERE post_id = #{postId}
+    </delete>
+
+    <insert id="insertProduct">
+        INSERT INTO tb_feed_product (post_id, order_id, sort_no) VALUES (#{postId}, #{orderId}, #{sortNo})
+    </insert>
+
+    <select id="selectProducts" resultType="com.qst.crop.entity.FeedProduct">
+        SELECT * FROM tb_feed_product WHERE post_id = #{postId} ORDER BY sort_no
+    </select>
+
+    <select id="selectByFarmer" resultType="com.qst.crop.entity.FeedPost">
+        SELECT * FROM tb_feed_post WHERE farmer_name = #{farmerName} ORDER BY create_time DESC
+    </select>
+
+    <select id="countByFarmer" resultType="int">
+        SELECT COUNT(*) FROM tb_feed_post WHERE farmer_name = #{farmerName} AND status = 1
+    </select>
+</mapper>

@@ -1,168 +1,172 @@
-﻿# agri-mart-BLG　农产品融销一体平台
+# 融销通 · 助农销售平台（agri-mart-BLG）
 
 > 宜宾学院 计算机学院 2024 级秋季实训项目
-> 以数字经济为基础的农产品线上交易市场，打通农户与消费者之间的直连渠道。
+> 技术栈：Spring Boot 3.2.3 + JDK 17 + MyBatis + MySQL 8 + Vue 3 + Vite + Element Plus
+> 架构：B/S，只做 PC 浏览器端
 
 ---
 
-## 一、项目简介
+## 一、现在有什么
 
-平台面向三类用户（普通用户 / 专家 / 管理员）与银行侧机构，提供农产品交易、时令预定、专家咨询、知识百科、在线融资五大业务能力，并用 Python 服务补充「智能融资匹配」与「农产品价格预测」两项智能能力。
+| 层 | 内容 | 状态 |
+| --- | --- | --- |
+| 数据库 | 26 张表（原有 16 + 扩展 10），建表 + 演示数据脚本 | ✅ 脚本完成，需本地执行 |
+| 后端 | 12 个业务模块、约 60 个接口，`mvn compile` 通过 | ✅ 可编译 |
+| 前端 | 16 个页面（时令/商城/详情/溯源/主页/作品/我的/工作台/金融/后台） | ✅ `npm run build` 通过 |
+| 运行时联调 | 需要本地 MySQL 启动后验证 | ⏳ 待执行 |
 
-| 模块 | 主要功能 |
-| --- | --- |
-| 用户 | 注册登录、个人资料、积分与信誉、收货地址、购物车 |
-| 交易 | 销售订单 / 需求订单发布、合作、下单、采购、订单状态流转、支付 |
-| 时令预定 | 农户按产季设档期（开订 / 截止 / 上市）、按节气浏览时令日历、付定金锁定份额、上市前补尾款、开订提醒 |
-| 专家服务 | 在线提问、预约下乡咨询、专家答复 |
-| 知识百科 | 农技文章发布、评论互动 |
-| 融资 | 银行产品展示、贷款申请、银行审批、智能融资匹配（推荐算法） |
-| 扩展 | 农产品价格预测（线性回归 / LSTM / 随机森林） |
-
-> 时令预定的设计背景与规则见 [docs/助农销售平台功能扩展方案-V1.1.docx](docs/助农销售平台功能扩展方案-V1.1.docx) 第五章：农产品按季上市，平台不做「随时下单」，而是按档期放量，农户先拿到订单再组织生产（订单农业）。
-
-## 二、技术架构
-
-| 层 | 技术选型 |
-| --- | --- |
-| 主站后端 `server` | Spring Boot 3.2.3 · JDK 17 · MyBatis · PageHelper · Spring Security + JWT · MySQL 8 · Redis |
-| 主站前端 `web` | Vue 3 · Vite · Element Plus · Vuex · Vue Router · Tailwind CSS |
-| 银行端后端 `bank-server` | Spring Boot · MyBatis · MySQL（独立工程，独立部署） |
-| 银行端前端 `bank-web` | Vue 3 · Vite · Element Plus |
-| 智能服务 `python` | Python 3 · Flask · pandas · scikit-learn / PyTorch |
-
-## 三、目录结构
+## 二、目录结构
 
 ```text
-agri-mart-BLG/
-├── server/                 # 主站后端（Spring Boot）
-│   ├── pom.xml
-│   └── src/main/
-│       ├── java/com/qst/crop/     # 业务代码：controller / service / mapper / entity
-│       └── resources/
-│           ├── application.yml    # 端口 9090，数据库 rongxiaotong
-│           └── mapper/            # MyBatis XML
-├── web/                    # 主站前端（Vue 3）
-│   ├── package.json
-│   ├── vite.config.js
-│   └── src/
-│       ├── api/            # axios 封装
-│       ├── router/         # 路由
-│       ├── store/          # Vuex
-│       ├── views/          # 页面
-│       └── assets/         # 图片 / 字体
-├── bank-server/            # 银行端后端（Spring Boot）
-├── bank-web/               # 银行端前端（Vue 3）
-├── python/
-│   ├── recommend/          # 基于内容的融资推荐算法 + Flask 服务
-│   └── price/              # 农产品价格预测（LR / LSTM / RFR）+ Flask 服务
+agri-mart-blg/
 ├── sql/
-│   ├── rongxiaotong.sql          # 主库结构与测试数据（16 张表）
-│   ├── ext_seasonal_presale.sql  # 时令预定扩展：3 张新表 + 示例档期
-│   └── tb_price.sql              # 农产品历史价格数据（价格预测用）
-└── docs/
-    ├── templates/                # 学院提供的 8 份文档模板 + 日程表 + 答辩 PPT 模板
-    ├── 助农销售平台功能扩展方案-V1.1.docx   # 溯源 / AI 建议 / 时令预定 三块扩展的设计输入
-    └── (交付文档)                # 可行性研究 / 需求规格 / 概要设计 / 详细设计 /
-                                  # 数据库设计 / 测试报告 / 用户手册 / 项目计划书
+│   ├── 01_base.sql           原有 16 张表 + 测试数据
+│   ├── 02_ext_tables.sql     扩展 10 张表 + 2 个字段（溯源/时令/资质/主页/营养）
+│   ├── 03_seed_demo.sql      演示数据（账号、档期、批次、作品、营养库等）
+│   └── tb_price.sql          价格预测数据集（可选，20 万条）
+├── server/                   Spring Boot 主站后端（端口 9090）
+│   └── src/main/java/com/qst/crop/
+│       ├── common/           统一返回、分页、全局异常
+│       ├── config/           跨域、拦截器、静态资源、Jackson
+│       ├── security/         JWT、登录上下文、角色注解
+│       ├── entity/           22 个实体
+│       ├── mapper/           MyBatis 接口（XML + 注解）
+│       └── module/           auth/product/season/trace/farmer/feed/trade/
+│                             finance/nutrition/knowledge/admin/upload
+├── web/                      主站前端（Vue3 + Element Plus）
+│   └── src/
+│       ├── api/              axios 封装（自动带 token、统一错误提示）
+│       ├── layout/           PC 布局 / 后台布局
+│       ├── views/            16 个页面
+│       └── router/           路由与登录守卫
+├── bank-web/                 银行端前端（脚手架，功能已并入主站「贷款审批」页）
+├── python/                   价格预测 / 融资推荐（扩展，可选启动）
+└── docs/                     方案与可行性报告
 ```
 
-## 四、环境准备
+## 三、启动步骤
 
-| 软件 | 版本 | 说明 |
-| --- | --- | --- |
-| JDK | 17 | 编译与运行后端 |
-| Maven | 3.6+ | 建议使用 IDEA 内置的 Maven |
-| Node.js | 22.x | 前端构建 |
-| MySQL | 8.0 | 字符集 utf8mb4 |
-| Redis | 5+ | 主站后端依赖（缓存 / 登录态） |
-| Python | 3.8 ~ 3.10 | 智能服务（价格预测的 LSTM 建议 3.8） |
+### 1. 启动 MySQL
 
-## 五、启动步骤
+Windows 上如果服务没开（需要管理员权限）：
 
-### 1. 初始化数据库
-
-```bash
-mysql -uroot -p < sql/rongxiaotong.sql          # 主库（含测试数据）
-mysql -uroot -p < sql/ext_seasonal_presale.sql  # 时令预定扩展（3 张表 + 示例档期）
-mysql -uroot -p < sql/tb_price.sql              # 价格预测数据集（可选）
+```bat
+net start MySQL80
 ```
 
-> `server/src/main/resources/application.yml` 中数据库账号默认为 `root / 123456`，本机不一致时请自行修改。
+或用「服务」面板启动 `MySQL80`。
 
-### 2. 启动主站后端
+### 2. 导入数据库
 
-```bash
+```bat
+mysql -uroot -p123456 < sql\01_base.sql
+mysql -uroot -p123456 < sql\02_ext_tables.sql
+mysql -uroot -p123456 < sql\03_seed_demo.sql
+```
+
+> `02_ext_tables.sql` 里有 2 个 `ALTER TABLE`，**只能执行一次**；要重跑请先删库重建。
+
+### 3. 启动后端
+
+```bat
 cd server
 mvn spring-boot:run
 ```
 
-默认端口 `9090`，接口文档 <http://localhost:9090/swagger-ui/index.html>。
+启动后接口地址：<http://localhost:9090/api>
 
-### 3. 启动主站前端
+### 4. 启动前端
 
-```bash
+```bat
 cd web
 npm install
 npm run dev
 ```
 
-### 4. 启动银行端
+打开 <http://localhost:5173>
 
-```bash
-cd bank-server && mvn spring-boot:run     # 银行端后端
-cd bank-web && npm install && npm run dev # 银行端前端
-```
+### 5. 演示账号（密码统一 `123456`）
 
-### 5. 启动智能服务（可选）
-
-```bash
-cd python/price && pip install -r requirements.txt && python app.py       # 价格预测 :5000
-cd python/recommend && pip install -r requirements.txt && python app.py   # 融资推荐
-```
-
-## 六、时令预定模块（扩展）
-
-农产品按季上市，平台不做「随时下单」，而是按档期放量：农户先设档期，用户付定金锁份额，上市前补尾款，农户按订单采摘。完整设计见 `docs/助农销售平台功能扩展方案-V1.1.docx` 第五章。
-
-**新增 3 张表**（脚本：`sql/ext_seasonal_presale.sql`）
-
-| 表 | 作用 | 关联 |
+| 账号 | 身份 | 能演示什么 |
 | --- | --- | --- |
-| `tb_season_slot` | 档期：开订 / 截止 / 上市、放量上限、定金比例 | `farmer_name` → `tb_user` |
-| `tb_presale_order` | 预定单：份数、定金、尾款、支付与发货状态 | `slot_id` → 档期；`order_id` → `tb_order` |
-| `tb_season_subscribe` | 开订提醒订阅 | `slot_id` → 档期 |
+| `laoli` | 农户（A 级） | 发布商品、设档期、录溯源节点、发作品 |
+| `wangya` | 农户（B 级） | 同上，含一个待审核批次 |
+| `zhangsan` | 买家 | 预定付定金、补尾款、看营养卡片 |
+| `admin` | 管理员 | 待办中心、审核、看板、贷款审批 |
+| `expert01` | 专家 | 回答问题、写农技文章 |
 
-**必须守住的三条规则**
+## 四、演示动线（答辩照着走）
 
-1. 不超卖：扣减份额用一条带条件的 `update`（见 SQL 尾部示例），受影响行数为 0 即失败，不做「先查再改」。
-2. 不污染主流程：预定单不写入 `tb_order`；尾款结清后才生成正式订单并回填 `order_id`，发货、售后、溯源都走原流程。
-3. 状态由时间驱动：开订前只能订阅提醒，截止后不能下单，上市日自动推尾款通知。
+1. **时令**：首页看档期卡（倒计时、剩余份额）→ 点进商品
+2. **商品详情**：本季档期卡 → 立即预定 → 付定金 → 跳「我的」
+3. **我的**：预定单显示「已定金」→ 补尾款 → 自动生成正式订单
+4. **溯源**：商品详情的「产地溯源」→ 查看完整溯源（地图 + 气候 + 8 节点时间轴）
+5. **农户主页**：作品流 → 作品挂货 → 进商品
+6. **工作台**（`laoli` 登录）：发布商品 → 设档期 → 建溯源批次 → 录 8 个节点 → 提交审核
+7. **后台**（`admin` 登录）：待办中心 → 审核档期 / 批次 / 认证 → 数据看板
+8. **助农金融**：`laoli` 提交贷款申请 → 后台「贷款审批」通过
 
-## 七、协作约定
+## 五、接口一览（主要）
 
-| 项目 | 约定 |
+```text
+POST /api/auth/login | /register        登录、注册
+GET  /api/auth/me                       当前用户
+
+GET  /api/product/list | /detail/{id}   商品列表与详情（公开）
+POST /api/product/publish               农户发布商品
+GET  /api/product/my                    我发布的商品
+
+GET  /api/season/calendar               时令日历（公开）
+GET  /api/season/detail/{id}            档期详情（公开）
+POST /api/season/slot                   农户设档期
+POST /api/season/presale                预定（原子扣减份额）
+POST /api/season/presale/{id}/deposit   付定金
+POST /api/season/presale/{id}/balance   补尾款并转正式订单
+GET  /api/season/my                     我的预定
+POST /api/season/audit                  管理员审核档期
+
+GET  /api/trace/view/{batchNo}          完整溯源（公开）
+GET  /api/trace/summary/{orderId}       详情页摘要（公开）
+POST /api/trace/batch | /node           农户建批次、录节点
+POST /api/trace/batch/{id}/submit       提交审核
+POST /api/trace/audit                   管理员审核
+
+GET  /api/farmer/home/{name}            农户主页（公开）
+POST /api/farmer/profile                提交资质档案并评级
+GET  /api/farmer/recommend              按等级推荐贷款产品
+
+GET  /api/feed/list | /detail/{id}      作品流（公开）
+POST /api/feed/publish                  发布作品（可挂 2 个商品）
+
+GET  /api/cart/list                     购物车
+POST /api/trade/checkout                结算下单
+GET  /api/nutrition/advice/{purchaseId} 营养卡片
+
+GET  /api/finance/products              贷款产品（公开）
+POST /api/finance/apply                 提交贷款申请
+GET  /api/admin/dashboard | /todo       管理后台
+```
+
+## 六、关键设计（答辩口径）
+
+1. **只加表不改表**：原有 16 张表零改动，扩展 10 张表 + 2 个字段，任何一块都能单独回退。
+2. **防超卖靠一条 SQL**：`UPDATE ... SET sold = sold + n WHERE ... AND sold + n <= quota`，影响行数为 0 即失败，不做「先查再改」。
+3. **预定不污染主流程**：预定单独立建表，尾款结清后才生成 `tb_order` 并回填 `order_id`。
+4. **溯源是产地档案**：8 类节点 + 地图 + 气候，农户录入、平台审核；不宣称绝对真实，页面标注内容来源。
+5. **资质等级可解释**：面积 / 年限 / 保险 / 产值 / 负债五项加权，页面能展开评分明细。
+6. **营养数值不交给模型**：先查营养库算数值，再用规则生成文案，输出带免责声明。
+
+## 七、已知简化
+
+| 项 | 简化方式 |
 | --- | --- |
-| 主分支 | `master`，保持随时可运行 |
-| 开发分支 | `feat/<模块名>`（如 `feat/user-login`）、`fix/<问题>`、`docs/<文档名>` |
-| 提交信息 | `feat: 用户登录接口` / `fix: 订单状态判断错误` / `docs: 需求规格说明书` |
-| 合并方式 | 开发分支 → Pull Request → 至少 1 人 review → 合并 master |
-| 提交前 | 确认 `node_modules`、`target`、`.idea` 未被提交（已在 `.gitignore` 中忽略） |
+| 支付 | 模拟支付，点一下即成功，不接支付宝 |
+| 地图 | 产地用渐变占位块展示，未接高德 key（后端预留 `app.map.amap-key`） |
+| 银行端 | 审批功能并入主站后台「贷款审批」，`bank-web` 暂为脚手架 |
+| 图片 | 演示数据用 `/upload/...` 路径，实际文件需自行上传 |
+| 专家预约下乡 | 未实现，只做公开提问 |
 
-## 八、交付物清单
+## 八、文档
 
-1. 需求规格说明书（含需求跟踪矩阵）
-2. 可行性研究报告
-3. 概要设计说明书
-4. 详细设计报告
-5. 数据库设计报告
-6. 测试报告
-7. 用户使用手册
-8. 项目计划书（含项目日程计划表）
-9. 答辩 PPT 与项目总结
-
-## 九、说明
-
-- 本仓库初始结构由实训资料包整理而来：`server` / `web` 仅含框架骨架（统一返回体、跨域配置、异常类、路由与状态管理），业务代码需自行实现。
-- `bank-server` / `bank-web` 为银行端独立工程，需与主站联合调试。
-- 文档请使用 `docs/templates/` 中的学院模板，格式与章节保持与模板一致。
+- `docs/助农销售平台功能扩展方案-V1.1.docx`
+- `C:\Users\LHxHL\Desktop\实训\REMINDER.md`（进度与决策备忘）

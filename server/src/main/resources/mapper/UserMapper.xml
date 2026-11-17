@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qst.crop.mapper.UserMapper">
+
+    <select id="selectByUserName" resultType="com.qst.crop.entity.User">
+        SELECT * FROM tb_user WHERE user_name = #{userName}
+    </select>
+
+    <insert id="insert">
+        INSERT INTO tb_user (user_name, password, nick_name, phone, identity_num, address, role,
+                             create_time, update_time, integral, credit, avatar, real_name, farmer_level)
+        VALUES (#{userName}, #{password}, #{nickName}, #{phone}, #{identityNum}, #{address}, #{role},
+                NOW(), NOW(), 500, 5, #{avatar}, #{realName}, #{farmerLevel})
+    </insert>
+
+    <update id="updatePassword">
+        UPDATE tb_user SET password = #{password}, update_time = NOW() WHERE user_name = #{userName}
+    </update>
+
+    <update id="updateProfile">
+        UPDATE tb_user
+        <set>
+            <if test="nickName != null">nick_name = #{nickName},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="address != null">address = #{address},</if>
+            <if test="avatar != null">avatar = #{avatar},</if>
+            <if test="realName != null">real_name = #{realName},</if>
+            update_time = NOW()
+        </set>
+        WHERE user_name = #{userName}
+    </update>
+
+    <update id="updateFarmerLevel">
+        UPDATE tb_user SET farmer_level = #{level}, update_time = NOW() WHERE user_name = #{userName}
+    </update>
+
+    <select id="selectList" resultType="com.qst.crop.entity.User">
+        SELECT user_name, nick_name, phone, role, integral, credit, farmer_level, avatar, real_name, create_time
+        FROM tb_user
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (user_name LIKE CONCAT('%', #{keyword}, '%') OR nick_name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="role != null and role != ''">
+                AND role = #{role}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM tb_user
+    </select>
+
+    <select id="countByRole" resultType="map">
+        SELECT role AS name, COUNT(*) AS value FROM tb_user GROUP BY role
+    </select>
+</mapper>

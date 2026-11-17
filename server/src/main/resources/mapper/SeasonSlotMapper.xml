@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qst.crop.mapper.SeasonSlotMapper">
+
+    <select id="selectOnSale" resultType="com.qst.crop.entity.SeasonSlot">
+        SELECT * FROM tb_season_slot
+        WHERE status = 2 AND NOW() &lt; slot_close
+        ORDER BY ship_start ASC
+    </select>
+
+    <select id="selectByFarmer" resultType="com.qst.crop.entity.SeasonSlot">
+        SELECT * FROM tb_season_slot WHERE farmer_name = #{farmerName} ORDER BY slot_open DESC
+    </select>
+
+    <select id="selectById" resultType="com.qst.crop.entity.SeasonSlot">
+        SELECT * FROM tb_season_slot WHERE slot_id = #{slotId}
+    </select>
+
+    <select id="selectByNo" resultType="com.qst.crop.entity.SeasonSlot">
+        SELECT * FROM tb_season_slot WHERE slot_no = #{slotNo}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="slotId">
+        INSERT INTO tb_season_slot
+        (slot_no, product_name, category, origin, order_id, slot_open, slot_close, ship_start,
+         quota, sold, deposit_rate, price_ref, unit, farmer_name, remark, status)
+        VALUES
+        (#{slotNo}, #{productName}, #{category}, #{origin}, #{orderId}, #{slotOpen}, #{slotClose},
+         #{shipStart}, #{quota}, 0, #{depositRate}, #{priceRef}, #{unit}, #{farmerName}, #{remark}, 1)
+    </insert>
+
+    <update id="update">
+        UPDATE tb_season_slot
+        <set>
+            <if test="productName != null">product_name = #{productName},</if>
+            <if test="quota != null">quota = #{quota},</if>
+            <if test="slotOpen != null">slot_open = #{slotOpen},</if>
+            <if test="slotClose != null">slot_close = #{slotClose},</if>
+            <if test="shipStart != null">ship_start = #{shipStart},</if>
+            <if test="depositRate != null">deposit_rate = #{depositRate},</if>
+            <if test="priceRef != null">price_ref = #{priceRef},</if>
+            <if test="remark != null">remark = #{remark},</if>
+            update_time = NOW()
+        </set>
+        WHERE slot_id = #{slotId}
+    </update>
+
+    <!-- 防超卖：一条带条件的 update，影响行数为 0 即失败 -->
+    <update id="takeStock">
+        UPDATE tb_season_slot
+           SET sold = sold + #{count}, update_time = NOW()
+         WHERE slot_id = #{slotId}
+           AND status = 2
+           AND NOW() BETWEEN slot_open AND slot_close
+           AND sold + #{count} &lt;= quota
+    </update>
+
+    <update id="releaseStock">
+        UPDATE tb_season_slot
+           SET sold = GREATEST(sold - #{count}, 0), update_time = NOW()
+         WHERE slot_id = #{slotId}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE tb_season_slot SET status = #{status}, audit_remark = #{auditRemark}, update_time = NOW()
+        WHERE slot_id = #{slotId}
+    </update>
+
+    <update id="autoAdvanceStatus">
+        UPDATE tb_season_slot
+           SET status = CASE
+                 WHEN NOW() &gt;= ship_start THEN 4
+                 WHEN sold &gt;= quota THEN 3
+                 ELSE status
+               END,
+               update_time = NOW()
+         WHERE status = 2
+    </update>
+
+    <select id="selectPendingAudit" resultType="com.qst.crop.entity.SeasonSlot">
+        SELECT * FROM tb_season_slot WHERE status = 1 ORDER BY create_time ASC
+    </select>
+</mapper>

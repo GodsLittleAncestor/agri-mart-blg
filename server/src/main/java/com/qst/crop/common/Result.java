@@ -1,65 +1,45 @@
 package com.qst.crop.common;
 
+import lombok.Data;
+
 import java.io.Serializable;
 
+/**
+ * 统一返回体
+ */
+@Data
 public class Result<T> implements Serializable {
-    private boolean flag;    //是否成功
-    private Integer code;    //返回码
-    private String message; //返回消息
-    private T data;          //返回数据
 
-    public Result(boolean flag, Integer code, String message) {
-        this.flag = flag;
-        this.code = code;
-        this.message = message;
-    }
+    private int code;
+    private String message;
+    private T data;
+    private long timestamp = System.currentTimeMillis();
 
-    public Result(boolean flag, Integer code, String message, T data) {
-        this.flag = flag;
+    public Result() {}
+
+    public Result(int code, String message, T data) {
         this.code = code;
         this.message = message;
         this.data = data;
     }
 
-    @Override
-    public String toString() {
-        return "Result{" +
-                "flag=" + flag +
-                ", code=" + code +
-                ", message='" + message + '\'' +
-                ", data=" + data +
-                '}';
+    public static <T> Result<T> ok() {
+        return new Result<>(StatusCode.OK, "操作成功", null);
     }
 
-    public boolean isFlag() {
-        return flag;
+    public static <T> Result<T> ok(T data) {
+        return new Result<>(StatusCode.OK, "操作成功", data);
     }
 
-    public void setFlag(boolean flag) {
-        this.flag = flag;
+    public static <T> Result<T> ok(String message, T data) {
+        return new Result<>(StatusCode.OK, message, data);
     }
 
-    public Integer getCode() {
-        return code;
+    public static <T> Result<T> fail(String message) {
+        return new Result<>(StatusCode.ERROR, message, null);
     }
 
-    public void setCode(Integer code) {
-        this.code = code;
-    }
-
-    public String getMessage() {
-        return message;
-    }
-
-    public void setMessage(String message) {
-        this.message = message;
-    }
-
-    public T getData() {
-        return data;
-    }
-
-    public void setData(T data) {
-        this.data = data;
+    public static <T> Result<T> fail(int code, String message) {
+        return new Result<>(code, message, null);
     }
 }

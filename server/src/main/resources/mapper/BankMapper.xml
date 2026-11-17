@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qst.crop.mapper.BankMapper">
+
+    <select id="selectAll" resultType="com.qst.crop.entity.Bank">
+        SELECT * FROM tb_bank ORDER BY rate ASC
+    </select>
+
+    <select id="selectById" resultType="com.qst.crop.entity.Bank">
+        SELECT * FROM tb_bank WHERE bank_id = #{bankId}
+    </select>
+</mapper>

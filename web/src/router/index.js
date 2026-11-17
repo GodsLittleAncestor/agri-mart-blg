@@ -1,18 +1,52 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import Home from '../views/Home.vue'
 
 const routes = [
   {
-     path: '/',
-    redirect: '/home'
+    path: '/',
+    component: () => import('../layout/PcLayout.vue'),
+    children: [
+      { path: '', redirect: '/home' },
+      { path: 'home', name: 'home', component: () => import('../views/Home.vue'), meta: { title: '时令' } },
+      { path: 'shop', name: 'shop', component: () => import('../views/Shop.vue'), meta: { title: '商城' } },
+      { path: 'product/:id', name: 'product', component: () => import('../views/ProductDetail.vue') },
+      { path: 'trace/:batchNo', name: 'trace', component: () => import('../views/Trace.vue') },
+      { path: 'feed', name: 'feed', component: () => import('../views/Feed.vue'), meta: { title: '内容' } },
+      { path: 'feed/:id', name: 'feedDetail', component: () => import('../views/FeedDetail.vue') },
+      { path: 'farmer/:name', name: 'farmerHome', component: () => import('../views/FarmerHome.vue') },
+      { path: 'mine', name: 'mine', component: () => import('../views/Mine.vue'), meta: { auth: true } },
+      { path: 'workbench', name: 'workbench', component: () => import('../views/Workbench.vue'), meta: { auth: true } },
+      { path: 'finance', name: 'finance', component: () => import('../views/Finance.vue') }
+    ]
   },
-    {
-    path: '/home',
-    component: Home},
-  ]
+  { path: '/login', name: 'login', component: () => import('../views/Login.vue') },
+  { path: '/register', name: 'register', component: () => import('../views/Register.vue') },
+  {
+    path: '/admin',
+    component: () => import('../layout/AdminLayout.vue'),
+    children: [
+      { path: '', redirect: '/admin/dashboard' },
+      { path: 'dashboard', component: () => import('../views/admin/Dashboard.vue') },
+      { path: 'todo', component: () => import('../views/admin/Todo.vue') },
+      { path: 'users', component: () => import('../views/admin/Users.vue') },
+      { path: 'loans', component: () => import('../views/admin/Loans.vue') }
+    ]
+  },
+  { path: '/:pathMatch(.*)*', component: () => import('../views/NotFound.vue') }
+]
+
 const router = createRouter({
   history: createWebHistory(),
-  routes
+  routes,
+  scrollBehavior: () => ({ top: 0 })
 })
 
-export default router 
+router.beforeEach((to, from, next) => {
+  document.title = (to.meta.title ? to.meta.title + ' · ' : '') + '融销通 · 助农销售平台'
+  if (to.meta.auth && !localStorage.getItem('token')) {
+    next({ path: '/login', query: { redirect: to.fullPath } })
+    return
+  }
+  next()
+})
+
+export default router

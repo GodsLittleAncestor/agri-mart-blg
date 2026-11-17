@@ -1,91 +1,35 @@
-import { createStore } from 'vuex'
-
-export default createStore({
+export default {
   state: () => ({
-    role: localStorage.getItem('role') ? JSON.parse(localStorage.getItem('role')) : [],
-    detailData: [],
-    orderId: 0,
-    changedOrderId: 0,
-    changedKnowledgeId: 0,
-    user: '',
-    loginUserNickname: '',
-    loginUserAvatar: '',
-    activeIndex: '1',
-    publishActiveIndex: '1',
-    userActiveIndex: '1-1',
-    token: localStorage.getItem('token') ? localStorage.getItem('token') : '',
-    paymentInfo: '',
-    imgShowRoad: import.meta.env.VITE_APP_Address,  // 注意环境变量访问方式变化
-    fileUploadRoad: import.meta.env.VITE_APP_Address,
-    mutiFile: '',
+    token: localStorage.getItem('token') || '',
+    user: JSON.parse(localStorage.getItem('user') || 'null')
   }),
   getters: {
-    getStorage(state) {
-      if (!state.token) {
-        state.token = localStorage.getItem('token')
-        return state.token
-      }
-      return state.token
-    },
-    isExpert(state) {
-      return state.role.some(item => item.authority === "expert")
-    },
-    isAdmin(state) {
-      return state.role.some(item => item.authority === "admin")
-    },
+    isLogin: (state) => !!state.token,
+    isFarmer: (state) => !!state.user?.farmer,
+    isAdmin: (state) => state.user?.role === 'admin'
   },
   mutations: {
-    updateOrderId(state, value) {
-      state.orderId = value
+    setToken(state, token) {
+      state.token = token || ''
+      if (token) {
+        localStorage.setItem('token', token)
+      } else {
+        localStorage.removeItem('token')
+      }
     },
-    updateDetailData(state, value) {
-      state.detailData = value
-      console.log('state.detailData', state.detailData)
-    },
-    updateChangedOrderId(state, value) {
-      state.changedOrderId = value
-    },
-    updateChangedKnowledgeId(state, value) {
-      state.changedKnowledgeId = value
-    },
-    updateLoginUserNickname(state, value) {
-      console.log('state.loginUserNickname', value, state.loginUserNickname)
-      state.loginUserNickname = value
-    },
-    updateLoginUserAvatar(state, value) {
-      state.loginUserAvatar = value
-    },
-    updateRole(state, value) {
-      state.role = value
-      localStorage.setItem('role', JSON.stringify(value))
-    },
-    updatePaymentInfo(state, value) {
-      state.paymentInfo = value
-    },
-    updateActiveIndex(state, value) {
-      state.activeIndex = value
-    },
-    updatePublishActiveIndex(state, value) {
-      state.publishActiveIndex = value
-    },
-    updateUserActiveIndex(state, value) {
-      state.userActiveIndex = value
-    },
-    setToken(state, value) {
-      state.token = value
-      localStorage.setItem('token', value)
-    },
-    removeStorage(state) {
-      state.token = ''
-      state.role = []
-      localStorage.removeItem('token')
-      localStorage.removeItem('role')
+    setUser(state, user) {
+      state.user = user
+      if (user) {
+        localStorage.setItem('user', JSON.stringify(user))
+      } else {
+        localStorage.removeItem('user')
+      }
     }
   },
   actions: {
-    // 可以在这里添加异步操作
-  },
-  modules: {
-    // 可以在这里添加模块
+    logout({ commit }) {
+      commit('setToken', '')
+      commit('setUser', null)
+    }
   }
-})
+}

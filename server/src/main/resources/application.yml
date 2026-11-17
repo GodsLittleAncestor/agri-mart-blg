@@ -1,51 +1,61 @@
 server:
   port: 9090
+  servlet:
+    context-path: /
+
 spring:
+  application:
+    name: agri-mart-server
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
-    url: jdbc:mysql://localhost:3306/rongxiaotong?serverTimezone=GMT%2B8&useUnicode=true&characterEncodeing=UTF-8&useSSL=false
+    url: jdbc:mysql://localhost:3306/rongxiaotong?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
     username: root
     password: 123456
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 10000
   jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
     time-zone: GMT+8
-  redis:
-    host: localhost
-    port: 6379
+    default-property-inclusion: non_null
   servlet:
     multipart:
       enabled: true
-      max-file-size: 500MB
-      max-request-size: 500MB
-  application:
-    name: uploadService8007
-  web:
-    resources:
-      static-locations: file:${application.upload-path}
+      max-file-size: 100MB
+      max-request-size: 200MB
   mvc:
-    static-path-pattern: file:d:/wangyanan/file/order,file:d:/wangyanan/file/avatar,file:d:/wangyanan/file/video
-application:
-    upload-path: d:/wangyanan/file
+    pathmatch:
+      matching-strategy: ant_path_matcher
 
-# PageHelper 配置
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.qst.crop.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    default-fetch-size: 100
+    default-statement-timeout: 30
+
 pagehelper:
   helper-dialect: mysql
   reasonable: true
   support-methods-arguments: true
   params: count=countSql
 
-#mybatis配置
-mybatis:
-  mapper-locations: classpath:mapper/*.xml
-  configuration:
-    map-underscore-to-camel-case: true
+app:
+  # 上传文件根目录，换成自己电脑上的路径
+  upload-path: D:/agri-mart/upload
+  # 静态资源访问前缀，与前端拼图片地址用
+  upload-url-prefix: /upload
+  jwt:
+    secret: agri-mart-blg-2026-secret-key-please-change-in-production-env
+    expire-hours: 72
+  map:
+    # 高德 Web 服务 key，留空时产地地图返回占位图
+    amap-key: ""
 
-#nginx存放图片的路径
-file:
-  location:
-    directory: /usr/local/learn/docker/nginx/html/
-# 支付宝 appId,私钥，支付宝公钥
-alipay:
-  info:
-    appId:
-    privateKey:
-    alipayPublicKey:
+logging:
+  level:
+    com.qst.crop.mapper: debug
+  pattern:
+    console: "%d{HH:mm:ss.SSS} %-5level [%thread] %logger{36} - %msg%n"
