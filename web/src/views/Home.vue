@@ -129,6 +129,12 @@ onMounted(async () => {
   min-width: 180px;
 }
 
+.hero-card .muted {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 13px;
+  margin-top: 4px;
+}
+
 .hero-num {
   font-size: 48px;
   font-weight: 800;
