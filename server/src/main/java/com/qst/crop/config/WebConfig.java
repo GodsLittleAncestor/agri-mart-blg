@@ -7,7 +7,10 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
+import org.springframework.core.io.ClassPathResource;
+import org.springframework.core.io.Resource;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+import org.springframework.web.servlet.resource.PathResourceResolver;
 
 import java.io.File;
 
@@ -69,5 +72,26 @@ public class WebConfig implements WebMvcConfigurer {
         String path = uploadPath.endsWith(File.separator) ? uploadPath : uploadPath + File.separator;
         registry.addResourceHandler(uploadUrlPrefix + "/**")
                 .addResourceLocations("file:" + path);
+
+        // 前端打包产物放在 classpath:/static 下，单端口访问 http://localhost:9090
+        // 找不到的路径统一回落到 index.html，交给前端路由处理（SPA history 模式）
+        registry.addResourceHandler("/**")
+                .addResourceLocations("classpath:/static/")
+                .resourceChain(true)
+                .addResolver(new PathResourceResolver() {
+                    @Override
+                    protected Resource getResource(String resourcePath, Resource location) throws java.io.IOException {
+                        Resource requested = location.createRelative(resourcePath);
+                        if (requested.exists() && requested.isReadable()) {
+                            return requested;
+                        }
+                        if (resourcePath.startsWith("api/") || resourcePath.startsWith("upload/")
+                                || resourcePath.contains(".")) {
+                            return null;
+                        }
+                        Resource index = new ClassPathResource("static/index.html");
+                        return index.exists() ? index : null;
+                    }
+                });
     }
 }
