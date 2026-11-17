@@ -12,7 +12,7 @@
       <div class="layout">
         <aside class="side">
           <div class="card map-card">
-            <div class="map">
+            <div class="map" :style="mapStyle">
               <div class="pin">◎</div>
               <div class="map-name">{{ data.batch.origin }}</div>
               <div class="muted">坐标 {{ data.batch.lng }}, {{ data.batch.lat }}</div>
@@ -57,6 +57,16 @@
                   <span class="node-title">{{ item.title || '尚未录入' }}</span>
                 </div>
                 <p v-if="item.content" class="node-content">{{ item.content }}</p>
+                <div v-if="item.imageList && item.imageList.length" class="node-imgs">
+                  <el-image
+                    v-for="(img, idx) in item.imageList"
+                    :key="idx"
+                    :src="img"
+                    :preview-src-list="item.imageList"
+                    fit="cover"
+                    class="node-img"
+                  />
+                </div>
               </div>
             </el-timeline-item>
           </el-timeline>
@@ -210,6 +220,20 @@ onMounted(async () => {
 
 .node-title {
   font-weight: 600;
+}
+
+.node-imgs {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.node-img {
+  width: 110px;
+  height: 78px;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: zoom-in;
 }
 
 .node-content {

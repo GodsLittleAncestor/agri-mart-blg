@@ -250,6 +250,9 @@ public class TraceService {
                         item.put("startDate", n.getStartDate());
                         item.put("endDate", n.getEndDate());
                         item.put("content", n.getContent());
+                        item.put("imageList", n.getImages() == null
+                                ? java.util.List.of()
+                                : java.util.List.of(n.getImages().split(",")));
                     });
             timeline.add(item);
         }
