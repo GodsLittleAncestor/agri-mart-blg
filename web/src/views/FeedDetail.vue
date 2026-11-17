@@ -11,7 +11,9 @@
 
         <video v-if="data.post.mediaType === 2 && data.post.videoUrl"
                :src="data.post.videoUrl" controls class="media"></video>
-        <img v-else-if="data.post.cover" :src="data.post.cover" class="media" alt="" />
+        <div v-else class="media media-img">
+          <SmartImage :src="data.post.cover" :placeholder="data.post.title" />
+        </div>
 
         <p class="content">{{ data.post.content }}</p>
 
@@ -36,6 +38,7 @@
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { get } from '../api'
+import SmartImage from '../components/SmartImage.vue'
 
 const route = useRoute()
 const data = ref(null)

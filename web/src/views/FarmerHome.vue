@@ -1,8 +1,7 @@
 <template>
   <div v-loading="loading" class="page">
     <div class="cover">
-      <img v-if="profile?.coverImg" :src="profile.coverImg" alt="" />
-      <div v-else class="cover-fallback">{{ (profile?.origin || '').slice(0, 6) }}</div>
+      <SmartImage :src="profile?.coverImg" :placeholder="profile?.origin || name" />
     </div>
 
     <div class="profile card">
@@ -28,8 +27,7 @@
         <div class="grid">
           <div v-for="p in posts" :key="p.postId" class="post" @click="$router.push('/feed/' + p.postId)">
             <div class="cover-sm">
-              <img v-if="p.cover" :src="p.cover" alt="" />
-              <span v-else>{{ p.title.slice(0, 2) }}</span>
+              <SmartImage :src="p.cover" :placeholder="p.title" />
             </div>
             <div class="post-title">{{ p.title }}</div>
             <div class="muted">{{ p.viewCount }} 次浏览</div>
@@ -42,8 +40,7 @@
         <div class="grid">
           <div v-for="p in products" :key="p.orderId" class="post" @click="$router.push('/product/' + p.orderId)">
             <div class="cover-sm">
-              <img v-if="p.picture" :src="p.picture" alt="" />
-              <span v-else>{{ p.title.slice(0, 2) }}</span>
+              <SmartImage :src="p.picture" :placeholder="p.title" />
             </div>
             <div class="post-title">{{ p.title }}</div>
             <div class="price">¥{{ p.price }}</div>
@@ -60,6 +57,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { useStore } from 'vuex'
 import { get } from '../api'
+import SmartImage from '../components/SmartImage.vue'
 
 const route = useRoute()
 const store = useStore()

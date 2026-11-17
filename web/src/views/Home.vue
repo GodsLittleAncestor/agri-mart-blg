@@ -20,6 +20,7 @@
         <div class="slot-head">
           <span class="tag-soft">{{ item.slot.category }}</span>
           <span class="countdown" v-if="item.phase === 'onSale'">距上市 {{ item.daysToShip }} 天</span>
+          <span class="countdown closed" v-else-if="item.phase === 'notOpen'">即将开订</span>
           <span class="countdown closed" v-else>已截止</span>
         </div>
         <div class="slot-name">{{ item.slot.productName }}</div>
@@ -41,8 +42,7 @@
     <div class="products">
       <div v-for="p in products" :key="p.orderId" class="product" @click="$router.push('/product/' + p.orderId)">
         <div class="thumb">
-          <img v-if="p.picture" :src="p.picture" alt="" />
-          <span v-else>{{ p.title.slice(0, 2) }}</span>
+          <SmartImage :src="p.picture" :placeholder="p.title" />
         </div>
         <div class="product-body">
           <div class="product-title">{{ p.title }}</div>
@@ -59,6 +59,7 @@
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { get } from '../api'
+import SmartImage from '../components/SmartImage.vue'
 
 const router = useRouter()
 const list = ref([])

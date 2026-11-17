@@ -28,7 +28,8 @@
     <insert id="insert" useGeneratedKeys="true" keyProperty="orderId">
         INSERT INTO tb_order (title, price, content, order_status, type, picture, own_name,
                               create_time, update_time, address)
-        VALUES (#{title}, #{price}, #{content}, 0, '1', #{picture}, #{ownName}, NOW(), NOW(), #{address})
+        VALUES (#{title}, #{price}, #{content}, 0, COALESCE(#{type}, '1'), #{picture},
+                #{ownName}, NOW(), NOW(), #{address})
     </insert>
 
     <update id="update">

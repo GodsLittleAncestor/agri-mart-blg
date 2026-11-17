@@ -18,8 +18,7 @@
     <div v-loading="loading" class="products">
       <div v-for="p in list" :key="p.orderId" class="product" @click="$router.push('/product/' + p.orderId)">
         <div class="thumb">
-          <img v-if="p.picture" :src="p.picture" alt="" />
-          <span v-else>{{ (p.title || '农产品').slice(0, 2) }}</span>
+          <SmartImage :src="p.picture" :placeholder="p.title || '农产品'" />
         </div>
         <div class="body">
           <div class="title">{{ p.title }}</div>
@@ -44,6 +43,7 @@
 import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { get } from '../api'
+import SmartImage from '../components/SmartImage.vue'
 
 const router = useRouter()
 const list = ref([])

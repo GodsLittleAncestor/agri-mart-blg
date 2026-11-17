@@ -40,3 +40,9 @@ desktop.ini
 logs/
 ~$*
 *.tmp
+
+# 本地联调用的独立 MySQL 数据目录与截图
+.mysql-data/
+.shots/
+*-dev.log
+server-run.log

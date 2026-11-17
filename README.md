@@ -12,8 +12,8 @@
 | --- | --- | --- |
 | 数据库 | 26 张表（原有 16 + 扩展 10），建表 + 演示数据脚本 | ✅ 脚本完成，需本地执行 |
 | 后端 | 12 个业务模块、约 60 个接口，`mvn compile` 通过 | ✅ 可编译 |
-| 前端 | 16 个页面（时令/商城/详情/溯源/主页/作品/我的/工作台/金融/后台） | ✅ `npm run build` 通过 |
-| 运行时联调 | 需要本地 MySQL 启动后验证 | ⏳ 待执行 |
+| 前端 | 主站 16 个页面 + 银行端 2 个页面 | ✅ `npm run build` 通过 |
+| 运行时联调 | 已用独立 MySQL 实例（端口 3307）跑通：登录、预定、尾款转单、溯源、审核、营养、贷款 | ✅ 通过 |
 
 ## 二、目录结构
 
@@ -39,7 +39,7 @@ agri-mart-blg/
 │       ├── layout/           PC 布局 / 后台布局
 │       ├── views/            16 个页面
 │       └── router/           路由与登录守卫
-├── bank-web/                 银行端前端（脚手架，功能已并入主站「贷款审批」页）
+├── bank-web/                 银行端前端（独立应用，端口 5174，只看本行申请）
 ├── python/                   价格预测 / 融资推荐（扩展，可选启动）
 └── docs/                     方案与可行性报告
 ```
@@ -85,7 +85,17 @@ npm run dev
 
 打开 <http://localhost:5173>
 
-### 5. 演示账号（密码统一 `123456`）
+### 5. 启动银行端
+
+```bat
+cd bank-web
+npm install
+npm run dev
+```
+
+打开 <http://localhost:5174>，用银行账号登录（见下表）。
+
+### 6. 演示账号（密码统一 `123456`）
 
 | 账号 | 身份 | 能演示什么 |
 | --- | --- | --- |
@@ -94,6 +104,8 @@ npm run dev
 | `zhangsan` | 买家 | 预定付定金、补尾款、看营养卡片 |
 | `admin` | 管理员 | 待办中心、审核、看板、贷款审批 |
 | `expert01` | 专家 | 回答问题、写农技文章 |
+| `bank_yb` | 农商行账号 | 银行端登录，只看本行申请、审批、放款 |
+| `bank_ny` | 农行账号 | 同上，数据按 `bank_id` 隔离 |
 
 ## 四、演示动线（答辩照着走）
 
@@ -162,7 +174,8 @@ GET  /api/admin/dashboard | /todo       管理后台
 | --- | --- |
 | 支付 | 模拟支付，点一下即成功，不接支付宝 |
 | 地图 | 产地用渐变占位块展示，未接高德 key（后端预留 `app.map.amap-key`） |
-| 银行端 | 审批功能并入主站后台「贷款审批」，`bank-web` 暂为脚手架 |
+| 银行端 | 已独立（`bank-web` + `/api/bank/**`），与主站共用 9090 后端、账号体系统一用 `tb_bank_user` |
+| 行情看板 | 仅保留 `python/price` 服务与 `sql/tb_price.sql` 数据，未接入前端页面 |
 | 图片 | 演示数据用 `/upload/...` 路径，实际文件需自行上传 |
 | 专家预约下乡 | 未实现，只做公开提问 |
 
@@ -170,3 +183,34 @@ GET  /api/admin/dashboard | /todo       管理后台
 
 - `docs/助农销售平台功能扩展方案-V1.1.docx`
 - `C:\Users\LHxHL\Desktop\实训\REMINDER.md`（进度与决策备忘）
+
+
+## 九、本地联调环境（本次验证用）
+
+为了在没有 MySQL 服务权限的环境下也能跑通，项目目录下建了一个独立 MySQL 实例：
+
+```text
+.mysql-data/     独立的 MySQL 数据目录（不占用系统 MySQL80 服务）
+端口：3307
+账号：root / 123456
+```
+
+启动方式（不需要管理员权限）：
+
+```bat
+:: 在项目根目录
+"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqld.exe" --no-defaults ^
+  --basedir="C:\Program Files\MySQL\MySQL Server 8.0" ^
+  --datadir="C:\Users\LHxHL\Desktop\agri-mart-blg\.mysql-data" ^
+  --port=3307 --console
+```
+
+后端连接 3307 的方式：
+
+```bat
+java -jar target\agri-mart-server-1.0.0.jar ^
+  "--spring.datasource.url=jdbc:mysql://localhost:3307/rongxiaotong?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true" ^
+  "--spring.datasource.password=123456"
+```
+
+> 平时用系统自带的 MySQL（3306）时，直接 `mvn spring-boot:run` 即可，不需要任何参数。

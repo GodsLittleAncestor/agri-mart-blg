@@ -39,6 +39,7 @@ public class ProductService {
             throw new BusinessException("请填写价格");
         }
         order.setOwnName(farmerName);
+        order.setType("1");
         productMapper.insert(order);
         return order.getOrderId();
     }

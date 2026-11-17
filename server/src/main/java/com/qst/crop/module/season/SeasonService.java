@@ -187,6 +187,8 @@ public class SeasonService {
         formal.setPicture(product == null ? null : product.getPicture());
         formal.setAddress(order.getAddress());
         formal.setOwnName(slot.getFarmerName());
+        // 预定转来的正式订单，不作为商品在商城展示
+        formal.setType("3");
         productMapper.insert(formal);
 
         presaleMapper.updatePayStatus(presaleId, 2, formal.getOrderId());

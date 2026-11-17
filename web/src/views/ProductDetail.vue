@@ -9,8 +9,7 @@
     <div class="detail">
       <div class="gallery card">
         <div class="big">
-          <img v-if="product.picture" :src="product.picture" alt="" />
-          <span v-else>{{ (product.title || '').slice(0, 2) }}</span>
+          <SmartImage :src="product.picture" :placeholder="product.title" />
         </div>
       </div>
 
@@ -103,6 +102,7 @@ import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { get, post } from '../api'
+import SmartImage from '../components/SmartImage.vue'
 
 const route = useRoute()
 const router = useRouter()

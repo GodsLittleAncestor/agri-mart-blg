@@ -4,8 +4,7 @@
     <div v-loading="loading" class="grid">
       <div v-for="p in list" :key="p.postId" class="post" @click="$router.push('/feed/' + p.postId)">
         <div class="cover">
-          <img v-if="p.cover" :src="p.cover" alt="" />
-          <span v-else>{{ p.title.slice(0, 2) }}</span>
+          <SmartImage :src="p.cover" :placeholder="p.title" />
           <span v-if="p.mediaType === 2" class="badge">视频</span>
         </div>
         <div class="body">
@@ -25,6 +24,7 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { get } from '../api'
+import SmartImage from '../components/SmartImage.vue'
 
 const list = ref([])
 const loading = ref(true)
