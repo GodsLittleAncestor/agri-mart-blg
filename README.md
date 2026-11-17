@@ -59,12 +59,15 @@ net start MySQL80
 ### 2. 导入数据库
 
 ```bat
-mysql -uroot -p123456 < sql\01_base.sql
-mysql -uroot -p123456 < sql\02_ext_tables.sql
-mysql -uroot -p123456 < sql\03_seed_demo.sql
+mysql -uroot -proot < sql\01_base.sql
+mysql -uroot -proot < sql\02_ext_tables.sql
+mysql -uroot -proot < sql\03_seed_demo.sql
+mysql -uroot -proot rongxiaotong < sql\tb_price.sql
 ```
 
-> `02_ext_tables.sql` 里有 2 个 `ALTER TABLE`，**只能执行一次**；要重跑请先删库重建。
+> `02_ext_tables.sql` 里有 3 个 `ALTER TABLE`，**只能执行一次**；要重跑请先删库重建。
+> `tb_price.sql` 是行情数据（16 万条），只影响「行情」页，可选导入。
+> 数据库账号见 `server/src/main/resources/application.yml`，当前为 `root / root`。
 
 ### 3. 启动后端
 
@@ -185,32 +188,7 @@ GET  /api/admin/dashboard | /todo       管理后台
 - `C:\Users\LHxHL\Desktop\实训\REMINDER.md`（进度与决策备忘）
 
 
-## 九、本地联调环境（本次验证用）
+## 九、备注
 
-为了在没有 MySQL 服务权限的环境下也能跑通，项目目录下建了一个独立 MySQL 实例：
-
-```text
-.mysql-data/     独立的 MySQL 数据目录（不占用系统 MySQL80 服务）
-端口：3307
-账号：root / 123456
-```
-
-启动方式（不需要管理员权限）：
-
-```bat
-:: 在项目根目录
-"C:\Program Files\MySQL\MySQL Server 8.0\bin\mysqld.exe" --no-defaults ^
-  --basedir="C:\Program Files\MySQL\MySQL Server 8.0" ^
-  --datadir="C:\Users\LHxHL\Desktop\agri-mart-blg\.mysql-data" ^
-  --port=3307 --console
-```
-
-后端连接 3307 的方式：
-
-```bat
-java -jar target\agri-mart-server-1.0.0.jar ^
-  "--spring.datasource.url=jdbc:mysql://localhost:3307/rongxiaotong?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true" ^
-  "--spring.datasource.password=123456"
-```
-
-> 平时用系统自带的 MySQL（3306）时，直接 `mvn spring-boot:run` 即可，不需要任何参数。
+- 开发阶段曾用项目内的独立 MySQL 实例（`.mysql-data`，端口 3307）做联调，现已切回系统 MySQL（3306，`root/root`）；该目录已删除，不影响运行。
+- 接口冒烟测试覆盖 32 项（公开接口 17、鉴权接口 12、安全隔离 3），全部通过。

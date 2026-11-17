@@ -241,9 +241,12 @@ ALTER TABLE `tb_user`
 ALTER TABLE `tb_knowledge`
   ADD COLUMN `content_type` tinyint NOT NULL DEFAULT 1 COMMENT '1 文章 2 图文 3 视频' AFTER `pic_path`;
 
+
 -- ---------------------------------------------------------------------
--- 六、修正原有表的一处类型问题（原库 create_time 是 time，前端会显示 1970-01-01）
+-- 六、修正原有表的一处类型问题
+-- 原库 tb_knowledge.create_time 是 time 类型，前端会显示成 1970-01-01
 -- ---------------------------------------------------------------------
-ALTER TABLE 	b_knowledge
-  MODIFY COLUMN create_time datetime NOT NULL DEFAULT CURRENT_TIMESTAMP;
-UPDATE 	b_knowledge SET create_time = NOW() WHERE create_time < '2020-01-01';
+ALTER TABLE `tb_knowledge`
+  MODIFY COLUMN `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP;
+
+UPDATE `tb_knowledge` SET `create_time` = NOW() WHERE `create_time` < '2020-01-01';
