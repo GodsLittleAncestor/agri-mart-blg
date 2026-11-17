@@ -15,7 +15,12 @@ const routes = [
       { path: 'farmer/:name', name: 'farmerHome', component: () => import('../views/FarmerHome.vue') },
       { path: 'mine', name: 'mine', component: () => import('../views/Mine.vue'), meta: { auth: true } },
       { path: 'workbench', name: 'workbench', component: () => import('../views/Workbench.vue'), meta: { auth: true } },
-      { path: 'finance', name: 'finance', component: () => import('../views/Finance.vue') }
+      { path: 'finance', name: 'finance', component: () => import('../views/Finance.vue') },
+      { path: 'market', name: 'market', component: () => import('../views/Market.vue'), meta: { title: '行情' } },
+      { path: 'cart', name: 'cart', component: () => import('../views/Cart.vue'), meta: { auth: true } },
+      { path: 'knowledge', name: 'knowledge', component: () => import('../views/Knowledge.vue'), meta: { title: '百科' } },
+      { path: 'knowledge/:id', name: 'knowledgeDetail', component: () => import('../views/KnowledgeDetail.vue') },
+      { path: 'qa', name: 'qa', component: () => import('../views/Qa.vue'), meta: { title: '问答' } }
     ]
   },
   { path: '/login', name: 'login', component: () => import('../views/Login.vue') },

@@ -9,9 +9,12 @@
           <router-link to="/home" class="nav-item" :class="{ active: $route.path === '/home' }">时令</router-link>
           <router-link to="/shop" class="nav-item" :class="{ active: $route.path.startsWith('/shop') || $route.path.startsWith('/product') }">商城</router-link>
           <router-link to="/feed" class="nav-item" :class="{ active: $route.path.startsWith('/feed') }">内容</router-link>
+          <router-link to="/market" class="nav-item" :class="{ active: $route.path.startsWith('/market') }">行情</router-link>
+          <router-link to="/knowledge" class="nav-item" :class="{ active: $route.path.startsWith('/knowledge') }">百科</router-link>
           <router-link to="/finance" class="nav-item" :class="{ active: $route.path === '/finance' }">助农金融</router-link>
         </nav>
         <div class="actions">
+          <el-button text @click="$router.push('/cart')" style="margin-right: 4px">购物车</el-button>
           <template v-if="user">
             <el-dropdown @command="handleCommand">
               <span class="user">
