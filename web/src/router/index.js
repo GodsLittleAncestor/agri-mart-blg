@@ -20,7 +20,9 @@ const routes = [
       { path: 'cart', name: 'cart', component: () => import('../views/Cart.vue'), meta: { auth: true } },
       { path: 'knowledge', name: 'knowledge', component: () => import('../views/Knowledge.vue'), meta: { title: '百科' } },
       { path: 'knowledge/:id', name: 'knowledgeDetail', component: () => import('../views/KnowledgeDetail.vue') },
-      { path: 'qa', name: 'qa', component: () => import('../views/Qa.vue'), meta: { title: '问答' } }
+      { path: 'qa', name: 'qa', component: () => import('../views/Qa.vue'), meta: { title: '问答' } },
+      { path: 'order/:id', name: 'orderDetail', component: () => import('../views/OrderDetail.vue'), meta: { auth: true } },
+      { path: 'about', name: 'about', component: () => import('../views/About.vue'), meta: { title: '关于' } }
     ]
   },
   { path: '/login', name: 'login', component: () => import('../views/Login.vue') },
