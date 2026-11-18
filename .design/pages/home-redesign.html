@@ -1,0 +1,2072 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>融销通 - 农产品融销一体平台</title>
+    <style id="theme-vars">
+/* ============================================
+   融销通农产品平台 - 红黄白扶贫主题设计系统
+   参考 fupin832.com 扶贫平台设计风格
+   ============================================ */
+
+:root {
+  /* 品牌主色 - 扶贫红（中国红） */
+  --agri-primary: #c8161d;
+  --agri-primary-hover: #d9282f;
+  --agri-primary-light: #fde8e9;
+  --agri-primary-dark: #a01016;
+  
+  /* 辅助色 - 丰收黄（金黄） */
+  --agri-accent: #f5a623;
+  --agri-accent-light: #fff4de;
+  --agri-accent-dark: #d48b12;
+  
+  /* 辅助色 - 深红（重要强调） */
+  --agri-red: #b71c1c;
+  --agri-red-light: #fdecea;
+  
+  /* 中性色 - 以白色为主 */
+  --agri-background: #fffaf0;
+  --agri-foreground: #1a1a1a;
+  --agri-card: #ffffff;
+  --agri-card-foreground: #1a1a1a;
+  --agri-muted: #6b7280;
+  --agri-muted-foreground: #6b7280;
+  --agri-border: #f0e6d6;
+  --agri-input: #fef8ee;
+  --agri-ring: #c8161d;
+  
+  /* 语义色 */
+  --agri-success: #16a34a;
+  --agri-warning: #f59e0b;
+  --agri-error: #dc2626;
+  --agri-info: #2563eb;
+  
+  /* 圆角 */
+  --agri-radius-sm: 6px;
+  --agri-radius-md: 10px;
+  --agri-radius-lg: 16px;
+  --agri-radius-xl: 20px;
+  
+  /* 阴影 */
+  --agri-shadow-sm: 0 1px 2px 0 rgb(200 22 29 / 0.06);
+  --agri-shadow-md: 0 4px 6px -1px rgb(200 22 29 / 0.08), 0 2px 4px -2px rgb(200 22 29 / 0.05);
+  --agri-shadow-lg: 0 10px 15px -3px rgb(200 22 29 / 0.10), 0 4px 6px -4px rgb(200 22 29 / 0.06);
+  --agri-shadow-xl: 0 20px 25px -5px rgb(200 22 29 / 0.12), 0 8px 10px -6px rgb(200 22 29 / 0.08);
+  
+  /* 字体 */
+  --agri-font-sans: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --agri-font-display: "YouSheBiaoTiHei", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+/* Tailwind 兼容别名 */
+@theme inline {
+  --color-primary: var(--agri-primary);
+  --color-primary-hover: var(--agri-primary-hover);
+  --color-primary-light: var(--agri-primary-light);
+  --color-primary-dark: var(--agri-primary-dark);
+  --color-accent: var(--agri-accent);
+  --color-accent-light: var(--agri-accent-light);
+  --color-accent-dark: var(--agri-accent-dark);
+  --color-red: var(--agri-red);
+  --color-red-light: var(--agri-red-light);
+  --color-background: var(--agri-background);
+  --color-foreground: var(--agri-foreground);
+  --color-card: var(--agri-card);
+  --color-card-foreground: var(--agri-card-foreground);
+  --color-muted: var(--agri-muted);
+  --color-muted-foreground: var(--agri-muted-foreground);
+  --color-border: var(--agri-border);
+  --color-input: var(--agri-input);
+  --color-ring: var(--agri-ring);
+  --color-success: var(--agri-success);
+  --color-warning: var(--agri-warning);
+  --color-error: var(--agri-error);
+  --color-info: var(--agri-info);
+  
+  --radius-sm: var(--agri-radius-sm);
+  --radius-md: var(--agri-radius-md);
+  --radius-lg: var(--agri-radius-lg);
+  --radius-xl: var(--agri-radius-xl);
+  
+  --font-sans: var(--agri-font-sans);
+  --font-display: var(--agri-font-display);
+}
+
+/* 基础样式 */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--agri-background);
+  color: var(--agri-foreground);
+  font-family: var(--agri-font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* 通用工具类 */
+.container-page {
+  width: 1200px;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.section-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-title::before {
+  content: "";
+  width: 5px;
+  height: 22px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--agri-primary), var(--agri-accent));
+}
+
+.card {
+  background: var(--agri-card);
+  border-radius: var(--agri-radius-md);
+  border: 1px solid var(--agri-border);
+  transition: all 0.25s ease;
+}
+
+.card:hover {
+  box-shadow: var(--agri-shadow-lg);
+  transform: translateY(-2px);
+  border-color: var(--agri-primary-light);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--agri-primary), var(--agri-primary-hover));
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  border-radius: var(--agri-radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(200, 22, 29, 0.35);
+}
+
+.btn-accent {
+  background: linear-gradient(135deg, var(--agri-accent), #f7c948);
+  color: #5d3b00;
+  border: none;
+  padding: 10px 24px;
+  border-radius: var(--agri-radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-accent:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(245, 166, 35, 0.4);
+}
+
+.tag-soft {
+  display: inline-flex;
+  align-items: center;
+  background: var(--agri-primary-light);
+  color: var(--agri-primary);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tag-accent {
+  display: inline-flex;
+  align-items: center;
+  background: var(--agri-accent-light);
+  color: #8b5a00;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tag-red {
+  display: inline-flex;
+  align-items: center;
+  background: var(--agri-red-light);
+  color: var(--agri-red);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* 扶贫专属标签 */
+.tag-poverty {
+  display: inline-flex;
+  align-items: center;
+  background: linear-gradient(135deg, #c8161d, #e63946);
+  color: white;
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.muted {
+  color: var(--agri-muted);
+  font-size: 13px;
+}
+
+.price {
+  color: var(--agri-primary);
+  font-weight: 700;
+}
+
+/* 楼层标题样式（参考 fupin832） */
+.floor-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.floor-title h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.floor-title .floor-badge {
+  background: linear-gradient(135deg, var(--agri-primary), var(--agri-accent));
+  color: white;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.floor-title .more-link {
+  color: var(--agri-muted);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.floor-title .more-link:hover {
+  color: var(--agri-primary);
+}
+
+/* 扶贫徽章样式 */
+.poverty-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: linear-gradient(135deg, #c8161d 0%, #e63946 50%, #f5a623 100%);
+  color: white;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.poverty-badge::before {
+  content: "★";
+  font-size: 10px;
+}
+
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-primary: var(--agri-primary);
+    --color-primary-hover: var(--agri-primary-hover);
+    --color-primary-light: var(--agri-primary-light);
+    --color-primary-dark: var(--agri-primary-dark);
+    --color-accent: var(--agri-accent);
+    --color-accent-light: var(--agri-accent-light);
+    --color-accent-dark: var(--agri-accent-dark);
+    --color-red: var(--agri-red);
+    --color-red-light: var(--agri-red-light);
+    --color-background: var(--agri-background);
+    --color-foreground: var(--agri-foreground);
+    --color-card: var(--agri-card);
+    --color-card-foreground: var(--agri-card-foreground);
+    --color-muted: var(--agri-muted);
+    --color-muted-foreground: var(--agri-muted-foreground);
+    --color-border: var(--agri-border);
+    --color-input: var(--agri-input);
+    --color-ring: var(--agri-ring);
+    --color-success: var(--agri-success);
+    --color-warning: var(--agri-warning);
+    --color-error: var(--agri-error);
+    --color-info: var(--agri-info);
+    --radius-sm: var(--agri-radius-sm);
+    --radius-md: var(--agri-radius-md);
+    --radius-lg: var(--agri-radius-lg);
+    --radius-xl: var(--agri-radius-xl);
+  }
+  @layer base {
+    body { background: var(--agri-background); color: var(--agri-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style id="semantic-token-fallback">
+      .bg-primary { background-color: var(--agri-primary); }
+      .text-primary { color: var(--agri-primary); }
+      .border-primary { border-color: var(--agri-primary); }
+      .ring-primary { --tw-ring-color: var(--agri-primary); }
+      .bg-primary-hover { background-color: var(--agri-primary-hover); }
+      .text-primary-hover { color: var(--agri-primary-hover); }
+      .border-primary-hover { border-color: var(--agri-primary-hover); }
+      .ring-primary-hover { --tw-ring-color: var(--agri-primary-hover); }
+      .bg-primary-light { background-color: var(--agri-primary-light); }
+      .text-primary-light { color: var(--agri-primary-light); }
+      .border-primary-light { border-color: var(--agri-primary-light); }
+      .ring-primary-light { --tw-ring-color: var(--agri-primary-light); }
+      .bg-primary-dark { background-color: var(--agri-primary-dark); }
+      .text-primary-dark { color: var(--agri-primary-dark); }
+      .border-primary-dark { border-color: var(--agri-primary-dark); }
+      .ring-primary-dark { --tw-ring-color: var(--agri-primary-dark); }
+      .bg-accent { background-color: var(--agri-accent); }
+      .text-accent { color: var(--agri-accent); }
+      .border-accent { border-color: var(--agri-accent); }
+      .ring-accent { --tw-ring-color: var(--agri-accent); }
+      .bg-accent-light { background-color: var(--agri-accent-light); }
+      .text-accent-light { color: var(--agri-accent-light); }
+      .border-accent-light { border-color: var(--agri-accent-light); }
+      .ring-accent-light { --tw-ring-color: var(--agri-accent-light); }
+      .bg-accent-dark { background-color: var(--agri-accent-dark); }
+      .text-accent-dark { color: var(--agri-accent-dark); }
+      .border-accent-dark { border-color: var(--agri-accent-dark); }
+      .ring-accent-dark { --tw-ring-color: var(--agri-accent-dark); }
+      .bg-red { background-color: var(--agri-red); }
+      .text-red { color: var(--agri-red); }
+      .border-red { border-color: var(--agri-red); }
+      .ring-red { --tw-ring-color: var(--agri-red); }
+      .bg-red-light { background-color: var(--agri-red-light); }
+      .text-red-light { color: var(--agri-red-light); }
+      .border-red-light { border-color: var(--agri-red-light); }
+      .ring-red-light { --tw-ring-color: var(--agri-red-light); }
+      .bg-background { background-color: var(--agri-background); }
+      .text-background { color: var(--agri-background); }
+      .border-background { border-color: var(--agri-background); }
+      .ring-background { --tw-ring-color: var(--agri-background); }
+      .bg-foreground { background-color: var(--agri-foreground); }
+      .text-foreground { color: var(--agri-foreground); }
+      .border-foreground { border-color: var(--agri-foreground); }
+      .ring-foreground { --tw-ring-color: var(--agri-foreground); }
+      .bg-card { background-color: var(--agri-card); }
+      .text-card { color: var(--agri-card); }
+      .border-card { border-color: var(--agri-card); }
+      .ring-card { --tw-ring-color: var(--agri-card); }
+      .bg-card-foreground { background-color: var(--agri-card-foreground); }
+      .text-card-foreground { color: var(--agri-card-foreground); }
+      .border-card-foreground { border-color: var(--agri-card-foreground); }
+      .ring-card-foreground { --tw-ring-color: var(--agri-card-foreground); }
+      .bg-muted { background-color: var(--agri-muted); }
+      .text-muted { color: var(--agri-muted); }
+      .border-muted { border-color: var(--agri-muted); }
+      .ring-muted { --tw-ring-color: var(--agri-muted); }
+      .bg-muted-foreground { background-color: var(--agri-muted-foreground); }
+      .text-muted-foreground { color: var(--agri-muted-foreground); }
+      .border-muted-foreground { border-color: var(--agri-muted-foreground); }
+      .ring-muted-foreground { --tw-ring-color: var(--agri-muted-foreground); }
+      .bg-border { background-color: var(--agri-border); }
+      .text-border { color: var(--agri-border); }
+      .border-border { border-color: var(--agri-border); }
+      .ring-border { --tw-ring-color: var(--agri-border); }
+      .bg-input { background-color: var(--agri-input); }
+      .text-input { color: var(--agri-input); }
+      .border-input { border-color: var(--agri-input); }
+      .ring-input { --tw-ring-color: var(--agri-input); }
+      .bg-ring { background-color: var(--agri-ring); }
+      .text-ring { color: var(--agri-ring); }
+      .border-ring { border-color: var(--agri-ring); }
+      .ring-ring { --tw-ring-color: var(--agri-ring); }
+      .bg-success { background-color: var(--agri-success); }
+      .text-success { color: var(--agri-success); }
+      .border-success { border-color: var(--agri-success); }
+      .ring-success { --tw-ring-color: var(--agri-success); }
+      .bg-warning { background-color: var(--agri-warning); }
+      .text-warning { color: var(--agri-warning); }
+      .border-warning { border-color: var(--agri-warning); }
+      .ring-warning { --tw-ring-color: var(--agri-warning); }
+      .bg-error { background-color: var(--agri-error); }
+      .text-error { color: var(--agri-error); }
+      .border-error { border-color: var(--agri-error); }
+      .ring-error { --tw-ring-color: var(--agri-error); }
+      .bg-info { background-color: var(--agri-info); }
+      .text-info { color: var(--agri-info); }
+      .border-info { border-color: var(--agri-info); }
+      .ring-info { --tw-ring-color: var(--agri-info); }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body>
+
+<!-- ========== 1. 顶部公告通栏 ========== -->
+<div id="top-bar">
+  <div class="container-page">
+    <div class="top-left">
+      <span class="poverty-flag">★ 消费扶贫</span>
+      <span class="welcome">欢迎来到融销通·贫困地区农副产品网络销售平台</span>
+      <span class="announcement">
+        <i data-lucide="volume-2" style="width:14px;height:14px;"></i>
+        助力乡村振兴 · 产地直供 · 品质保障 · 每一笔订单都是扶贫
+      </span>
+    </div>
+    <div class="top-right">
+      <a href="#"><i data-lucide="store" style="width:12px;height:12px;display:inline;vertical-align:-2px;margin-right:3px;"></i>供应商入驻</a>
+      <a href="#"><i data-lucide="users" style="width:12px;height:12px;display:inline;vertical-align:-2px;margin-right:3px;"></i>采购商注册</a>
+      <a href="#"><i data-lucide="help-circle" style="width:12px;height:12px;display:inline;vertical-align:-2px;margin-right:3px;"></i>帮助中心</a>
+      <a href="#"><i data-lucide="smartphone" style="width:12px;height:12px;display:inline;vertical-align:-2px;margin-right:3px;"></i>APP下载</a>
+    </div>
+  </div>
+</div>
+
+<!-- ========== 2. 主导航区 ========== -->
+<header id="main-header">
+  <div class="container-page">
+    <div class="header-top">
+      <div class="logo-area">
+        <div class="logo-icon"><i data-lucide="sprout" style="width:28px;height:28px;"></i></div>
+        <div class="logo-text">
+          <h1>融销通</h1>
+          <p>农产品融销一体平台</p>
+        </div>
+      </div>
+      <div class="search-area">
+        <div class="search-box">
+          <select>
+            <option>全部分类</option><option>时令水果</option><option>新鲜蔬菜</option>
+            <option>粮油米面</option><option>地方特产</option><option>干货坚果</option>
+          </select>
+          <input type="text" placeholder="搜索农产品、产地、店铺...">
+          <button><i data-lucide="search" style="width:16px;height:16px;"></i>搜索</button>
+        </div>
+        <div class="hot-search">
+          <span>热门搜索：</span>
+          <a href="#" class="hot">赣南脐橙</a><a href="#">五常大米</a><a href="#">云南鲜花</a>
+          <a href="#" class="hot">陕西苹果</a><a href="#">寿光蔬菜</a><a href="#">新疆大枣</a>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="header-icon-btn">
+          <i data-lucide="shopping-cart" style="width:22px;height:22px;"></i>
+          <span class="icon-label">购物车</span>
+          <span class="badge">3</span>
+        </div>
+        <div class="header-icon-btn">
+          <i data-lucide="clipboard-list" style="width:22px;height:22px;"></i>
+          <span class="icon-label">我的订单</span>
+        </div>
+        <div class="auth-btns">
+          <button class="btn-login">登录</button>
+          <button class="btn-register">注册</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <nav class="main-nav">
+    <div class="container-page">
+      <a href="#" class="active"><i data-lucide="home" style="width:16px;height:16px;margin-right:6px;"></i>首页</a>
+      <a href="#"><i data-lucide="calendar-days" style="width:16px;height:16px;margin-right:6px;"></i>时令预售</a>
+      <a href="#"><i data-lucide="shopping-bag" style="width:16px;height:16px;margin-right:6px;"></i>商城好物</a>
+      <a href="#"><i data-lucide="landmark" style="width:16px;height:16px;margin-right:6px;"></i>助农金融</a>
+      <a href="#"><i data-lucide="trending-up" style="width:16px;height:16px;margin-right:6px;"></i>行情资讯</a>
+      <a href="#"><i data-lucide="book-open" style="width:16px;height:16px;margin-right:6px;"></i>溯源百科</a>
+      <a href="#"><i data-lucide="store" style="width:16px;height:16px;margin-right:6px;"></i>供应商入驻</a>
+    </div>
+  </nav>
+</header>
+
+<!-- ========== 3. 首屏 Banner 区 ========== -->
+<section id="hero-banner">
+  <div class="container-page">
+    <div class="hero-wrapper">
+      <!-- 左侧分类导航 -->
+      <div class="category-nav">
+        <div class="category-nav-title">
+          <i data-lucide="menu" style="width:18px;height:18px;"></i>全部商品分类
+        </div>
+        <div class="category-list">
+          <div class="category-item"><div class="cat-icon"><i data-lucide="apple" style="width:16px;height:16px;"></i></div><span class="cat-name">时令水果</span><i data-lucide="chevron-right" class="cat-arrow" style="width:12px;height:12px;"></i></div>
+          <div class="category-item"><div class="cat-icon"><i data-lucide="carrot" style="width:16px;height:16px;"></i></div><span class="cat-name">新鲜蔬菜</span><i data-lucide="chevron-right" class="cat-arrow" style="width:12px;height:12px;"></i></div>
+          <div class="category-item"><div class="cat-icon"><i data-lucide="wheat" style="width:16px;height:16px;"></i></div><span class="cat-name">粮油米面</span><i data-lucide="chevron-right" class="cat-arrow" style="width:12px;height:12px;"></i></div>
+          <div class="category-item"><div class="cat-icon"><i data-lucide="package" style="width:16px;height:16px;"></i></div><span class="cat-name">地方特产</span><i data-lucide="chevron-right" class="cat-arrow" style="width:12px;height:12px;"></i></div>
+          <div class="category-item"><div class="cat-icon"><i data-lucide="nut" style="width:16px;height:16px;"></i></div><span class="cat-name">干货坚果</span><i data-lucide="chevron-right" class="cat-arrow" style="width:12px;height:12px;"></i></div>
+          <div class="category-item"><div class="cat-icon"><i data-lucide="beef" style="width:16px;height:16px;"></i></div><span class="cat-name">肉禽蛋奶</span><i data-lucide="chevron-right" class="cat-arrow" style="width:12px;height:12px;"></i></div>
+          <div class="category-item"><div class="cat-icon"><i data-lucide="fish" style="width:16px;height:16px;"></i></div><span class="cat-name">水产海鲜</span><i data-lucide="chevron-right" class="cat-arrow" style="width:12px;height:12px;"></i></div>
+          <div class="category-item"><div class="cat-icon"><i data-lucide="coffee" style="width:16px;height:16px;"></i></div><span class="cat-name">茶叶茶饮</span><i data-lucide="chevron-right" class="cat-arrow" style="width:12px;height:12px;"></i></div>
+          <div class="category-item"><div class="cat-icon"><i data-lucide="flower-2" style="width:16px;height:16px;"></i></div><span class="cat-name">花卉绿植</span><i data-lucide="chevron-right" class="cat-arrow" style="width:12px;height:12px;"></i></div>
+          <div class="category-item"><div class="cat-icon"><i data-lucide="utensils" style="width:16px;height:16px;"></i></div><span class="cat-name">预制菜品</span><i data-lucide="chevron-right" class="cat-arrow" style="width:12px;height:12px;"></i></div>
+        </div>
+      </div>
+
+      <!-- 中间 Banner -->
+      <div class="banner-main">
+        <div class="banner-slide">
+          <span class="banner-tag"><i data-lucide="sparkles" style="width:14px;height:14px;"></i>国家级贫困县农副产品直供平台</span>
+          <h2 class="banner-title">消费扶贫<br><span class="poverty-highlight">助农增收</span> 共享丰收</h2>
+          <p class="banner-subtitle">来自832个贫困县的优质农产品 · 产地直采 · 溯源保障 · 您的每一次购买都是在为扶贫事业贡献力量</p>
+          <div class="banner-features">
+            <div class="banner-feature"><span class="dot"></span>832个贫困县直供</div>
+            <div class="banner-feature"><span class="dot"></span>品质溯源保障</div>
+            <div class="banner-feature"><span class="dot"></span>消费即扶贫</div>
+          </div>
+          <div class="banner-cta">
+            <button class="banner-btn-primary">助力扶贫 立即选购<i data-lucide="arrow-right" style="width:16px;height:16px;"></i></button>
+            <button class="banner-btn-outline">了解扶贫政策</button>
+          </div>
+        </div>
+        <div class="banner-dots">
+          <span class="banner-dot active"></span>
+          <span class="banner-dot"></span>
+          <span class="banner-dot"></span>
+          <span class="banner-dot"></span>
+        </div>
+      </div>
+
+      <!-- 右侧用户+数据 -->
+      <div class="banner-side">
+        <div class="user-card">
+          <div class="poverty-card-badge">扶贫专享</div>
+          <div class="user-avatar"><i data-lucide="user" style="width:28px;height:28px;"></i></div>
+          <div class="greeting">您好，欢迎来到融销通</div>
+          <div class="tip">登录累计扶贫贡献值</div>
+          <div class="user-btns">
+            <button class="btn-login-sm">登录</button>
+            <button class="btn-register-sm">注册</button>
+          </div>
+        </div>
+        <div class="platform-stats">
+          <h4><i data-lucide="heart-handshake" style="width:16px;height:16px;"></i>扶贫数据</h4>
+          <div class="stat-grid">
+            <div class="stat-item"><div class="stat-num">832</div><div class="stat-label">贫困县覆盖</div></div>
+            <div class="stat-item"><div class="stat-num accent">12,860</div><div class="stat-label">入驻农户</div></div>
+            <div class="stat-item"><div class="stat-num">86.5亿</div><div class="stat-label">扶贫成交额</div></div>
+            <div class="stat-item"><div class="stat-num accent">5.8万</div><div class="stat-label">帮扶脱贫户</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 4. 服务承诺栏 ========== -->
+<section id="service-promise">
+  <div class="container-page">
+    <div class="promise-grid">
+      <div class="promise-item">
+        <div class="promise-icon" style="background:linear-gradient(135deg,#c8161d,#d9282f);"><i data-lucide="heart-handshake" style="width:24px;height:24px;"></i></div>
+        <div><div class="promise-title">消费扶贫</div><div class="promise-desc">助力832个贫困县乡村振兴</div></div>
+      </div>
+      <div class="promise-item">
+        <div class="promise-icon" style="background:linear-gradient(135deg,#f5a623,#f7c948);"><i data-lucide="truck" style="width:24px;height:24px;"></i></div>
+        <div><div class="promise-title">产地直供</div><div class="promise-desc">源头直采 减少中间环节</div></div>
+      </div>
+      <div class="promise-item">
+        <div class="promise-icon" style="background:linear-gradient(135deg,#c8161d,#8b0000);"><i data-lucide="shield-check" style="width:24px;height:24px;"></i></div>
+        <div><div class="promise-title">品质保障</div><div class="promise-desc">政府背书 安全可追溯</div></div>
+      </div>
+      <div class="promise-item">
+        <div class="promise-icon" style="background:linear-gradient(135deg,#f5a623,#e8900c);"><i data-lucide="scan-line" style="width:24px;height:24px;"></i></div>
+        <div><div class="promise-title">全程溯源</div><div class="promise-desc">一物一码 品质看得见</div></div>
+      </div>
+      <div class="promise-item">
+        <div class="promise-icon" style="background:linear-gradient(135deg,#c8161d,#e63946);"><i data-lucide="landmark" style="width:24px;height:24px;"></i></div>
+        <div><div class="promise-title">助农金融</div><div class="promise-desc">扶贫贷款 低息扶持</div></div>
+      </div>
+      <div class="promise-item">
+        <div class="promise-icon" style="background:linear-gradient(135deg,#f5a623,#f7c948);"><i data-lucide="badge-check" style="width:24px;height:24px;"></i></div>
+        <div><div class="promise-title">售后无忧</div><div class="promise-desc">7天无理由 坏果包赔</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 5. 1F 时令预售专区 ========== -->
+<section id="floor-1">
+  <div class="container-page">
+    <div class="floor-title">
+      <h3>
+        <span class="floor-badge">1F</span>扶贫产品 · 时令预售
+        <span style="font-size:13px;font-weight:400;color:var(--agri-muted);margin-left:8px;">来自贫困县的应季好货 消费即扶贫</span>
+      </h3>
+      <a href="#" class="more-link">查看更多 <i data-lucide="chevron-right" style="width:14px;height:14px;"></i></a>
+    </div>
+    <div class="presale-wrapper">
+      <!-- 左侧大卡片 -->
+      <div class="presale-big-card">
+        <div class="presale-big-img" style="background-image:url('assets/images/products/3b39708a162f4e6881e3e4e502a2e3a6.jpg');">
+          <div class="presale-badge-hot">扶贫爆款</div>
+          <div class="poverty-product-badge"><i data-lucide="award" style="width:12px;height:12px;"></i>国家扶贫认证</div>
+          <div class="presale-big-content">
+            <div class="presale-season">小雪节气 · 应季上市</div>
+            <h3 class="presale-big-title">平和红心蜜柚 · 核心产区直供</h3>
+            <div class="presale-origin"><i data-lucide="map-pin" style="width:14px;height:14px;"></i>福建省漳州市平和县</div>
+          </div>
+        </div>
+        <div class="presale-big-info">
+          <div class="presale-countdown">
+            <span class="cd-label">距结束</span>
+            <span class="cd-num">02</span><span class="cd-sep">:</span>
+            <span class="cd-num">18</span><span class="cd-sep">:</span>
+            <span class="cd-num">36</span><span class="cd-sep">:</span>
+            <span class="cd-num">42</span>
+          </div>
+          <div class="presale-price-row">
+            <div class="presale-price">
+              <span class="price-symbol">¥</span><span class="price-num">39.9</span>
+              <span class="price-unit">/5斤装</span><span class="price-origin">¥68</span>
+            </div>
+            <button class="presale-btn">立即预订<i data-lucide="arrow-right" style="width:14px;height:14px;"></i></button>
+          </div>
+          <div class="presale-progress">
+            <div class="progress-bar"><div class="progress-fill" style="width:78%;"></div></div>
+            <div class="progress-text"><span>已售 <strong>3,128</strong> 份</span><span>目标 4,000 份</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧4个小卡片 -->
+      <div class="presale-small-grid">
+        <div class="presale-small-card">
+          <div class="presale-small-img" style="background-image:url('assets/images/products/4f9d706af7be455cb246c6615a56b631.jpg');"><span class="ps-tag">预售中</span><span class="ps-img-text">陕西苹果</span></div>
+          <div class="presale-small-info">
+            <h4 class="ps-name">陕西洛川红富士苹果</h4>
+            <div class="ps-origin"><i data-lucide="map-pin" style="width:11px;height:11px;"></i>陕西洛川</div>
+            <div class="ps-bottom">
+              <div class="ps-price"><span class="ps-price-symbol">¥</span><span class="ps-price-num">49.9</span><span class="ps-price-unit">/10斤</span></div>
+              <div class="ps-progress"><div class="ps-progress-bar"><div style="width:65%;"></div></div><span>65%</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="presale-small-card">
+          <div class="presale-small-img" style="background-image:url('assets/images/products/87fabaebe89f4a66a3e29f1ada41c92b.jpg');"><span class="ps-tag">即将开抢</span><span class="ps-img-text">软籽石榴</span></div>
+          <div class="presale-small-info">
+            <h4 class="ps-name">突尼斯软籽石榴 会理甜石榴</h4>
+            <div class="ps-origin"><i data-lucide="map-pin" style="width:11px;height:11px;"></i>四川会理</div>
+            <div class="ps-bottom">
+              <div class="ps-price"><span class="ps-price-symbol">¥</span><span class="ps-price-num">29.9</span><span class="ps-price-unit">/2个装</span></div>
+              <div class="ps-progress"><div class="ps-progress-bar"><div style="width:42%;"></div></div><span>42%</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="presale-small-card">
+          <div class="presale-small-img" style="background-image:url('assets/images/products/ef6dae3bb936415e849c208336537e0b.jpg');"><span class="ps-tag">预售中</span><span class="ps-img-text">新疆西梅</span></div>
+          <div class="presale-small-info">
+            <h4 class="ps-name">新疆法兰西西梅 喀什鲜果</h4>
+            <div class="ps-origin"><i data-lucide="map-pin" style="width:11px;height:11px;"></i>新疆喀什</div>
+            <div class="ps-bottom">
+              <div class="ps-price"><span class="ps-price-symbol">¥</span><span class="ps-price-num">35.8</span><span class="ps-price-unit">/3斤</span></div>
+              <div class="ps-progress"><div class="ps-progress-bar"><div style="width:88%;"></div></div><span>88%</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="presale-small-card">
+          <div class="presale-small-img" style="background-image:url('assets/images/products/53fd61682e224f3abb96bff64afbd04f.jpg');"><span class="ps-tag">定金膨胀</span><span class="ps-img-text">山药粉条</span></div>
+          <div class="presale-small-info">
+            <h4 class="ps-name">铁棍山药粉条 河南焦作正宗</h4>
+            <div class="ps-origin"><i data-lucide="map-pin" style="width:11px;height:11px;"></i>河南焦作</div>
+            <div class="ps-bottom">
+              <div class="ps-price"><span class="ps-price-symbol">¥</span><span class="ps-price-num">69.0</span><span class="ps-price-unit">/3斤装</span></div>
+              <div class="ps-progress"><div class="ps-progress-bar"><div style="width:55%;"></div></div><span>55%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 6. 2F 精选好货 & 店铺推荐 ========== -->
+<section id="floor-2">
+  <div class="container-page">
+    <div class="floor-header">
+      <div class="floor-header-left">
+        <h3 style="margin:0;font-size:22px;font-weight:700;display:flex;align-items:center;gap:10px;">
+          <span class="floor-badge">2F</span>精选扶贫好货
+        </h3>
+        <div class="floor-tabs">
+          <a href="#" class="tab active">全部</a>
+          <a href="#" class="tab">水果</a>
+          <a href="#" class="tab">蔬菜</a>
+          <a href="#" class="tab">粮油</a>
+          <a href="#" class="tab">特产</a>
+          <a href="#" class="tab">干货</a>
+        </div>
+      </div>
+      <a href="#" class="more-link" style="color:var(--agri-muted);font-size:13px;display:flex;align-items:center;gap:4px;">
+        查看更多 <i data-lucide="chevron-right" style="width:14px;height:14px;"></i>
+      </a>
+    </div>
+    <div class="floor-2-content">
+      <!-- 左侧推荐店铺 -->
+      <div class="shop-col">
+        <div class="shop-card">
+          <div class="shop-header">
+            <div class="shop-avatar">李</div>
+            <div class="shop-info">
+              <h4 class="shop-name">老李生态果园</h4>
+              <div class="shop-meta"><span class="shop-level">金牌店铺</span><span class="shop-loc">江西赣州</span></div>
+            </div>
+          </div>
+          <div class="shop-body">
+            <div class="shop-category">主营：赣南脐橙 / 蜜桔 / 柚子</div>
+            <div class="shop-stats">
+              <div class="shop-stat"><span class="ss-num">128</span><span class="ss-label">在售商品</span></div>
+              <div class="shop-stat"><span class="ss-num">4.9</span><span class="ss-label">店铺评分</span></div>
+              <div class="shop-stat"><span class="ss-num">5.2万</span><span class="ss-label">累计销量</span></div>
+            </div>
+          </div>
+          <div class="shop-footer"><button class="shop-enter-btn">进入店铺</button></div>
+        </div>
+        <div class="shop-card">
+          <div class="shop-header">
+            <div class="shop-avatar" style="background:linear-gradient(135deg,#8b5cf6,#a78bfa);">王</div>
+            <div class="shop-info">
+              <h4 class="shop-name">王家五常大米直供</h4>
+              <div class="shop-meta"><span class="shop-level" style="background:var(--agri-accent-light);color:var(--agri-accent);">五星农户</span><span class="shop-loc">黑龙江五常</span></div>
+            </div>
+          </div>
+          <div class="shop-body">
+            <div class="shop-category">主营：五常大米 / 有机杂粮 / 东北干货</div>
+            <div class="shop-stats">
+              <div class="shop-stat"><span class="ss-num">86</span><span class="ss-label">在售商品</span></div>
+              <div class="shop-stat"><span class="ss-num">4.8</span><span class="ss-label">店铺评分</span></div>
+              <div class="shop-stat"><span class="ss-num">3.8万</span><span class="ss-label">累计销量</span></div>
+            </div>
+          </div>
+          <div class="shop-footer"><button class="shop-enter-btn">进入店铺</button></div>
+        </div>
+      </div>
+
+      <!-- 右侧6个商品网格 -->
+      <div class="product-grid">
+        <div class="product-card">
+          <div class="product-img" style="background-image:url('assets/images/products/a4418dc8694a4c51875e18c045169697.jpg');"><span class="product-tag">热销</span><span class="product-img-text">云南香蕉</span></div>
+          <div class="product-info">
+            <h4 class="product-name">云南特产大香蕉 新鲜当季 10斤装</h4>
+            <div class="product-origin"><i data-lucide="map-pin" style="width:11px;height:11px;"></i>云南西双版纳</div>
+            <div class="product-bottom">
+              <div class="product-price"><span class="pp-symbol">¥</span><span class="pp-num">23.0</span></div>
+              <div class="product-sales">已售 2.3万件</div>
+            </div>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-img" style="background-image:url('assets/images/products/8781c37f24d24376bfd037fcbcb44dc5.jpg');"><span class="product-tag" style="background:var(--agri-primary);">新品</span><span class="product-img-text">山东大葱</span></div>
+          <div class="product-info">
+            <h4 class="product-name">山东章丘铁杆大葱 新鲜蘸酱 5斤</h4>
+            <div class="product-origin"><i data-lucide="map-pin" style="width:11px;height:11px;"></i>山东济南章丘</div>
+            <div class="product-bottom">
+              <div class="product-price"><span class="pp-symbol">¥</span><span class="pp-num">34.0</span></div>
+              <div class="product-sales">已售 1.8万件</div>
+            </div>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-img" style="background-image:url('assets/images/products/4f9d706af7be455cb246c6615a56b631.jpg');"><span class="product-tag" style="background:var(--agri-red);">特惠</span><span class="product-img-text">陕西苹果</span></div>
+          <div class="product-info">
+            <h4 class="product-name">陕西洛川红富士苹果 脆甜多汁 10斤</h4>
+            <div class="product-origin"><i data-lucide="map-pin" style="width:11px;height:11px;"></i>陕西洛川县</div>
+            <div class="product-bottom">
+              <div class="product-price"><span class="pp-symbol">¥</span><span class="pp-num">49.9</span></div>
+              <div class="product-sales">已售 3.1万件</div>
+            </div>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-img" style="background-image:url('assets/images/products/tea.png');"><span class="product-tag">溯源</span><span class="product-img-text">云南普洱茶</span></div>
+          <div class="product-info">
+            <h4 class="product-name">云南普洱生茶饼 古树纯料 357g</h4>
+            <div class="product-origin"><i data-lucide="map-pin" style="width:11px;height:11px;"></i>云南西双版纳</div>
+            <div class="product-bottom">
+              <div class="product-price"><span class="pp-symbol">¥</span><span class="pp-num">168</span></div>
+              <div class="product-sales">已售 8,620件</div>
+            </div>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-img" style="background-image:url('assets/images/products/zheergen_20250513155020.png');"><span class="product-tag" style="background:var(--agri-accent);">有机</span><span class="product-img-text">折耳根</span></div>
+          <div class="product-info">
+            <h4 class="product-name">新鲜折耳根 鱼腥草 现挖现发 2斤装</h4>
+            <div class="product-origin"><i data-lucide="map-pin" style="width:11px;height:11px;"></i>湖北恩施</div>
+            <div class="product-bottom">
+              <div class="product-price"><span class="pp-symbol">¥</span><span class="pp-num">26.0</span></div>
+              <div class="product-sales">已售 1.2万件</div>
+            </div>
+          </div>
+        </div>
+        <div class="product-card">
+          <div class="product-img" style="background-image:url('assets/images/products/a5ffef69b838400695cf8f4203e6626a.jpg');"><span class="product-tag">爆款</span><span class="product-img-text">小红杏</span></div>
+          <div class="product-info">
+            <h4 class="product-name">新疆小红杏吊干杏 新鲜应季 4斤装</h4>
+            <div class="product-origin"><i data-lucide="map-pin" style="width:11px;height:11px;"></i>新疆阿克苏</div>
+            <div class="product-bottom">
+              <div class="product-price"><span class="pp-symbol">¥</span><span class="pp-num">45.0</span></div>
+              <div class="product-sales">已售 4.5万件</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 7. 3F 助农金融 & 行情 ========== -->
+<section id="floor-3">
+  <div class="container-page">
+    <div class="floor-3-wrapper">
+      <!-- 左侧：助农金融专区 -->
+      <div>
+        <div class="floor-title">
+          <h3>
+            <span class="floor-badge" style="background:linear-gradient(135deg,#c8161d,#f5a623);">3F</span>
+            扶贫金融服务
+            <span style="font-size:13px;font-weight:400;color:var(--agri-muted);margin-left:8px;">专项扶贫贷款 · 低息扶持 · 助力农户</span>
+          </h3>
+          <a href="#" class="more-link">更多金融产品 <i data-lucide="chevron-right" style="width:14px;height:14px;"></i></a>
+        </div>
+        <div class="finance-grid">
+          <div class="finance-card">
+            <div class="finance-bank">
+              <div class="bank-logo" style="background:linear-gradient(135deg,#dc2626,#b91c1c);">农</div>
+              <div class="bank-info">
+                <h4 class="bank-name">中国农业银行</h4>
+                <span class="bank-tag">战略合作</span>
+              </div>
+            </div>
+            <div class="finance-product">
+              <h5 class="product-name-f">惠农e贷</h5>
+              <div class="finance-highlights">
+                <div class="highlight-item"><span class="highlight-label">年利率</span><span class="highlight-value">3.85<span class="rate-unit">%起</span></span></div>
+                <div class="highlight-item"><span class="highlight-label">最高额度</span><span class="highlight-value">50<span class="rate-unit">万</span></span></div>
+              </div>
+              <div class="finance-features">
+                <span class="finance-feat">纯信用</span><span class="finance-feat">随借随还</span><span class="finance-feat">线上审批</span>
+              </div>
+            </div>
+            <button class="finance-apply-btn">立即申请<i data-lucide="arrow-right" style="width:12px;height:12px;"></i></button>
+          </div>
+          <div class="finance-card">
+            <div class="finance-bank">
+              <div class="bank-logo" style="background:linear-gradient(135deg,#2563eb,#1d4ed8);">建</div>
+              <div class="bank-info">
+                <h4 class="bank-name">中国建设银行</h4>
+                <span class="bank-tag">推荐</span>
+              </div>
+            </div>
+            <div class="finance-product">
+              <h5 class="product-name-f">裕农快贷</h5>
+              <div class="finance-highlights">
+                <div class="highlight-item"><span class="highlight-label">年利率</span><span class="highlight-value">4.15<span class="rate-unit">%起</span></span></div>
+                <div class="highlight-item"><span class="highlight-label">最高额度</span><span class="highlight-value">30<span class="rate-unit">万</span></span></div>
+              </div>
+              <div class="finance-features">
+                <span class="finance-feat">极速到账</span><span class="finance-feat">按日计息</span><span class="finance-feat">手续简便</span>
+              </div>
+            </div>
+            <button class="finance-apply-btn">立即申请<i data-lucide="arrow-right" style="width:12px;height:12px;"></i></button>
+          </div>
+          <div class="finance-card">
+            <div class="finance-bank">
+              <div class="bank-logo" style="background:linear-gradient(135deg,#16a34a,#15803d);">邮</div>
+              <div class="bank-info">
+                <h4 class="bank-name">邮储银行</h4>
+                <span class="bank-tag" style="background:var(--agri-accent-light);color:var(--agri-accent);">新品</span>
+              </div>
+            </div>
+            <div class="finance-product">
+              <h5 class="product-name-f">极速贷·农贷</h5>
+              <div class="finance-highlights">
+                <div class="highlight-item"><span class="highlight-label">年利率</span><span class="highlight-value">4.35<span class="rate-unit">%起</span></span></div>
+                <div class="highlight-item"><span class="highlight-label">最高额度</span><span class="highlight-value">20<span class="rate-unit">万</span></span></div>
+              </div>
+              <div class="finance-features">
+                <span class="finance-feat">手机办理</span><span class="finance-feat">10分钟出额</span><span class="finance-feat">灵活还款</span>
+              </div>
+            </div>
+            <button class="finance-apply-btn">立即申请<i data-lucide="arrow-right" style="width:12px;height:12px;"></i></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧：行情速览 -->
+      <div>
+        <div class="floor-title">
+          <h3 style="font-size:20px;">
+            <span class="floor-badge" style="background:linear-gradient(135deg,#e8770c,#f59e0b);width:32px;height:32px;font-size:13px;">行情</span>
+            农产品行情速览
+          </h3>
+          <a href="#" class="more-link">查看全部 <i data-lucide="chevron-right" style="width:14px;height:14px;"></i></a>
+        </div>
+        <div class="market-card">
+          <div class="market-header">
+            <span class="market-date"><i data-lucide="clock" style="width:13px;height:13px;"></i>2024-11-18 实时更新</span>
+            <span class="market-source">数据来源：全国农产品批发市场</span>
+          </div>
+          <div class="market-list">
+            <div class="market-item">
+              <div class="market-name"><span class="market-dot" style="background:#f97316;"></span>赣南脐橙</div>
+              <div class="market-price">¥5.80/斤</div>
+              <div class="market-change up"><i data-lucide="trending-up" style="width:12px;height:12px;"></i>+8.5%</div>
+            </div>
+            <div class="market-item">
+              <div class="market-name"><span class="market-dot" style="background:#eab308;"></span>五常大米</div>
+              <div class="market-price">¥6.20/斤</div>
+              <div class="market-change up"><i data-lucide="trending-up" style="width:12px;height:12px;"></i>+3.2%</div>
+            </div>
+            <div class="market-item">
+              <div class="market-name"><span class="market-dot" style="background:#ef4444;"></span>红富士苹果</div>
+              <div class="market-price">¥4.50/斤</div>
+              <div class="market-change down"><i data-lucide="trending-down" style="width:12px;height:12px;"></i>-2.1%</div>
+            </div>
+            <div class="market-item">
+              <div class="market-name"><span class="market-dot" style="background:#22c55e;"></span>寿光黄瓜</div>
+              <div class="market-price">¥3.80/斤</div>
+              <div class="market-change up"><i data-lucide="trending-up" style="width:12px;height:12px;"></i>+5.6%</div>
+            </div>
+            <div class="market-item">
+              <div class="market-name"><span class="market-dot" style="background:#a855f7;"></span>云南普洱茶</div>
+              <div class="market-price">¥168/饼</div>
+              <div class="market-change down"><i data-lucide="trending-down" style="width:12px;height:12px;"></i>-1.3%</div>
+            </div>
+          </div>
+          <div class="market-footer">
+            <a href="#" class="market-more">查看更多行情数据<i data-lucide="arrow-right" style="width:12px;height:12px;"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 8. 资讯通知区 ========== -->
+<section id="news-section">
+  <div class="container-page">
+    <div class="news-wrapper">
+      <!-- 左侧：助农资讯 -->
+      <div>
+        <div class="news-title-row">
+          <h3><i data-lucide="newspaper" style="width:20px;height:20px;color:var(--agri-primary);"></i>扶贫资讯</h3>
+          <a href="#" class="more-link">更多 <i data-lucide="chevron-right" style="width:14px;height:14px;"></i></a>
+        </div>
+        <div class="news-list">
+          <div class="news-item-featured">
+            <div class="news-thumb" style="background:linear-gradient(135deg,#22c55e,#16a34a);"><span>乡村振兴</span></div>
+            <div class="news-content">
+              <h4 class="news-title-text">全国乡村振兴重点帮扶县农产品产销对接活动启动</h4>
+              <p class="news-desc">本次活动覆盖160个重点帮扶县，汇聚各类采购商超过2000家，预计成交额将突破50亿元...</p>
+              <span class="news-date">2024-11-18</span>
+            </div>
+          </div>
+          <div class="news-item-small">
+            <span class="news-tag">政策</span>
+            <a href="#" class="news-link">农业农村部发布《关于加快推进农产品仓储保鲜冷链物流设施建设的通知》</a>
+            <span class="news-date-sm">11-17</span>
+          </div>
+          <div class="news-item-small">
+            <span class="news-tag" style="background:var(--agri-accent-light);color:var(--agri-accent);">市场</span>
+            <a href="#" class="news-link">"双十一"农产品网络零售额同比增长18.6%，生鲜品类增速领先</a>
+            <span class="news-date-sm">11-16</span>
+          </div>
+          <div class="news-item-small">
+            <span class="news-tag" style="background:var(--agri-red-light);color:var(--agri-red);">助农</span>
+            <a href="#" class="news-link">融销通平台助农成效显著 累计带动3.2万户农户增收</a>
+            <span class="news-date-sm">11-15</span>
+          </div>
+          <div class="news-item-small">
+            <span class="news-tag">技术</span>
+            <a href="#" class="news-link">数字农业新进展：AI病虫害识别准确率达95%以上</a>
+            <span class="news-date-sm">11-14</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右侧：政策通知/平台公告 -->
+      <div>
+        <div class="news-title-row">
+          <h3><i data-lucide="megaphone" style="width:20px;height:20px;color:var(--agri-accent);"></i>扶贫政策 & 通知公告</h3>
+          <a href="#" class="more-link">更多 <i data-lucide="chevron-right" style="width:14px;height:14px;"></i></a>
+        </div>
+        <div class="notice-list">
+          <div class="notice-item-important">
+            <div class="notice-icon-red"><i data-lucide="alert-circle" style="width:18px;height:18px;"></i></div>
+            <div class="notice-content">
+              <h4 class="notice-title-lg">关于2024年第四季度供应商入驻审核安排的通知</h4>
+              <p class="notice-summary">为保障平台商品质量，本季度入驻审核将增加产地核验环节，请拟入驻供应商提前准备相关材料...</p>
+              <span class="notice-date">2024-11-18</span>
+            </div>
+          </div>
+          <div class="notice-item">
+            <div class="notice-icon" style="background:var(--agri-primary-light);color:var(--agri-primary);"><i data-lucide="file-text" style="width:16px;height:16px;"></i></div>
+            <div class="notice-content">
+              <h4 class="notice-title-sm">关于完善农产品溯源信息的通知</h4>
+              <span class="notice-date-sm">2024-11-16</span>
+            </div>
+          </div>
+          <div class="notice-item">
+            <div class="notice-icon" style="background:var(--agri-accent-light);color:var(--agri-accent);"><i data-lucide="gift" style="width:16px;height:16px;"></i></div>
+            <div class="notice-content">
+              <h4 class="notice-title-sm">"消费扶贫月"活动延长至12月底 多重优惠等你来</h4>
+              <span class="notice-date-sm">2024-11-14</span>
+            </div>
+          </div>
+          <div class="notice-item">
+            <div class="notice-icon" style="background:#dbeafe;color:#2563eb;"><i data-lucide="shield-check" style="width:16px;height:16px;"></i></div>
+            <div class="notice-content">
+              <h4 class="notice-title-sm">平台食品安全抽检结果公示（第23期）</h4>
+              <span class="notice-date-sm">2024-11-12</span>
+            </div>
+          </div>
+          <div class="notice-item">
+            <div class="notice-icon" style="background:#f3e8ff;color:#9333ea;"><i data-lucide="settings" style="width:16px;height:16px;"></i></div>
+            <div class="notice-content">
+              <h4 class="notice-title-sm">系统升级维护公告：11月20日凌晨2-4点</h4>
+              <span class="notice-date-sm">2024-11-10</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== 9. 底部信息区 ========== -->
+<footer id="footer">
+  <div class="footer-partners">
+    <div class="container-page">
+      <div class="partners-wrapper">
+        <span class="partners-label">合作银行 & 机构</span>
+        <div class="partners-logos">
+          <div class="partner-logo"><span>中国农业银行</span></div>
+          <div class="partner-logo"><span>中国建设银行</span></div>
+          <div class="partner-logo"><span>中国邮政储蓄</span></div>
+          <div class="partner-logo"><span>中国工商银行</span></div>
+          <div class="partner-logo"><span>中国银行</span></div>
+          <div class="partner-logo"><span>农业发展银行</span></div>
+          <div class="partner-logo"><span>浦发银行</span></div>
+          <div class="partner-logo"><span>华夏银行</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-links">
+    <div class="container-page">
+      <div class="footer-grid">
+        <div class="footer-brand">
+          <div class="footer-logo">
+            <div class="fl-icon"><i data-lucide="sprout" style="width:22px;height:22px;"></i></div>
+            <span>融销通</span>
+          </div>
+          <p class="footer-slogan">农产品融销一体平台</p>
+          <p class="footer-desc">融销通致力于打造农产品产销对接一站式服务平台，助力乡村振兴，推动消费扶贫，让优质农产品直达千家万户。</p>
+          <div class="footer-contact">
+            <div class="contact-item"><i data-lucide="phone" style="width:14px;height:14px;"></i><span>400-888-6789</span></div>
+            <div class="contact-item"><i data-lucide="mail" style="width:14px;height:14px;"></i><span>service@rongxiaotong.com</span></div>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>购物指南</h4>
+          <ul>
+            <li><a href="#">购物流程</a></li>
+            <li><a href="#">会员介绍</a></li>
+            <li><a href="#">常见问题</a></li>
+            <li><a href="#">预售说明</a></li>
+            <li><a href="#">消费维权</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>服务支持</h4>
+          <ul>
+            <li><a href="#">售后服务</a></li>
+            <li><a href="#">配送说明</a></li>
+            <li><a href="#">退换货政策</a></li>
+            <li><a href="#">发票制度</a></li>
+            <li><a href="#">帮助中心</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>商家入驻</h4>
+          <ul>
+            <li><a href="#">供应商入驻</a></li>
+            <li><a href="#">入驻流程</a></li>
+            <li><a href="#">商家后台</a></li>
+            <li><a href="#">运营指南</a></li>
+            <li><a href="#">金融服务</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>关于我们</h4>
+          <ul>
+            <li><a href="#">公司简介</a></li>
+            <li><a href="#">联系我们</a></li>
+            <li><a href="#">加入我们</a></li>
+            <li><a href="#">隐私政策</a></li>
+            <li><a href="#">用户协议</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-copyright">
+    <div class="container-page">
+      <div class="copyright-content">
+        <p>Copyright © 2024 融销通农产品融销一体平台 版权所有</p>
+        <p>
+          <a href="#">京ICP备XXXXXXXX号-1</a><span class="sep">|</span>
+          <a href="#">京公网安备 XXXXXXXXXXXXX号</a><span class="sep">|</span>
+          <a href="#">增值电信业务经营许可证</a><span class="sep">|</span>
+          <a href="#">食品经营许可证</a>
+        </p>
+        <p class="copyright-address">地址：北京市海淀区中关村科技园 ｜ 客服热线：400-888-6789 ｜ 工作时间：周一至周日 9:00-21:00</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>lucide.createIcons();</script>
+
+
+    <style>
+/* ============================================
+   融销通农产品平台 - 首页改进版
+   参考 fupin832.com 扶贫平台设计风格
+   ============================================ */
+
+:root {
+  /* 红黄白扶贫主题 - 主色：中国红 */
+  --agri-primary: #c8161d;
+  --agri-primary-hover: #d9282f;
+  --agri-primary-light: #fde8e9;
+  --agri-primary-dark: #a01016;
+  --agri-accent: #f5a623;
+  --agri-accent-light: #fff4de;
+  --agri-accent-dark: #d48b12;
+  --agri-red: #b71c1c;
+  --agri-red-light: #fdecea;
+  --agri-background: #fffaf0;
+  --agri-foreground: #1a1a1a;
+  --agri-card: #ffffff;
+  --agri-card-foreground: #1a1a1a;
+  --agri-muted: #6b7280;
+  --agri-muted-foreground: #6b7280;
+  --agri-border: #f0e6d6;
+  --agri-input: #fef8ee;
+  --agri-ring: #c8161d;
+  --agri-success: #16a34a;
+  --agri-warning: #f59e0b;
+  --agri-error: #dc2626;
+  --agri-info: #2563eb;
+  --agri-radius-sm: 6px;
+  --agri-radius-md: 10px;
+  --agri-radius-lg: 16px;
+  --agri-shadow-sm: 0 1px 2px 0 rgb(200 22 29 / 0.06);
+  --agri-shadow-md: 0 4px 6px -1px rgb(200 22 29 / 0.08), 0 2px 4px -2px rgb(200 22 29 / 0.05);
+  --agri-shadow-lg: 0 10px 15px -3px rgb(200 22 29 / 0.10), 0 4px 6px -4px rgb(200 22 29 / 0.06);
+  --agri-shadow-xl: 0 20px 25px -5px rgb(200 22 29 / 0.12), 0 8px 10px -6px rgb(200 22 29 / 0.08);
+  --agri-font-sans: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  /* 扶贫专属色 */
+  --poverty-gold: #f5a623;
+  --poverty-red-deep: #8b0000;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--agri-background);
+  color: var(--agri-foreground);
+  font-family: var(--agri-font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+.container-page {
+  width: 1200px;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ========== 1. 顶部公告通栏 ========== */
+#top-bar {
+  background: linear-gradient(90deg, #8b0000 0%, #c8161d 50%, #8b0000 100%);
+  height: 32px;
+  color: rgba(255,255,255,0.92);
+  font-size: 12px;
+  line-height: 32px;
+  border-bottom: 2px solid #f5a623;
+}
+#top-bar .container-page {
+  display: flex; justify-content: space-between; align-items: center; height: 100%;
+}
+#top-bar .top-left { display: flex; align-items: center; gap: 12px; }
+#top-bar .top-left .welcome { color: rgba(255,255,255,0.85); }
+#top-bar .top-left .announcement { display: flex; align-items: center; gap: 6px; color: #fef3c7; font-weight: 500; }
+#top-bar .poverty-flag {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: linear-gradient(135deg, #f5a623, #f7c948);
+  color: #5d3b00; padding: 2px 8px; border-radius: 3px;
+  font-size: 11px; font-weight: 700;
+}
+#top-bar .top-right { display: flex; align-items: center; }
+#top-bar .top-right a {
+  padding: 0 12px; color: rgba(255,255,255,0.85); transition: color 0.2s; position: relative;
+}
+#top-bar .top-right a:hover { color: #fff; }
+#top-bar .top-right a:not(:last-child)::after {
+  content: ""; position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+  width: 1px; height: 12px; background: rgba(255,255,255,0.2);
+}
+
+/* ========== 2. 主导航区 ========== */
+#main-header {
+  background: #fff;
+  border-bottom: 1px solid var(--agri-border);
+  position: sticky; top: 0; z-index: 100;
+}
+.header-top {
+  height: 90px; display: flex; align-items: center; justify-content: space-between; gap: 40px;
+}
+.logo-area { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
+.logo-icon {
+  width: 48px; height: 48px;
+  background: linear-gradient(135deg, var(--agri-primary), var(--agri-accent));
+  border-radius: 12px; display: flex; align-items: center; justify-content: center; color: white;
+}
+.logo-text h1 { margin: 0; font-size: 24px; font-weight: 800; color: var(--agri-primary); letter-spacing: 1px; }
+.logo-text p { margin: 2px 0 0; font-size: 12px; color: var(--agri-muted); }
+
+.search-area { flex: 1; max-width: 520px; }
+.search-box {
+  display: flex; border: 2px solid var(--agri-primary);
+  border-radius: var(--agri-radius-md); overflow: hidden; height: 42px;
+}
+.search-box select {
+  border: none; padding: 0 12px; background: #f9fafb; color: var(--agri-foreground);
+  font-size: 13px; border-right: 1px solid var(--agri-border); outline: none; cursor: pointer;
+}
+.search-box input { flex: 1; border: none; padding: 0 14px; font-size: 14px; outline: none; }
+.search-box button {
+  background: linear-gradient(135deg, var(--agri-primary), var(--agri-primary-hover));
+  color: white; border: none; padding: 0 24px; cursor: pointer;
+  display: flex; align-items: center; gap: 6px; font-weight: 600; transition: all 0.2s;
+}
+.search-box button:hover { opacity: 0.92; }
+.hot-search {
+  margin-top: 6px; font-size: 12px; color: var(--agri-muted);
+  display: flex; gap: 8px; align-items: center;
+}
+.hot-search a { color: var(--agri-muted); transition: color 0.2s; }
+.hot-search a:hover { color: var(--agri-primary); }
+.hot-search a.hot { color: var(--agri-red); }
+
+.header-right { display: flex; align-items: center; gap: 16px; flex-shrink: 0; }
+.header-icon-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  color: var(--agri-foreground); cursor: pointer; transition: color 0.2s;
+  position: relative; padding: 4px 8px;
+}
+.header-icon-btn:hover { color: var(--agri-primary); }
+.header-icon-btn .icon-label { font-size: 12px; }
+.header-icon-btn .badge {
+  position: absolute; top: 0; right: 0; background: var(--agri-red); color: white;
+  font-size: 10px; min-width: 16px; height: 16px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; padding: 0 4px; line-height: 1;
+}
+.auth-btns { display: flex; gap: 8px; margin-left: 8px; }
+.btn-login, .btn-register {
+  padding: 6px 16px; border-radius: var(--agri-radius-sm);
+  font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s; border: 1px solid transparent;
+}
+.btn-login { background: white; color: var(--agri-primary); border-color: var(--agri-primary); }
+.btn-login:hover { background: var(--agri-primary-light); }
+.btn-register { background: linear-gradient(135deg, var(--agri-primary), var(--agri-primary-hover)); color: white; }
+.btn-register:hover { box-shadow: 0 4px 12px rgba(26,122,62,0.3); }
+
+.main-nav { background: var(--agri-primary); height: 44px; }
+.main-nav .container-page { display: flex; align-items: center; height: 100%; }
+.main-nav a {
+  color: white; padding: 0 24px; height: 100%; display: flex; align-items: center;
+  font-size: 15px; font-weight: 500; transition: all 0.2s; position: relative;
+}
+.main-nav a:hover { background: rgba(255,255,255,0.12); }
+.main-nav a.active { background: var(--agri-primary-dark); font-weight: 600; }
+.main-nav a.active::after {
+  content: ""; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+  width: 32px; height: 3px; background: var(--agri-accent); border-radius: 2px 2px 0 0;
+}
+
+/* ========== 3. 首屏 Banner 区 ========== */
+#hero-banner { padding: 20px 0; }
+.hero-wrapper {
+  display: grid; grid-template-columns: 220px 1fr 260px; gap: 16px; height: 380px;
+}
+.category-nav {
+  background: white; border-radius: var(--agri-radius-md);
+  border: 1px solid var(--agri-border); overflow: hidden;
+  display: flex; flex-direction: column;
+}
+.category-nav-title {
+  background: linear-gradient(135deg, var(--agri-primary), var(--agri-primary-hover));
+  color: white; padding: 12px 16px; font-weight: 600; font-size: 15px;
+  display: flex; align-items: center; gap: 8px;
+}
+.category-list { flex: 1; overflow-y: auto; }
+.category-item {
+  display: flex; align-items: center; gap: 10px; padding: 9px 16px;
+  cursor: pointer; transition: all 0.2s;
+  border-bottom: 1px solid #f3f4f6; font-size: 13px;
+}
+.category-item:last-child { border-bottom: none; }
+.category-item:hover {
+  background: var(--agri-primary-light); color: var(--agri-primary); padding-left: 20px;
+}
+.category-item .cat-icon {
+  width: 28px; height: 28px; border-radius: 8px;
+  background: var(--agri-primary-light); display: flex; align-items: center; justify-content: center;
+  color: var(--agri-primary); flex-shrink: 0; font-size: 14px;
+}
+.category-item:hover .cat-icon { background: var(--agri-primary); color: white; }
+.category-item .cat-name { flex: 1; font-weight: 500; }
+.category-item .cat-arrow { font-size: 10px; color: var(--agri-muted); }
+
+.banner-main {
+  border-radius: var(--agri-radius-md); overflow: hidden; position: relative;
+  background: linear-gradient(135deg, #8b0000 0%, #c8161d 35%, #e63946 65%, #f5a623 100%);
+}
+.banner-slide {
+  width: 100%; height: 100%; display: flex; flex-direction: column;
+  justify-content: center; padding: 0 48px; color: white; position: relative;
+}
+.banner-slide::before {
+  content: ""; position: absolute; inset: 0;
+  background:
+    radial-gradient(circle at 85% 15%, rgba(255,215,0,0.25) 0%, transparent 35%),
+    radial-gradient(circle at 15% 85%, rgba(255,255,255,0.12) 0%, transparent 40%),
+    url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 5 L35 25 L55 30 L35 35 L30 55 L25 35 L5 30 L25 25 Z' fill='rgba(255,215,0,0.08)'/%3E%3C/svg%3E");
+  background-size: auto, auto, 120px 120px;
+}
+.banner-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  background: linear-gradient(135deg, rgba(245,166,35,0.9), rgba(247,201,72,0.9));
+  backdrop-filter: blur(10px);
+  padding: 6px 16px; border-radius: 20px; font-size: 13px;
+  width: fit-content; margin-bottom: 16px;
+  color: #5d3b00; font-weight: 600;
+  border: 1px solid rgba(255,255,255,0.5);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+.banner-title {
+  font-size: 44px; font-weight: 800; margin: 0 0 12px;
+  line-height: 1.15; text-shadow: 0 3px 12px rgba(0,0,0,0.25);
+}
+.banner-title .poverty-highlight {
+  background: linear-gradient(135deg, #fef3c7, #f5a623);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.banner-subtitle { font-size: 18px; opacity: 0.95; margin: 0 0 24px; font-weight: 400; }
+.banner-features { display: flex; gap: 24px; margin-bottom: 28px; }
+.banner-feature { display: flex; align-items: center; gap: 8px; font-size: 14px; opacity: 0.92; }
+.banner-feature .dot { width: 6px; height: 6px; border-radius: 50%; background: #f5a623; box-shadow: 0 0 8px rgba(245,166,35,0.6); }
+.banner-cta { display: flex; gap: 12px; }
+.banner-btn-primary {
+  background: linear-gradient(135deg, #f5a623, #f7c948); color: #5d3b00; padding: 12px 32px;
+  border-radius: var(--agri-radius-md); font-weight: 700; font-size: 15px;
+  cursor: pointer; transition: all 0.2s; border: none;
+  display: flex; align-items: center; gap: 8px;
+  box-shadow: 0 4px 16px rgba(245,166,35,0.4);
+}
+.banner-btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(245,166,35,0.5); }
+.banner-btn-outline {
+  background: rgba(255,255,255,0.15); color: white; padding: 12px 28px;
+  border-radius: var(--agri-radius-md); font-weight: 500; font-size: 15px;
+  cursor: pointer; transition: all 0.2s; border: 1.5px solid rgba(255,255,255,0.6);
+  backdrop-filter: blur(10px);
+}
+.banner-btn-outline:hover { background: rgba(255,255,255,0.25); border-color: white; }
+.banner-dots {
+  position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+  display: flex; gap: 8px;
+}
+.banner-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: rgba(255,255,255,0.4); cursor: pointer; transition: all 0.2s;
+}
+.banner-dot.active { width: 24px; border-radius: 4px; background: white; }
+
+.banner-side { display: flex; flex-direction: column; gap: 12px; }
+.user-card {
+  background: white; border-radius: var(--agri-radius-md);
+  padding: 20px; border: 1px solid var(--agri-border); text-align: center;
+  position: relative; overflow: hidden;
+}
+.poverty-card-badge {
+  position: absolute; top: 0; right: 0;
+  background: linear-gradient(135deg, #c8161d, #f5a623);
+  color: white; font-size: 10px; font-weight: 700;
+  padding: 3px 12px 3px 16px;
+  clip-path: polygon(15% 0, 100% 0, 100% 100%, 0 100%);
+  letter-spacing: 0.5px;
+}
+.user-avatar {
+  width: 56px; height: 56px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--agri-primary-light), var(--agri-accent-light));
+  margin: 0 auto 10px; display: flex; align-items: center; justify-content: center; color: var(--agri-primary);
+}
+.user-card .greeting { font-size: 14px; color: var(--agri-foreground); margin-bottom: 4px; }
+.user-card .tip { font-size: 12px; color: var(--agri-muted); margin-bottom: 14px; }
+.user-card .user-btns { display: flex; gap: 8px; }
+.user-card .user-btns button {
+  flex: 1; padding: 8px 0; border-radius: var(--agri-radius-sm);
+  font-size: 13px; font-weight: 500; cursor: pointer; transition: all 0.2s;
+  border: 1px solid var(--agri-primary);
+}
+.user-card .btn-login-sm { background: white; color: var(--agri-primary); }
+.user-card .btn-login-sm:hover { background: var(--agri-primary-light); }
+.user-card .btn-register-sm { background: var(--agri-primary); color: white; }
+.user-card .btn-register-sm:hover { background: var(--agri-primary-hover); }
+
+.platform-stats {
+  background: white; border-radius: var(--agri-radius-md);
+  padding: 16px; border: 1px solid var(--agri-border); flex: 1;
+}
+.platform-stats h4 {
+  margin: 0 0 14px; font-size: 14px; font-weight: 600;
+  display: flex; align-items: center; gap: 6px; color: var(--agri-primary);
+}
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.stat-item {
+  text-align: center; padding: 10px 4px;
+  background: var(--agri-primary-light); border-radius: var(--agri-radius-sm);
+}
+.stat-item .stat-num { font-size: 20px; font-weight: 800; color: var(--agri-primary); line-height: 1.2; }
+.stat-item .stat-num.accent { color: var(--agri-accent); }
+.stat-item .stat-label { font-size: 11px; color: var(--agri-muted); margin-top: 2px; }
+
+/* ========== 4. 服务承诺栏 ========== */
+#service-promise { padding-bottom: 24px; }
+.promise-grid {
+  display: grid; grid-template-columns: repeat(6, 1fr);
+  gap: 1px; background: var(--agri-border);
+  border-radius: var(--agri-radius-md); overflow: hidden;
+}
+.promise-item {
+  background: white; padding: 18px 20px;
+  display: flex; align-items: center; gap: 12px;
+  cursor: pointer; transition: all 0.25s;
+}
+.promise-item:hover { background: var(--agri-primary-light); }
+.promise-icon {
+  width: 44px; height: 44px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  color: white; flex-shrink: 0;
+}
+.promise-title { font-size: 14px; font-weight: 600; color: var(--agri-foreground); margin-bottom: 2px; }
+.promise-desc { font-size: 12px; color: var(--agri-muted); }
+
+/* 楼层标题通用 */
+.floor-title {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;
+}
+.floor-title h3 {
+  margin: 0; font-size: 22px; font-weight: 700;
+  display: flex; align-items: center; gap: 10px;
+}
+.floor-title .floor-badge {
+  background: linear-gradient(135deg, var(--agri-primary), var(--agri-accent));
+  color: white; width: 36px; height: 36px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 800;
+}
+.floor-title .more-link {
+  color: var(--agri-muted); font-size: 13px;
+  display: flex; align-items: center; gap: 4px; transition: color 0.2s;
+}
+.floor-title .more-link:hover { color: var(--agri-primary); }
+
+/* ========== 5. 1F 时令预售专区 ========== */
+#floor-1 { padding: 20px 0 32px; }
+.presale-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.presale-big-card {
+  background: white; border-radius: var(--agri-radius-md);
+  overflow: hidden; border: 1px solid var(--agri-border);
+  transition: all 0.3s; cursor: pointer;
+}
+.presale-big-card:hover { box-shadow: var(--agri-shadow-lg); transform: translateY(-2px); }
+.presale-big-img {
+  height: 200px;
+  background: linear-gradient(135deg, #f97316 0%, #ea580c 50%, #dc2626 100%);
+  background-size: cover;
+  background-position: center;
+  position: relative; display: flex; align-items: flex-end; padding: 20px;
+}
+.presale-big-img::before {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.55) 0%, rgba(0,0,0,0.15) 50%, transparent 75%);
+  z-index: 0;
+}
+.presale-badge-hot {
+  position: absolute; top: 16px; left: 16px;
+  background: linear-gradient(135deg, #c8161d, #e63946); color: white;
+  padding: 5px 14px; border-radius: 4px; font-size: 12px; font-weight: 700; z-index: 2;
+  letter-spacing: 0.5px; box-shadow: 0 3px 10px rgba(200,22,29,0.35);
+}
+.poverty-product-badge {
+  position: absolute; top: 16px; right: 16px; z-index: 2;
+  background: linear-gradient(135deg, #f5a623, #f7c948);
+  color: #5d3b00; padding: 4px 10px; border-radius: 4px;
+  font-size: 11px; font-weight: 700;
+  display: flex; align-items: center; gap: 4px;
+  box-shadow: 0 2px 8px rgba(245,166,35,0.3);
+}
+.presale-big-content { color: white; position: relative; z-index: 1; }
+.presale-season {
+  font-size: 13px; opacity: 0.9; margin-bottom: 6px;
+  display: inline-block; background: rgba(255,255,255,0.2);
+  padding: 3px 10px; border-radius: 12px;
+}
+.presale-big-title {
+  font-size: 24px; font-weight: 700; margin: 0 0 6px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.presale-origin { font-size: 13px; opacity: 0.9; display: flex; align-items: center; gap: 4px; }
+.presale-big-info { padding: 16px 20px 20px; }
+.presale-countdown { display: flex; align-items: center; gap: 4px; margin-bottom: 14px; }
+.cd-label { font-size: 12px; color: var(--agri-muted); margin-right: 6px; }
+.cd-num {
+  background: var(--agri-foreground); color: white;
+  padding: 2px 6px; border-radius: 4px;
+  font-size: 13px; font-weight: 600; min-width: 26px; text-align: center;
+}
+.cd-sep { color: var(--agri-foreground); font-weight: 700; font-size: 13px; }
+.presale-price-row {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px;
+}
+.presale-price { display: flex; align-items: baseline; gap: 2px; }
+.price-symbol { color: var(--agri-red); font-size: 16px; font-weight: 600; }
+.price-num { color: var(--agri-red); font-size: 32px; font-weight: 800; line-height: 1; }
+.price-unit { color: var(--agri-muted); font-size: 12px; margin-left: 2px; }
+.price-origin { color: #9ca3af; font-size: 13px; text-decoration: line-through; margin-left: 8px; }
+.presale-btn {
+  background: linear-gradient(135deg, var(--agri-accent), #f59e0b);
+  color: white; border: none; padding: 10px 22px;
+  border-radius: var(--agri-radius-md); font-size: 14px; font-weight: 600;
+  cursor: pointer; display: flex; align-items: center; gap: 6px; transition: all 0.2s;
+}
+.presale-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(232,119,12,0.35); }
+.presale-progress .progress-bar {
+  height: 8px; background: #fee2e2; border-radius: 4px;
+  overflow: hidden; margin-bottom: 6px;
+}
+.presale-progress .progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--agri-red), var(--agri-accent));
+  border-radius: 4px; transition: width 0.3s;
+}
+.progress-text {
+  display: flex; justify-content: space-between;
+  font-size: 12px; color: var(--agri-muted);
+}
+.progress-text strong { color: var(--agri-red); font-weight: 700; }
+
+.presale-small-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.presale-small-card {
+  background: white; border-radius: var(--agri-radius-md);
+  overflow: hidden; border: 1px solid var(--agri-border);
+  transition: all 0.25s; cursor: pointer;
+}
+.presale-small-card:hover {
+  box-shadow: var(--agri-shadow-md); transform: translateY(-2px); border-color: var(--agri-primary);
+}
+.presale-small-img {
+  height: 110px; position: relative;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+  background-size: cover;
+  background-position: center;
+}
+.presale-small-img::before {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 60%);
+}
+.ps-img-text {
+  color: white; font-size: 22px; font-weight: 700;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.3);
+  position: relative; z-index: 1;
+}
+.ps-tag {
+  position: absolute; top: 8px; left: 8px;
+  background: var(--agri-accent); color: white;
+  padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 500;
+}
+.presale-small-info { padding: 10px 12px 12px; }
+.ps-name {
+  margin: 0 0 4px; font-size: 13px; font-weight: 600;
+  color: var(--agri-foreground); line-height: 1.4;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.ps-origin {
+  font-size: 11px; color: var(--agri-muted);
+  display: flex; align-items: center; gap: 3px; margin-bottom: 8px;
+}
+.ps-bottom { display: flex; align-items: center; justify-content: space-between; }
+.ps-price { display: flex; align-items: baseline; }
+.ps-price-symbol { color: var(--agri-red); font-size: 12px; font-weight: 600; }
+.ps-price-num { color: var(--agri-red); font-size: 18px; font-weight: 800; line-height: 1; }
+.ps-price-unit { color: var(--agri-muted); font-size: 11px; margin-left: 1px; }
+.ps-progress {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 11px; color: var(--agri-muted);
+}
+.ps-progress-bar {
+  width: 40px; height: 5px;
+  background: #fee2e2; border-radius: 3px; overflow: hidden;
+}
+.ps-progress-bar div { height: 100%; background: var(--agri-accent); border-radius: 3px; }
+
+/* ========== 6. 2F 精选好货 & 店铺推荐 ========== */
+#floor-2 { padding: 20px 0 32px; background: white; }
+.floor-header {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;
+}
+.floor-header-left { display: flex; align-items: center; gap: 24px; }
+.floor-tabs { display: flex; gap: 4px; }
+.floor-tabs .tab {
+  padding: 6px 16px; font-size: 14px; color: var(--agri-muted);
+  border-radius: 20px; transition: all 0.2s; cursor: pointer;
+}
+.floor-tabs .tab:hover { color: var(--agri-primary); }
+.floor-tabs .tab.active {
+  background: var(--agri-primary-light); color: var(--agri-primary); font-weight: 600;
+}
+
+.floor-2-content { display: grid; grid-template-columns: 280px 1fr; gap: 16px; }
+.shop-col { display: flex; flex-direction: column; gap: 12px; }
+.shop-card {
+  background: white; border-radius: var(--agri-radius-md);
+  border: 1px solid var(--agri-border); overflow: hidden;
+  transition: all 0.25s; cursor: pointer;
+}
+.shop-card:hover { box-shadow: var(--agri-shadow-md); border-color: var(--agri-primary); }
+.shop-header {
+  padding: 16px; display: flex; gap: 12px; align-items: center;
+  background: linear-gradient(135deg, var(--agri-primary-light), #fff);
+  border-bottom: 1px solid var(--agri-border);
+}
+.shop-avatar {
+  width: 48px; height: 48px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--agri-primary), var(--agri-accent));
+  color: white; display: flex; align-items: center; justify-content: center;
+  font-size: 20px; font-weight: 700; flex-shrink: 0;
+}
+.shop-info { flex: 1; min-width: 0; }
+.shop-name {
+  margin: 0 0 4px; font-size: 15px; font-weight: 600;
+  color: var(--agri-foreground); overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.shop-meta { display: flex; align-items: center; gap: 8px; font-size: 11px; }
+.shop-level {
+  background: var(--agri-primary-light); color: var(--agri-primary);
+  padding: 2px 6px; border-radius: 4px; font-weight: 500;
+}
+.shop-loc { color: var(--agri-muted); }
+.shop-body { padding: 12px 16px; }
+.shop-category {
+  font-size: 12px; color: var(--agri-muted); margin-bottom: 12px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.shop-stats { display: flex; justify-content: space-between; }
+.shop-stat { text-align: center; flex: 1; }
+.ss-num { display: block; font-size: 16px; font-weight: 700; color: var(--agri-primary); line-height: 1.2; }
+.ss-label { font-size: 11px; color: var(--agri-muted); }
+.shop-footer { padding: 10px 16px 14px; }
+.shop-enter-btn {
+  width: 100%; padding: 8px 0;
+  border: 1px solid var(--agri-primary); background: white; color: var(--agri-primary);
+  border-radius: var(--agri-radius-sm); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s;
+}
+.shop-enter-btn:hover { background: var(--agri-primary); color: white; }
+
+.product-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.product-card {
+  background: white; border-radius: var(--agri-radius-md);
+  overflow: hidden; border: 1px solid var(--agri-border);
+  transition: all 0.25s; cursor: pointer;
+}
+.product-card:hover {
+  box-shadow: var(--agri-shadow-lg); transform: translateY(-3px); border-color: var(--agri-primary);
+}
+.product-img {
+  height: 160px; position: relative;
+  display: flex; align-items: center; justify-content: center;
+  background-size: cover;
+  background-position: center;
+}
+.product-img::before {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.4) 0%, transparent 60%);
+}
+.product-img-text {
+  color: white; font-size: 26px; font-weight: 700;
+  text-shadow: 0 2px 10px rgba(0,0,0,0.3); position: relative; z-index: 1;
+}
+.product-tag {
+  position: absolute; top: 10px; left: 10px;
+  background: var(--agri-accent); color: white;
+  padding: 3px 8px; border-radius: 4px; font-size: 11px; font-weight: 600; z-index: 1;
+}
+.product-info { padding: 10px 12px 14px; }
+.product-name {
+  margin: 0 0 6px; font-size: 13px; font-weight: 500;
+  color: var(--agri-foreground); line-height: 1.5; height: 40px;
+  overflow: hidden; display: -webkit-box;
+  -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+}
+.product-origin {
+  font-size: 11px; color: var(--agri-muted);
+  display: flex; align-items: center; gap: 3px; margin-bottom: 10px;
+}
+.product-bottom { display: flex; align-items: baseline; justify-content: space-between; }
+.product-price { display: flex; align-items: baseline; }
+.pp-symbol { color: var(--agri-red); font-size: 12px; font-weight: 600; }
+.pp-num { color: var(--agri-red); font-size: 20px; font-weight: 800; line-height: 1; }
+.product-sales { font-size: 11px; color: var(--agri-muted); }
+
+/* ========== 7. 3F 助农金融 & 行情 ========== */
+#floor-3 { padding: 20px 0 32px; }
+.floor-3-wrapper { display: grid; grid-template-columns: 3fr 2fr; gap: 20px; }
+
+.finance-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.finance-card {
+  background: white; border-radius: var(--agri-radius-md);
+  border: 1px solid var(--agri-border); padding: 18px;
+  transition: all 0.25s; cursor: pointer;
+  display: flex; flex-direction: column;
+}
+.finance-card:hover {
+  box-shadow: var(--agri-shadow-lg); transform: translateY(-3px); border-color: #3b82f6;
+}
+.finance-bank {
+  display: flex; align-items: center; gap: 10px;
+  padding-bottom: 14px; border-bottom: 1px dashed var(--agri-border); margin-bottom: 14px;
+}
+.bank-logo {
+  width: 40px; height: 40px; border-radius: 10px;
+  color: white; display: flex; align-items: center; justify-content: center;
+  font-size: 16px; font-weight: 700; flex-shrink: 0;
+}
+.bank-info { flex: 1; min-width: 0; }
+.bank-name {
+  margin: 0; font-size: 14px; font-weight: 600;
+  color: var(--agri-foreground); margin-bottom: 2px;
+}
+.bank-tag {
+  font-size: 10px; background: var(--agri-primary-light);
+  color: var(--agri-primary); padding: 1px 6px; border-radius: 4px; font-weight: 500;
+}
+.finance-product { flex: 1; }
+.product-name-f { margin: 0 0 12px; font-size: 16px; font-weight: 700; color: var(--agri-foreground); }
+.finance-highlights { display: flex; gap: 12px; margin-bottom: 12px; }
+.highlight-item {
+  flex: 1; background: #f8fafc; border-radius: var(--agri-radius-sm);
+  padding: 8px 10px; text-align: center;
+}
+.highlight-label {
+  display: block; font-size: 11px; color: var(--agri-muted); margin-bottom: 2px;
+}
+.highlight-value {
+  font-size: 18px; font-weight: 800; color: var(--agri-red); line-height: 1.2;
+}
+.rate-unit { font-size: 11px; font-weight: 500; color: var(--agri-muted); margin-left: 1px; }
+.finance-features {
+  display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;
+}
+.finance-feat {
+  font-size: 11px; color: var(--agri-muted);
+  background: #f1f5f9; padding: 2px 8px; border-radius: 10px;
+}
+.finance-apply-btn {
+  width: 100%; padding: 10px 0;
+  background: linear-gradient(135deg, #2563eb, #3b82f6);
+  color: white; border: none; border-radius: var(--agri-radius-sm);
+  font-size: 14px; font-weight: 600; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 6px; transition: all 0.2s;
+}
+.finance-apply-btn:hover {
+  box-shadow: 0 4px 12px rgba(37,99,235,0.35); transform: translateY(-1px);
+}
+
+.market-card {
+  background: white; border-radius: var(--agri-radius-md);
+  border: 1px solid var(--agri-border); overflow: hidden;
+}
+.market-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, #fff7ed, #fff);
+  border-bottom: 1px solid var(--agri-border); font-size: 12px;
+}
+.market-date {
+  color: var(--agri-accent); font-weight: 500;
+  display: flex; align-items: center; gap: 4px;
+}
+.market-source { color: var(--agri-muted); font-size: 11px; }
+.market-list { padding: 4px 0; }
+.market-item {
+  display: grid; grid-template-columns: 1fr auto auto;
+  align-items: center; padding: 10px 16px; gap: 12px;
+  border-bottom: 1px solid #f3f4f6; transition: background 0.2s; cursor: pointer;
+}
+.market-item:last-child { border-bottom: none; }
+.market-item:hover { background: #f9fafb; }
+.market-name {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 14px; font-weight: 500; color: var(--agri-foreground);
+}
+.market-dot { width: 8px; height: 8px; border-radius: 50%; }
+.market-price { font-size: 14px; font-weight: 600; color: var(--agri-foreground); }
+.market-change {
+  font-size: 13px; font-weight: 600;
+  display: flex; align-items: center; gap: 3px;
+  min-width: 60px; justify-content: flex-end;
+}
+.market-change.up { color: var(--agri-red); }
+.market-change.down { color: var(--agri-success); }
+.market-footer { padding: 10px 16px; border-top: 1px solid var(--agri-border); text-align: center; }
+.market-more {
+  font-size: 13px; color: var(--agri-primary);
+  display: inline-flex; align-items: center; gap: 4px; font-weight: 500;
+}
+.market-more:hover { text-decoration: underline; }
+
+/* ========== 8. 资讯通知区 ========== */
+#news-section { padding: 20px 0 32px; background: white; }
+.news-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.news-title-row {
+  display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;
+}
+.news-title-row h3 {
+  margin: 0; font-size: 20px; font-weight: 700;
+  display: flex; align-items: center; gap: 8px;
+}
+.news-title-row .more-link {
+  color: var(--agri-muted); font-size: 13px;
+  display: flex; align-items: center; gap: 4px; transition: color 0.2s;
+}
+.news-title-row .more-link:hover { color: var(--agri-primary); }
+
+.news-list { display: flex; flex-direction: column; gap: 0; }
+.news-item-featured {
+  display: flex; gap: 14px; padding-bottom: 14px;
+  margin-bottom: 14px; border-bottom: 1px solid var(--agri-border); cursor: pointer;
+}
+.news-item-featured:hover .news-title-text { color: var(--agri-primary); }
+.news-thumb {
+  width: 140px; height: 100px; border-radius: var(--agri-radius-sm);
+  flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+  color: white; font-size: 18px; font-weight: 600;
+}
+.news-content { flex: 1; min-width: 0; }
+.news-title-text {
+  margin: 0 0 6px; font-size: 15px; font-weight: 600;
+  color: var(--agri-foreground); line-height: 1.5;
+  transition: color 0.2s;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.news-desc {
+  margin: 0 0 6px; font-size: 12px; color: var(--agri-muted); line-height: 1.6;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.news-date { font-size: 12px; color: #9ca3af; }
+
+.news-item-small {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 0; border-bottom: 1px solid #f3f4f6;
+}
+.news-item-small:last-child { border-bottom: none; }
+.news-tag {
+  flex-shrink: 0; font-size: 11px;
+  background: var(--agri-primary-light); color: var(--agri-primary);
+  padding: 2px 8px; border-radius: 4px; font-weight: 500;
+}
+.news-link {
+  flex: 1; font-size: 13px; color: var(--agri-foreground);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: color 0.2s;
+}
+.news-link:hover { color: var(--agri-primary); }
+.news-date-sm { flex-shrink: 0; font-size: 12px; color: #9ca3af; }
+
+.notice-list { display: flex; flex-direction: column; gap: 0; }
+.notice-item-important {
+  display: flex; gap: 12px; padding: 14px;
+  background: linear-gradient(135deg, #fef2f2, #fff);
+  border: 1px solid #fecaca; border-radius: var(--agri-radius-md);
+  margin-bottom: 12px; cursor: pointer; transition: all 0.2s;
+}
+.notice-item-important:hover {
+  box-shadow: var(--agri-shadow-sm); border-color: var(--agri-red);
+}
+.notice-icon-red {
+  width: 36px; height: 36px; background: var(--agri-red); color: white;
+  border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.notice-item-important .notice-content { flex: 1; }
+.notice-title-lg {
+  margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--agri-foreground);
+}
+.notice-summary {
+  margin: 0 0 4px; font-size: 12px; color: var(--agri-muted); line-height: 1.5;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.notice-date { font-size: 11px; color: #9ca3af; }
+
+.notice-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 0; border-bottom: 1px solid #f3f4f6;
+  cursor: pointer; transition: background 0.2s;
+}
+.notice-item:last-child { border-bottom: none; }
+.notice-item:hover { background: #f9fafb; }
+.notice-icon {
+  width: 30px; height: 30px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.notice-item .notice-content { flex: 1; min-width: 0; }
+.notice-title-sm {
+  margin: 0; font-size: 13px; font-weight: 500; color: var(--agri-foreground);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-bottom: 2px;
+}
+.notice-item:hover .notice-title-sm { color: var(--agri-primary); }
+
+/* ========== 9. 底部信息区 ========== */
+#footer { margin-top: 0; }
+.footer-partners {
+  background: white; border-top: 1px solid var(--agri-border);
+  border-bottom: 1px solid var(--agri-border); padding: 20px 0;
+}
+.partners-wrapper { display: flex; align-items: center; gap: 24px; }
+.partners-label {
+  font-size: 13px; color: var(--agri-muted); font-weight: 500;
+  flex-shrink: 0; padding-right: 20px; border-right: 1px solid var(--agri-border);
+}
+.partners-logos {
+  flex: 1; display: flex; justify-content: space-between; align-items: center; gap: 16px;
+}
+.partner-logo {
+  height: 32px; padding: 0 14px; background: #f8fafc; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--agri-muted); font-size: 12px; font-weight: 500;
+  transition: all 0.2s; cursor: pointer; white-space: nowrap;
+}
+.partner-logo:hover { background: var(--agri-primary-light); color: var(--agri-primary); }
+
+.footer-links { background: #fff; padding: 40px 0 32px; }
+.footer-grid {
+  display: grid; grid-template-columns: 2fr 1fr 1fr 1fr 1fr; gap: 40px;
+}
+.footer-brand { padding-right: 20px; }
+.footer-logo {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+}
+.fl-icon {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--agri-primary), var(--agri-accent));
+  border-radius: 10px; display: flex; align-items: center; justify-content: center; color: white;
+}
+.footer-logo span { font-size: 22px; font-weight: 800; color: var(--agri-primary); }
+.footer-slogan {
+  font-size: 13px; color: var(--agri-muted);
+  margin: 0 0 14px; padding-left: 50px;
+}
+.footer-desc {
+  font-size: 13px; color: var(--agri-muted);
+  line-height: 1.7; margin: 0 0 16px;
+}
+.footer-contact { display: flex; flex-direction: column; gap: 8px; }
+.contact-item {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 13px; color: var(--agri-foreground);
+}
+.contact-item i { color: var(--agri-primary); }
+
+.footer-col h4 {
+  margin: 0 0 16px; font-size: 15px; font-weight: 600; color: var(--agri-foreground);
+}
+.footer-col ul { list-style: none; padding: 0; margin: 0; }
+.footer-col li { margin-bottom: 10px; }
+.footer-col a {
+  font-size: 13px; color: var(--agri-muted); transition: color 0.2s;
+}
+.footer-col a:hover { color: var(--agri-primary); }
+
+.footer-copyright {
+  background: #f8fafc; padding: 20px 0;
+  border-top: 1px solid var(--agri-border);
+}
+.copyright-content {
+  text-align: center; font-size: 12px; color: #9ca3af; line-height: 1.8;
+}
+.copyright-content p { margin: 2px 0; }
+.copyright-content a { color: #9ca3af; transition: color 0.2s; }
+.copyright-content a:hover { color: var(--agri-primary); }
+.copyright-content .sep { margin: 0 8px; color: #d1d5db; }
+.copyright-address { margin-top: 4px !important; }
+    </style>
+</body>
+</html>

@@ -10,7 +10,18 @@ export default defineConfig({
     vue(),
     vueDevTools(),
   ],
-  server: { port: 5173 },
+  server: {
+    port: 5173,
+    headers: {
+      'Cache-Control': 'no-store'
+    },
+    proxy: {
+      '/upload': {
+        target: 'http://localhost:9090',
+        changeOrigin: true
+      }
+    }
+  },
   preview: { port: 4173 },
   resolve: {
     alias: {

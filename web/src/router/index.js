@@ -25,6 +25,7 @@ const routes = [
       { path: 'about', name: 'about', component: () => import('../views/About.vue'), meta: { title: '关于' } }
     ]
   },
+  { path: '/portal', name: 'portal', component: () => import('../views/Portal.vue'), meta: { title: '首页' } },
   { path: '/login', name: 'login', component: () => import('../views/Login.vue') },
   { path: '/register', name: 'register', component: () => import('../views/Register.vue') },
   {

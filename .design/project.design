@@ -1,0 +1,33 @@
+{
+  "data": [
+    {
+      "id": "page-home-redesign",
+      "title": "首页·红黄白扶贫主题",
+      "type": "page",
+      "version": 1,
+      "createdAt": 1731908169000,
+      "canvasData": {
+        "x": 144,
+        "y": 144,
+        "group": 0,
+        "layoutSnapshot": {
+          "version": 1,
+          "contentHeight": 3310,
+          "viewportWidth": 1440,
+          "sourceHash": "fnv1a-c03b7a5e",
+          "measuredAt": 1794970313908
+        }
+      },
+      "devMetadata": {
+        "htmlSrc": "pages/home-redesign.html",
+        "interactions": []
+      }
+    }
+  ],
+  "config": {
+    "autoLayout": false,
+    "deviceType": "desktop",
+    "projectName": "融销通·红黄白扶贫主题方案",
+    "visualEditorEnabled": false
+  }
+}

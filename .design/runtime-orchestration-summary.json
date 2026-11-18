@@ -1,0 +1,125 @@
+{
+  "project": {
+    "resolvedLane": "free_exploration",
+    "selectedIntentWorkflowRead": true,
+    "contextRequirementsLoaded": [
+      {"path": "shared-runtime/runtime-boundaries/lane-runtime-contracts.md", "readStatus": "loaded", "bodyRead": true},
+      {"path": "shared-runtime/agent-dispatch-runtime/lane-dispatch-index.md", "readStatus": "loaded", "bodyRead": true},
+      {"path": "delivery-quality/page-rendering-quality-gate.md", "readStatus": "loaded", "bodyRead": true},
+      {"path": "delivery-quality/design-artifact-validation.md", "readStatus": "loaded", "bodyRead": true},
+      {"path": "delivery-quality/delivery-evidence-contract.md", "readStatus": "loaded", "bodyRead": true},
+      {"path": "visual-experience/visual-experience-guidelines.md", "readStatus": "loaded", "bodyRead": true}
+    ],
+    "contextReadScope": {
+      "mainAgent": {
+        "forbiddenReads": ["other intent-workflows/**", "Sub-Agent implementation files before dispatch"]
+      },
+      "pageSubAgent": {
+        "allowedReads": ["current lane page runtime guide", "current lane dispatch contract excerpt", "current Page Packet", "supplementaryReads[] only"],
+        "forbiddenReads": ["SKILL.md full re-read", "other intent-workflows/**", "full runtime-orchestration-summary.json unless explicitly sliced"]
+      },
+      "readScopeLedgerWriter": "shared-runtime/deterministic-tooling/build-page-dispatch-manifest.mjs"
+    },
+    "validationRunDiscipline": {
+      "maxFullValidationRuns": 2,
+      "softWarningsTriggerRepair": false,
+      "blockingRepairMode": "targeted-once",
+      "forbiddenRepairTriggers": ["soft-warning-only", "provenance-warning-only", "style-warning-only"]
+    },
+    "lowValueCallWatchdog": {
+      "applies": true,
+      "noProgressSignals": ["no_tool_call", "no_artifact_diff", "no_structured_decision"],
+      "noProgressNextAction": "enter_readiness_or_blocked_summary"
+    },
+    "cssPreflightEvidence": {
+      "applies": true,
+      "status": "passed",
+      "command": "node {SKILL_DIR}/shared-runtime/deterministic-tooling/apply-html-head-contract.mjs <css-path> <preflight-html> --title=\"预飞检查\" --lang=zh-CN --prefix=agri",
+      "brandPrefix": "agri",
+      "checks": {
+        "themeVars": "present",
+        "semanticTokenFallback": "present",
+        "themeInline": "present",
+        "tailwindCdn": "present",
+        "htmlClass": "present",
+        "semanticMappings": "resolved"
+      },
+      "retryCount": 0,
+      "blockingReason": null
+    },
+    "intentProfile": {
+      "caseFamily": "free_exploration",
+      "routingReason": "用户请求参考 fupin832.com 对现有农产品电商平台进行首页重新设计，属于开放式页面设计任务，无指定 Design Library，无需 1:1 还原",
+      "complexity": "stateful-free-fast",
+      "deviceType": "desktop"
+    },
+    "creativeRecipe": {
+      "businessTone": "助农扶贫、官方权威、丰收喜悦、可信赖的农产品电商平台",
+      "layoutArchetype": "经典电商楼层式布局（参考 fupin832.com），顶部通栏+搜索+导航，大Banner轮播，楼层化商品展示，侧边服务承诺",
+      "visualSignature": "农业绿为主色，丰收橙为强调色，扶贫红点缀；卡片式设计，圆角适中，层次分明，信息密度适中偏高",
+      "densityTarget": "dense",
+      "avoidOneThing": "避免过于简约冷淡，要体现农产品的温度感和丰收的喜悦氛围"
+    },
+    "pageCompletenessGate": {
+      "applies": true,
+      "requiredVisibleRegions": [
+        {
+          "htmlSrc": "pages/home-redesign.html",
+          "selector": "#top-bar",
+          "label": "顶部通栏（公告/政策）",
+          "source": "参考 fupin832.com 顶部公告栏"
+        },
+        {
+          "htmlSrc": "pages/home-redesign.html",
+          "selector": "#main-header",
+          "label": "主导航（Logo+搜索+导航+用户中心）",
+          "source": "电商平台标准导航"
+        },
+        {
+          "htmlSrc": "pages/home-redesign.html",
+          "selector": "#hero-banner",
+          "label": "首屏大Banner+分类导航",
+          "source": "电商首页核心视觉区"
+        },
+        {
+          "htmlSrc": "pages/home-redesign.html",
+          "selector": "#service-promise",
+          "label": "服务承诺/平台优势栏",
+          "source": "参考 fupin832.com 四大承诺"
+        },
+        {
+          "htmlSrc": "pages/home-redesign.html",
+          "selector": "#floor-1",
+          "label": "1F 时令预售专区",
+          "source": "原站核心功能+楼层化呈现"
+        },
+        {
+          "htmlSrc": "pages/home-redesign.html",
+          "selector": "#floor-2",
+          "label": "2F 精选好货/店铺推荐",
+          "source": "参考 fupin832.com 店铺推荐楼层"
+        },
+        {
+          "htmlSrc": "pages/home-redesign.html",
+          "selector": "#floor-3",
+          "label": "3F 助农金融+行情资讯",
+          "source": "融合平台特色功能"
+        },
+        {
+          "htmlSrc": "pages/home-redesign.html",
+          "selector": "#news-section",
+          "label": "资讯通知/政策公告区",
+          "source": "参考 fupin832.com 资讯通知模块"
+        },
+        {
+          "htmlSrc": "pages/home-redesign.html",
+          "selector": "#footer",
+          "label": "底部信息区",
+          "source": "标准电商页脚"
+        }
+      ],
+      "hiddenAllowed": []
+    },
+    "dispatchPreflightManifest": []
+  }
+}

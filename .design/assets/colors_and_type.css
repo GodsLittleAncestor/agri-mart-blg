@@ -1,0 +1,298 @@
+/* ============================================
+   融销通农产品平台 - 红黄白扶贫主题设计系统
+   参考 fupin832.com 扶贫平台设计风格
+   ============================================ */
+
+:root {
+  /* 品牌主色 - 扶贫红（中国红） */
+  --agri-primary: #c8161d;
+  --agri-primary-hover: #d9282f;
+  --agri-primary-light: #fde8e9;
+  --agri-primary-dark: #a01016;
+  
+  /* 辅助色 - 丰收黄（金黄） */
+  --agri-accent: #f5a623;
+  --agri-accent-light: #fff4de;
+  --agri-accent-dark: #d48b12;
+  
+  /* 辅助色 - 深红（重要强调） */
+  --agri-red: #b71c1c;
+  --agri-red-light: #fdecea;
+  
+  /* 中性色 - 以白色为主 */
+  --agri-background: #fffaf0;
+  --agri-foreground: #1a1a1a;
+  --agri-card: #ffffff;
+  --agri-card-foreground: #1a1a1a;
+  --agri-muted: #6b7280;
+  --agri-muted-foreground: #6b7280;
+  --agri-border: #f0e6d6;
+  --agri-input: #fef8ee;
+  --agri-ring: #c8161d;
+  
+  /* 语义色 */
+  --agri-success: #16a34a;
+  --agri-warning: #f59e0b;
+  --agri-error: #dc2626;
+  --agri-info: #2563eb;
+  
+  /* 圆角 */
+  --agri-radius-sm: 6px;
+  --agri-radius-md: 10px;
+  --agri-radius-lg: 16px;
+  --agri-radius-xl: 20px;
+  
+  /* 阴影 */
+  --agri-shadow-sm: 0 1px 2px 0 rgb(200 22 29 / 0.06);
+  --agri-shadow-md: 0 4px 6px -1px rgb(200 22 29 / 0.08), 0 2px 4px -2px rgb(200 22 29 / 0.05);
+  --agri-shadow-lg: 0 10px 15px -3px rgb(200 22 29 / 0.10), 0 4px 6px -4px rgb(200 22 29 / 0.06);
+  --agri-shadow-xl: 0 20px 25px -5px rgb(200 22 29 / 0.12), 0 8px 10px -6px rgb(200 22 29 / 0.08);
+  
+  /* 字体 */
+  --agri-font-sans: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --agri-font-display: "YouSheBiaoTiHei", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+/* Tailwind 兼容别名 */
+@theme inline {
+  --color-primary: var(--agri-primary);
+  --color-primary-hover: var(--agri-primary-hover);
+  --color-primary-light: var(--agri-primary-light);
+  --color-primary-dark: var(--agri-primary-dark);
+  --color-accent: var(--agri-accent);
+  --color-accent-light: var(--agri-accent-light);
+  --color-accent-dark: var(--agri-accent-dark);
+  --color-red: var(--agri-red);
+  --color-red-light: var(--agri-red-light);
+  --color-background: var(--agri-background);
+  --color-foreground: var(--agri-foreground);
+  --color-card: var(--agri-card);
+  --color-card-foreground: var(--agri-card-foreground);
+  --color-muted: var(--agri-muted);
+  --color-muted-foreground: var(--agri-muted-foreground);
+  --color-border: var(--agri-border);
+  --color-input: var(--agri-input);
+  --color-ring: var(--agri-ring);
+  --color-success: var(--agri-success);
+  --color-warning: var(--agri-warning);
+  --color-error: var(--agri-error);
+  --color-info: var(--agri-info);
+  
+  --radius-sm: var(--agri-radius-sm);
+  --radius-md: var(--agri-radius-md);
+  --radius-lg: var(--agri-radius-lg);
+  --radius-xl: var(--agri-radius-xl);
+  
+  --font-sans: var(--agri-font-sans);
+  --font-display: var(--agri-font-display);
+}
+
+/* 基础样式 */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--agri-background);
+  color: var(--agri-foreground);
+  font-family: var(--agri-font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* 通用工具类 */
+.container-page {
+  width: 1200px;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.section-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-title::before {
+  content: "";
+  width: 5px;
+  height: 22px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--agri-primary), var(--agri-accent));
+}
+
+.card {
+  background: var(--agri-card);
+  border-radius: var(--agri-radius-md);
+  border: 1px solid var(--agri-border);
+  transition: all 0.25s ease;
+}
+
+.card:hover {
+  box-shadow: var(--agri-shadow-lg);
+  transform: translateY(-2px);
+  border-color: var(--agri-primary-light);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--agri-primary), var(--agri-primary-hover));
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  border-radius: var(--agri-radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(200, 22, 29, 0.35);
+}
+
+.btn-accent {
+  background: linear-gradient(135deg, var(--agri-accent), #f7c948);
+  color: #5d3b00;
+  border: none;
+  padding: 10px 24px;
+  border-radius: var(--agri-radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-accent:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(245, 166, 35, 0.4);
+}
+
+.tag-soft {
+  display: inline-flex;
+  align-items: center;
+  background: var(--agri-primary-light);
+  color: var(--agri-primary);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tag-accent {
+  display: inline-flex;
+  align-items: center;
+  background: var(--agri-accent-light);
+  color: #8b5a00;
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tag-red {
+  display: inline-flex;
+  align-items: center;
+  background: var(--agri-red-light);
+  color: var(--agri-red);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* 扶贫专属标签 */
+.tag-poverty {
+  display: inline-flex;
+  align-items: center;
+  background: linear-gradient(135deg, #c8161d, #e63946);
+  color: white;
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.muted {
+  color: var(--agri-muted);
+  font-size: 13px;
+}
+
+.price {
+  color: var(--agri-primary);
+  font-weight: 700;
+}
+
+/* 楼层标题样式（参考 fupin832） */
+.floor-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.floor-title h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.floor-title .floor-badge {
+  background: linear-gradient(135deg, var(--agri-primary), var(--agri-accent));
+  color: white;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.floor-title .more-link {
+  color: var(--agri-muted);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.floor-title .more-link:hover {
+  color: var(--agri-primary);
+}
+
+/* 扶贫徽章样式 */
+.poverty-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: linear-gradient(135deg, #c8161d 0%, #e63946 50%, #f5a623 100%);
+  color: white;
+  padding: 4px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.poverty-badge::before {
+  content: "★";
+  font-size: 10px;
+}

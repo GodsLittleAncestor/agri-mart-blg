@@ -27,16 +27,16 @@
       <svg v-if="points.length" :viewBox="`0 0 ${W} ${H}`" class="chart">
         <defs>
           <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#2f9e44" stop-opacity="0.28" />
-            <stop offset="100%" stop-color="#2f9e44" stop-opacity="0.02" />
+            <stop offset="0%" stop-color="#c8161d" stop-opacity="0.28" />
+            <stop offset="100%" stop-color="#c8161d" stop-opacity="0.02" />
           </linearGradient>
         </defs>
         <line v-for="n in 4" :key="'g' + n" :x1="40" :y1="n * (H - 40) / 4" :x2="W - 20"
               :y2="n * (H - 40) / 4" stroke="#eef0ee" />
         <path :d="areaPath" fill="url(#area)" />
-        <polyline :points="linePoints" fill="none" stroke="#2f9e44" stroke-width="2.5"
+        <polyline :points="linePoints" fill="none" stroke="#c8161d" stroke-width="2.5"
                   stroke-linejoin="round" />
-        <circle v-for="(p, i) in plotted" :key="i" :cx="p.x" :cy="p.y" r="3.5" fill="#2f9e44" />
+        <circle v-for="(p, i) in plotted" :key="i" :cx="p.x" :cy="p.y" r="3.5" fill="#c8161d" />
         <text v-for="(p, i) in plotted" :key="'t' + i" :x="p.x" :y="H - 10" text-anchor="middle"
               font-size="11" fill="#94a3b8">{{ p.label }}</text>
         <text :x="8" :y="pMaxY + 4" font-size="11" fill="#94a3b8">{{ maxV }}</text>
@@ -168,7 +168,7 @@ onMounted(async () => {
 }
 
 .change.down {
-  color: #2f9e44;
+  color: #c8161d;
 }
 
 .chart-card {

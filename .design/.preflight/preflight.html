@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>预飞检查</title>
+    <style id="theme-vars">
+/* ============================================
+   融销通农产品平台 - 改进版设计系统
+   参考 fupin832.com 扶贫平台设计风格
+   ============================================ */
+
+:root {
+  /* 品牌主色 - 农业绿 */
+  --agri-primary: #1a7a3e;
+  --agri-primary-hover: #158a44;
+  --agri-primary-light: #e8f5ec;
+  --agri-primary-dark: #0f5c2c;
+  
+  /* 辅助色 - 丰收橙（突出促销/重要信息） */
+  --agri-accent: #e8770c;
+  --agri-accent-light: #fff3e6;
+  --agri-accent-dark: #d46a00;
+  
+  /* 辅助色 - 扶贫红（政策/公益属性） */
+  --agri-red: #d32f2f;
+  --agri-red-light: #fdecea;
+  
+  /* 中性色 */
+  --agri-background: #f5f7f5;
+  --agri-foreground: #1a1a1a;
+  --agri-card: #ffffff;
+  --agri-card-foreground: #1a1a1a;
+  --agri-muted: #6b7280;
+  --agri-muted-foreground: #6b7280;
+  --agri-border: #e5e7eb;
+  --agri-input: #f3f4f6;
+  --agri-ring: #1a7a3e;
+  
+  /* 语义色 */
+  --agri-success: #16a34a;
+  --agri-warning: #f59e0b;
+  --agri-error: #dc2626;
+  --agri-info: #2563eb;
+  
+  /* 圆角 */
+  --agri-radius-sm: 6px;
+  --agri-radius-md: 10px;
+  --agri-radius-lg: 16px;
+  --agri-radius-xl: 20px;
+  
+  /* 阴影 */
+  --agri-shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --agri-shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+  --agri-shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.05);
+  --agri-shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.08), 0 8px 10px -6px rgb(0 0 0 / 0.05);
+  
+  /* 字体 */
+  --agri-font-sans: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  --agri-font-display: "YouSheBiaoTiHei", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+/* Tailwind 兼容别名 */
+@theme inline {
+  --color-primary: var(--agri-primary);
+  --color-primary-hover: var(--agri-primary-hover);
+  --color-primary-light: var(--agri-primary-light);
+  --color-primary-dark: var(--agri-primary-dark);
+  --color-accent: var(--agri-accent);
+  --color-accent-light: var(--agri-accent-light);
+  --color-accent-dark: var(--agri-accent-dark);
+  --color-red: var(--agri-red);
+  --color-red-light: var(--agri-red-light);
+  --color-background: var(--agri-background);
+  --color-foreground: var(--agri-foreground);
+  --color-card: var(--agri-card);
+  --color-card-foreground: var(--agri-card-foreground);
+  --color-muted: var(--agri-muted);
+  --color-muted-foreground: var(--agri-muted-foreground);
+  --color-border: var(--agri-border);
+  --color-input: var(--agri-input);
+  --color-ring: var(--agri-ring);
+  --color-success: var(--agri-success);
+  --color-warning: var(--agri-warning);
+  --color-error: var(--agri-error);
+  --color-info: var(--agri-info);
+  
+  --radius-sm: var(--agri-radius-sm);
+  --radius-md: var(--agri-radius-md);
+  --radius-lg: var(--agri-radius-lg);
+  --radius-xl: var(--agri-radius-xl);
+  
+  --font-sans: var(--agri-font-sans);
+  --font-display: var(--agri-font-display);
+}
+
+/* 基础样式 */
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--agri-background);
+  color: var(--agri-foreground);
+  font-family: var(--agri-font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* 通用工具类 */
+.container-page {
+  width: 1200px;
+  max-width: 100%;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.section-title {
+  font-size: 22px;
+  font-weight: 700;
+  margin: 0 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-title::before {
+  content: "";
+  width: 5px;
+  height: 22px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--agri-primary), var(--agri-accent));
+}
+
+.card {
+  background: var(--agri-card);
+  border-radius: var(--agri-radius-md);
+  border: 1px solid var(--agri-border);
+  transition: all 0.25s ease;
+}
+
+.card:hover {
+  box-shadow: var(--agri-shadow-lg);
+  transform: translateY(-2px);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--agri-primary), var(--agri-primary-hover));
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  border-radius: var(--agri-radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(26, 122, 62, 0.35);
+}
+
+.btn-accent {
+  background: linear-gradient(135deg, var(--agri-accent), #f59e0b);
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  border-radius: var(--agri-radius-sm);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-accent:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(232, 119, 12, 0.35);
+}
+
+.tag-soft {
+  display: inline-flex;
+  align-items: center;
+  background: var(--agri-primary-light);
+  color: var(--agri-primary);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tag-accent {
+  display: inline-flex;
+  align-items: center;
+  background: var(--agri-accent-light);
+  color: var(--agri-accent);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tag-red {
+  display: inline-flex;
+  align-items: center;
+  background: var(--agri-red-light);
+  color: var(--agri-red);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.muted {
+  color: var(--agri-muted);
+  font-size: 13px;
+}
+
+.price {
+  color: var(--agri-red);
+  font-weight: 700;
+}
+
+/* 楼层标题样式（参考 fupin832） */
+.floor-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.floor-title h3 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.floor-title .floor-badge {
+  background: linear-gradient(135deg, var(--agri-primary), var(--agri-accent));
+  color: white;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.floor-title .more-link {
+  color: var(--agri-muted);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.floor-title .more-link:hover {
+  color: var(--agri-primary);
+}
+
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.1/dist/index.global.js"></script>
+    <script src="https://unpkg.com/lucide@1.8.0/dist/umd/lucide.min.js"></script>
+    <style type="text/tailwindcss">
+  @theme inline {
+    --color-primary: var(--agri-primary);
+    --color-primary-hover: var(--agri-primary-hover);
+    --color-primary-light: var(--agri-primary-light);
+    --color-primary-dark: var(--agri-primary-dark);
+    --color-accent: var(--agri-accent);
+    --color-accent-light: var(--agri-accent-light);
+    --color-accent-dark: var(--agri-accent-dark);
+    --color-red: var(--agri-red);
+    --color-red-light: var(--agri-red-light);
+    --color-background: var(--agri-background);
+    --color-foreground: var(--agri-foreground);
+    --color-card: var(--agri-card);
+    --color-card-foreground: var(--agri-card-foreground);
+    --color-muted: var(--agri-muted);
+    --color-muted-foreground: var(--agri-muted-foreground);
+    --color-border: var(--agri-border);
+    --color-input: var(--agri-input);
+    --color-ring: var(--agri-ring);
+    --color-success: var(--agri-success);
+    --color-warning: var(--agri-warning);
+    --color-error: var(--agri-error);
+    --color-info: var(--agri-info);
+    --radius-sm: var(--agri-radius-sm);
+    --radius-md: var(--agri-radius-md);
+    --radius-lg: var(--agri-radius-lg);
+    --radius-xl: var(--agri-radius-xl);
+  }
+  @layer base {
+    body { background: var(--agri-background); color: var(--agri-foreground); }
+    td, th { @apply break-words; word-break: break-all; word-break: auto-phrase; }
+    th { @apply whitespace-nowrap; }
+  }
+    </style>
+    <style id="semantic-token-fallback">
+      .bg-primary { background-color: var(--agri-primary); }
+      .text-primary { color: var(--agri-primary); }
+      .border-primary { border-color: var(--agri-primary); }
+      .ring-primary { --tw-ring-color: var(--agri-primary); }
+      .bg-primary-hover { background-color: var(--agri-primary-hover); }
+      .text-primary-hover { color: var(--agri-primary-hover); }
+      .border-primary-hover { border-color: var(--agri-primary-hover); }
+      .ring-primary-hover { --tw-ring-color: var(--agri-primary-hover); }
+      .bg-primary-light { background-color: var(--agri-primary-light); }
+      .text-primary-light { color: var(--agri-primary-light); }
+      .border-primary-light { border-color: var(--agri-primary-light); }
+      .ring-primary-light { --tw-ring-color: var(--agri-primary-light); }
+      .bg-primary-dark { background-color: var(--agri-primary-dark); }
+      .text-primary-dark { color: var(--agri-primary-dark); }
+      .border-primary-dark { border-color: var(--agri-primary-dark); }
+      .ring-primary-dark { --tw-ring-color: var(--agri-primary-dark); }
+      .bg-accent { background-color: var(--agri-accent); }
+      .text-accent { color: var(--agri-accent); }
+      .border-accent { border-color: var(--agri-accent); }
+      .ring-accent { --tw-ring-color: var(--agri-accent); }
+      .bg-accent-light { background-color: var(--agri-accent-light); }
+      .text-accent-light { color: var(--agri-accent-light); }
+      .border-accent-light { border-color: var(--agri-accent-light); }
+      .ring-accent-light { --tw-ring-color: var(--agri-accent-light); }
+      .bg-accent-dark { background-color: var(--agri-accent-dark); }
+      .text-accent-dark { color: var(--agri-accent-dark); }
+      .border-accent-dark { border-color: var(--agri-accent-dark); }
+      .ring-accent-dark { --tw-ring-color: var(--agri-accent-dark); }
+      .bg-red { background-color: var(--agri-red); }
+      .text-red { color: var(--agri-red); }
+      .border-red { border-color: var(--agri-red); }
+      .ring-red { --tw-ring-color: var(--agri-red); }
+      .bg-red-light { background-color: var(--agri-red-light); }
+      .text-red-light { color: var(--agri-red-light); }
+      .border-red-light { border-color: var(--agri-red-light); }
+      .ring-red-light { --tw-ring-color: var(--agri-red-light); }
+      .bg-background { background-color: var(--agri-background); }
+      .text-background { color: var(--agri-background); }
+      .border-background { border-color: var(--agri-background); }
+      .ring-background { --tw-ring-color: var(--agri-background); }
+      .bg-foreground { background-color: var(--agri-foreground); }
+      .text-foreground { color: var(--agri-foreground); }
+      .border-foreground { border-color: var(--agri-foreground); }
+      .ring-foreground { --tw-ring-color: var(--agri-foreground); }
+      .bg-card { background-color: var(--agri-card); }
+      .text-card { color: var(--agri-card); }
+      .border-card { border-color: var(--agri-card); }
+      .ring-card { --tw-ring-color: var(--agri-card); }
+      .bg-card-foreground { background-color: var(--agri-card-foreground); }
+      .text-card-foreground { color: var(--agri-card-foreground); }
+      .border-card-foreground { border-color: var(--agri-card-foreground); }
+      .ring-card-foreground { --tw-ring-color: var(--agri-card-foreground); }
+      .bg-muted { background-color: var(--agri-muted); }
+      .text-muted { color: var(--agri-muted); }
+      .border-muted { border-color: var(--agri-muted); }
+      .ring-muted { --tw-ring-color: var(--agri-muted); }
+      .bg-muted-foreground { background-color: var(--agri-muted-foreground); }
+      .text-muted-foreground { color: var(--agri-muted-foreground); }
+      .border-muted-foreground { border-color: var(--agri-muted-foreground); }
+      .ring-muted-foreground { --tw-ring-color: var(--agri-muted-foreground); }
+      .bg-border { background-color: var(--agri-border); }
+      .text-border { color: var(--agri-border); }
+      .border-border { border-color: var(--agri-border); }
+      .ring-border { --tw-ring-color: var(--agri-border); }
+      .bg-input { background-color: var(--agri-input); }
+      .text-input { color: var(--agri-input); }
+      .border-input { border-color: var(--agri-input); }
+      .ring-input { --tw-ring-color: var(--agri-input); }
+      .bg-ring { background-color: var(--agri-ring); }
+      .text-ring { color: var(--agri-ring); }
+      .border-ring { border-color: var(--agri-ring); }
+      .ring-ring { --tw-ring-color: var(--agri-ring); }
+      .bg-success { background-color: var(--agri-success); }
+      .text-success { color: var(--agri-success); }
+      .border-success { border-color: var(--agri-success); }
+      .ring-success { --tw-ring-color: var(--agri-success); }
+      .bg-warning { background-color: var(--agri-warning); }
+      .text-warning { color: var(--agri-warning); }
+      .border-warning { border-color: var(--agri-warning); }
+      .ring-warning { --tw-ring-color: var(--agri-warning); }
+      .bg-error { background-color: var(--agri-error); }
+      .text-error { color: var(--agri-error); }
+      .border-error { border-color: var(--agri-error); }
+      .ring-error { --tw-ring-color: var(--agri-error); }
+      .bg-info { background-color: var(--agri-info); }
+      .text-info { color: var(--agri-info); }
+      .border-info { border-color: var(--agri-info); }
+      .ring-info { --tw-ring-color: var(--agri-info); }
+    </style>
+    <style>
+      .no-scrollbar::-webkit-scrollbar { display: none; }
+      .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+      [data-icon] {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        -webkit-mask-size: contain;
+        mask-size: contain;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        -webkit-mask-position: center;
+        mask-position: center;
+        background-color: currentColor;
+      }
+    </style>
+</head>
+<body class="min-h-screen font-sans antialiased">
+    <main>
+    </main>
+    <script>lucide.createIcons();</script>
+</body>
+</html>
