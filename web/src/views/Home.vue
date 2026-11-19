@@ -118,6 +118,7 @@
           <span class="floor-badge">1F</span>扶贫产品 · 时令预售
           <span class="floor-sub">来自贫困县的应季好货 消费即扶贫</span>
         </h3>
+        <a class="more-link" @click="$router.push('/calendar')" style="cursor: pointer">时令日历 <ChevronRight :size="14" /></a>
         <a href="#" class="more-link">查看更多 <ChevronRight :size="14" /></a>
       </div>
 

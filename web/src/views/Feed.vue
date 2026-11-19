@@ -1,6 +1,14 @@
 <template>
   <div class="page">
-    <h2 class="section-title">农户说</h2>
+    <div class="head">
+      <h2 class="section-title" style="margin: 0">农户说</h2>
+      <el-input v-model="keyword" placeholder="搜索助农故事、农产品" clearable style="width: 260px"
+                @keyup.enter="search" @clear="search">
+        <template #append>
+          <el-button @click="search">搜索</el-button>
+        </template>
+      </el-input>
+    </div>
     <div v-loading="loading" class="grid">
       <div v-for="p in list" :key="p.postId" class="post" @click="$router.push('/feed/' + p.postId)">
         <div class="cover">
@@ -16,7 +24,11 @@
           </div>
         </div>
       </div>
-      <div v-if="!loading && !list.length" class="empty">还没有作品</div>
+      <div v-if="!loading && !list.length" class="empty">没有找到相关作品</div>
+    </div>
+    <div class="pager">
+      <el-pagination background layout="prev, pager, next" :total="total" :page-size="pageSize"
+                     v-model:current-page="pageNum" @current-change="load" />
     </div>
   </div>
 </template>
@@ -27,23 +39,54 @@ import { get } from '../api'
 import SmartImage from '../components/SmartImage.vue'
 
 const list = ref([])
+const total = ref(0)
+const pageNum = ref(1)
+const pageSize = 12
+const keyword = ref('')
 const loading = ref(true)
 
-onMounted(async () => {
+async function load() {
+  loading.value = true
   try {
-    const res = await get('/api/feed/list', { pageNum: 1, pageSize: 12 })
+    const res = await get('/api/feed/list', {
+      pageNum: pageNum.value,
+      pageSize,
+      keyword: keyword.value
+    })
     list.value = res.data?.list || []
+    total.value = res.data?.total || 0
   } finally {
     loading.value = false
   }
-})
+}
+
+function search() {
+  pageNum.value = 1
+  load()
+}
+
+onMounted(load)
 </script>
 
 <style scoped>
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 20px;
+  min-height: 200px;
+}
+
+.pager {
+  display: flex;
+  justify-content: center;
+  margin-top: 28px;
 }
 
 .post {

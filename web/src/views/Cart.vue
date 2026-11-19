@@ -1,38 +1,60 @@
 <template>
-  <div class="page">
+  <div class="page cart-page">
     <h2 class="section-title">购物车</h2>
-    <div v-loading="loading" class="card">
-      <el-table :data="list" size="large">
-        <el-table-column label="商品">
-          <template #default="{ row }">{{ row.title }}</template>
-        </el-table-column>
-        <el-table-column label="单价" width="120">
-          <template #default="{ row }">¥{{ row.price }}</template>
-        </el-table-column>
-        <el-table-column label="数量" width="160">
-          <template #default="{ row }">
-            <el-input-number v-model="row.count" :min="1" size="small" @change="(v) => change(row, v)" />
-          </template>
-        </el-table-column>
-        <el-table-column label="小计" width="140">
-          <template #default="{ row }">¥{{ (row.price * row.count).toFixed(2) }}</template>
-        </el-table-column>
-        <el-table-column label="操作" width="100">
-          <template #default="{ row }">
-            <el-button size="small" text type="danger" @click="remove(row)">删除</el-button>
-          </template>
-        </el-table-column>
-      </el-table>
-      <div v-if="!list.length" class="empty">购物车是空的</div>
 
-      <div v-if="list.length" class="foot">
-        <div class="total">合计：<span class="price">¥{{ total }}</span></div>
-        <div class="addr">
-          <el-select v-model="address" placeholder="选择收货地址" style="width: 320px">
-            <el-option v-for="a in addresses" :key="a.id"
-                       :label="a.consignee + ' ' + a.phone + ' ' + a.addressDetail" :value="a.addressDetail" />
-          </el-select>
-          <el-button type="success" @click="checkout">去结算</el-button>
+    <div v-loading="loading" class="card">
+      <template v-if="list.length">
+        <div class="cart-head">
+          <div class="col-check">
+            <el-checkbox v-model="allChecked" @change="toggleAll">全选</el-checkbox>
+          </div>
+          <div class="col-goods">商品</div>
+          <div class="col-price">单价</div>
+          <div class="col-count">数量</div>
+          <div class="col-subtotal">小计</div>
+          <div class="col-op">操作</div>
+        </div>
+
+        <div v-for="row in list" :key="row.shopping_id" class="cart-row">
+          <div class="col-check">
+            <el-checkbox v-model="row._checked" />
+          </div>
+          <div class="col-goods">
+            <div class="goods-thumb" @click="$router.push('/product/' + row.orderId)">
+              <SmartImage :src="row.picture || ''" :placeholder="row.title" />
+            </div>
+            <div class="goods-title" @click="$router.push('/product/' + row.orderId)">{{ row.title }}</div>
+          </div>
+          <div class="col-price">¥{{ row.price }}</div>
+          <div class="col-count">
+            <el-input-number v-model="row.count" :min="1" size="small" @change="(v) => change(row, v)" />
+          </div>
+          <div class="col-subtotal price">¥{{ (row.price * row.count).toFixed(2) }}</div>
+          <div class="col-op">
+            <el-button size="small" text type="danger" @click="remove(row)">删除</el-button>
+          </div>
+        </div>
+      </template>
+
+      <div v-if="!loading && !list.length" class="empty empty-cart">
+        <p>购物车还是空的</p>
+        <el-button type="success" @click="$router.push('/shop')">去逛逛</el-button>
+      </div>
+    </div>
+
+    <!-- 吸底结算栏 -->
+    <div v-if="list.length" class="settle-bar">
+      <div class="page settle-inner">
+        <div class="settle-left">
+          <el-checkbox v-model="allChecked" @change="toggleAll">全选</el-checkbox>
+          <el-button text type="danger" :disabled="!checkedCount" @click="removeChecked">删除选中</el-button>
+        </div>
+        <div class="settle-right">
+          <span class="muted">已选 <b class="hl">{{ checkedCount }}</b> 件商品</span>
+          <span class="total">合计：<span class="price">¥{{ checkedTotal }}</span></span>
+          <el-button type="success" size="large" :disabled="!checkedCount" @click="goCheckout">
+            去结算
+          </el-button>
         </div>
       </div>
     </div>
@@ -42,29 +64,34 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import { get, post, put, del } from '../api'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import { get, put, del } from '../api'
+import SmartImage from '../components/SmartImage.vue'
 
 const router = useRouter()
 const list = ref([])
-const addresses = ref([])
-const address = ref('')
 const loading = ref(true)
 
-const total = computed(() =>
-  list.value.reduce((s, r) => s + Number(r.price) * Number(r.count), 0).toFixed(2)
+const checkedRows = computed(() => list.value.filter((r) => r._checked))
+const checkedCount = computed(() => checkedRows.value.reduce((s, r) => s + Number(r.count), 0))
+const checkedTotal = computed(() =>
+  checkedRows.value.reduce((s, r) => s + Number(r.price) * Number(r.count), 0).toFixed(2)
 )
+
+const allChecked = computed({
+  get: () => list.value.length > 0 && list.value.every((r) => r._checked),
+  set: () => {}
+})
+
+function toggleAll(v) {
+  list.value.forEach((r) => (r._checked = !!v))
+}
 
 async function load() {
   loading.value = true
   try {
-    const [c, a] = await Promise.all([get('/api/cart/list'), get('/api/address/list')])
-    list.value = c.data || []
-    addresses.value = a.data || []
-    if (addresses.value.length && !address.value) {
-      const def = addresses.value.find((x) => x.isDefault === 1) || addresses.value[0]
-      address.value = def.addressDetail
-    }
+    const c = await get('/api/cart/list')
+    list.value = (c.data || []).map((r) => ({ ...r, _checked: true }))
   } finally {
     loading.value = false
   }
@@ -80,39 +107,139 @@ async function remove(row) {
   load()
 }
 
-async function checkout() {
-  if (!address.value) {
-    ElMessage.warning('请先选择收货地址')
+async function removeChecked() {
+  const rows = checkedRows.value
+  try {
+    await ElMessageBox.confirm(`确定删除选中的 ${rows.length} 种商品吗？`, '提示', { type: 'warning' })
+  } catch {
     return
   }
-  const res = await post('/api/trade/checkout', { address: address.value })
-  ElMessage.success('下单成功，订单号 ' + res.data)
-  router.push('/mine')
+  for (const r of rows) {
+    await del('/api/cart/' + r.shopping_id)
+  }
+  ElMessage.success('已删除')
+  load()
+}
+
+function goCheckout() {
+  router.push('/checkout')
 }
 
 onMounted(load)
 </script>
 
 <style scoped>
-.foot {
+.cart-page {
+  padding-bottom: 90px;
+}
+
+.cart-head,
+.cart-row {
+  display: grid;
+  grid-template-columns: 70px 1fr 110px 150px 130px 80px;
+  align-items: center;
+  padding: 14px 18px;
+}
+
+.cart-head {
+  background: #faf7f0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 12px 12px 0 0;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.cart-row {
+  border-bottom: 1px solid var(--line);
+}
+
+.cart-row:last-child {
+  border-bottom: none;
+}
+
+.col-goods {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.goods-thumb {
+  width: 72px;
+  height: 72px;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+  cursor: pointer;
+  border: 1px solid var(--line);
+}
+
+.goods-title {
+  font-weight: 600;
+  cursor: pointer;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.goods-title:hover {
+  color: var(--brand);
+}
+
+.col-price,
+.col-subtotal {
+  font-size: 14px;
+}
+
+.col-subtotal {
+  font-weight: 700;
+}
+
+.empty-cart {
+  padding: 50px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+/* 吸底结算栏 */
+.settle-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #fff;
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.06);
+  z-index: 50;
+}
+
+.settle-inner {
+  height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 20px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
 }
 
-.total {
-  font-size: 16px;
+.settle-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.settle-right {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.hl {
+  color: var(--brand);
 }
 
 .total .price {
   font-size: 24px;
-}
-
-.addr {
-  display: flex;
-  gap: 12px;
 }
 </style>

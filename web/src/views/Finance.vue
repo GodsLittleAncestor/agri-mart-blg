@@ -1,9 +1,34 @@
 <template>
   <div class="page">
     <h2 class="section-title">助农金融</h2>
-    <el-alert type="info" :closable="false" style="margin-bottom: 20px"
-              title="平台只做助贷：提供获客、资质评估与贷后协助，资金由银行发放，平台不放贷、不吸存。" />
+    <div class="fin-head">
+      <el-alert type="info" :closable="false"
+                title="平台只做助贷：提供获客、资质评估与贷后协助，资金由银行发放，平台不放贷、不吸存。" />
+      <el-button plain type="success" @click="$router.push('/qualification')">资质中心 · 等级评定</el-button>
+    </div>
 
+    <template v-if="recommendations.length">
+      <h2 class="section-title" style="margin-bottom: 16px">
+        为你推荐
+        <span class="muted" style="font-size: 13px; font-weight: 400; margin-left: 10px">
+          依据你的资质等级与经营数据智能匹配
+        </span>
+      </h2>
+      <div class="grid rec-grid">
+        <div v-for="b in recommendations" :key="b.bankId" class="bank card rec">
+          <div class="rec-badge">推荐</div>
+          <div class="bank-name">{{ b.bankName }}</div>
+          <div class="muted">{{ b.introduce }}</div>
+          <div class="bank-meta">
+            <div><span class="big-price">{{ b.rate }}%</span><span class="muted">起年化</span></div>
+            <div class="muted">最高 {{ (b.money / 10000).toFixed(0) }} 万 · {{ b.repayment }} 期</div>
+          </div>
+          <el-button type="success" style="width: 100%" @click="apply(b)">立即申请</el-button>
+        </div>
+      </div>
+    </template>
+
+    <h2 class="section-title" style="margin-top: 36px; margin-bottom: 16px">全部贷款产品</h2>
     <div class="grid">
       <div v-for="b in banks" :key="b.bankId" class="bank card">
         <div class="bank-name">{{ b.bankName }}</div>
@@ -48,6 +73,7 @@ import { get, post } from '../api'
 const router = useRouter()
 const banks = ref([])
 const myApplications = ref([])
+const recommendations = ref([])
 
 function statusText(s) {
   return ['待审批', '已通过', '放款中', '已放款', '已驳回', '已结清'][s] || '未知'
@@ -87,16 +113,46 @@ async function load() {
   ])
   banks.value = b.data || []
   myApplications.value = m.data || []
+  if (localStorage.getItem('token')) {
+    get('/api/farmer/recommend')
+      .then((res) => { recommendations.value = res.data || [] })
+      .catch(() => { recommendations.value = [] })
+  }
 }
 
 onMounted(load)
 </script>
 
 <style scoped>
+.fin-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 20px;
+}
+
+.fin-head .el-alert { flex: 1; }
+
 .grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 18px;
+}
+
+.rec {
+  position: relative;
+  border-color: var(--brand);
+}
+
+.rec-badge {
+  position: absolute;
+  top: -10px;
+  right: 14px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 12px;
+  border-radius: 999px;
+  padding: 2px 12px;
 }
 
 .bank-name {

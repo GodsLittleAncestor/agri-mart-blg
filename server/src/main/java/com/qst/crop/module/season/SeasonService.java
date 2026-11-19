@@ -128,6 +128,11 @@ public class SeasonService {
         return slotMapper.selectByFarmer(farmerName);
     }
 
+    /** 管理员：待审核档期 */
+    public List<SeasonSlot> pending() {
+        return slotMapper.selectPendingAudit();
+    }
+
     /**
      * 预定：先原子扣减份额，再落预定单；扣减失败直接返回份额不足。
      */

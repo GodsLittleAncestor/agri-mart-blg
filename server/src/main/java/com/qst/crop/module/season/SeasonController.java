@@ -51,6 +51,13 @@ public class SeasonController {
         return Result.ok(seasonService.mySlots(UserContext.userName()));
     }
 
+    /** 管理员：待审核档期 */
+    @com.qst.crop.security.RequireRole({"admin"})
+    @GetMapping("/pending")
+    public Result<List<SeasonSlot>> pending() {
+        return Result.ok(seasonService.pending());
+    }
+
     /** 用户：预定下单 */
     @PostMapping("/presale")
     public Result<PresaleOrder> presale(@RequestBody Map<String, Object> body) {

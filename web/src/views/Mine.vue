@@ -49,10 +49,11 @@
               </el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="180">
+          <el-table-column label="操作" width="220">
             <template #default="{ row }">
               <el-button v-if="row.purchaseStatus === 1" size="small" @click="pay(row)">模拟支付</el-button>
-              <el-button size="small" text type="success" @click="viewAdvice(row)">营养卡片</el-button>
+              <el-button size="small" text type="success" @click="$router.push('/order/' + row.purchaseId)">详情</el-button>
+              <el-button v-if="row.purchaseStatus === 2" size="small" text type="success" @click="viewAdvice(row)">营养卡片</el-button>
             </template>
           </el-table-column>
         </el-table>
@@ -81,9 +82,61 @@
           <el-table-column label="默认" width="80">
             <template #default="{ row }">
               <el-tag v-if="row.isDefault === 1" type="success" size="small">默认</el-tag>
+              <el-button v-else size="small" text type="success" @click="setDefault(row)">设默认</el-button>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="140">
+            <template #default="{ row }">
+              <el-button size="small" text type="success" @click="openAddress(row)">编辑</el-button>
+              <el-button size="small" text type="danger" @click="removeAddress(row)">删除</el-button>
             </template>
           </el-table-column>
         </el-table>
+      </el-tab-pane>
+
+      <el-tab-pane label="我的提问" name="question">
+        <el-table :data="myQuestions" size="large">
+          <el-table-column prop="plantName" label="作物" width="110" />
+          <el-table-column prop="title" label="标题" min-width="180" />
+          <el-table-column prop="question" label="问题描述" min-width="220" />
+          <el-table-column label="状态" width="110">
+            <template #default="{ row }">
+              <el-tag v-if="row.status === 1" type="success" effect="plain" size="small">已答复</el-tag>
+              <el-tag v-else type="warning" effect="plain" size="small">待答复</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column prop="answer" label="专家答复" min-width="200">
+            <template #default="{ row }">
+              <span v-if="row.answer"><b>{{ row.expertName }}</b>：{{ row.answer }}</span>
+              <span v-else class="muted">等待专家回复</span>
+            </template>
+          </el-table-column>
+        </el-table>
+        <div v-if="!myQuestions.length" class="empty">还没有提问，去「问答」页提问吧</div>
+      </el-tab-pane>
+
+      <el-tab-pane label="营养报告" name="nutrition">
+        <div class="tab-toolbar">
+          <span class="muted">每笔订单完成后按食材营养库自动计算</span>
+          <el-button size="small" text type="success" @click="$router.push('/nutrition')">浏览食材营养库<ArrowRight :size="13" style="vertical-align: -2px" /></el-button>
+        </div>
+        <el-table :data="advices" size="large">
+          <el-table-column prop="purchaseId" label="关联订单" width="110" />
+          <el-table-column label="热量" width="100">
+            <template #default="{ row }">{{ row.energy }} 千卡</template>
+          </el-table-column>
+          <el-table-column label="蛋白质" width="110">
+            <template #default="{ row }">{{ row.protein }} g</template>
+          </el-table-column>
+          <el-table-column label="膳食纤维" width="110">
+            <template #default="{ row }">{{ row.fiber }} g</template>
+          </el-table-column>
+          <el-table-column label="食材种类" width="100">
+            <template #default="{ row }">{{ row.varietyCount }} 种</template>
+          </el-table-column>
+          <el-table-column prop="adviceText" label="膳食建议" min-width="220" />
+        </el-table>
+        <div v-if="!advices.length" class="empty">订单完成后会自动生成营养报告</div>
       </el-tab-pane>
 
       <el-tab-pane label="农户认证" name="farmer">
@@ -110,6 +163,7 @@
           <el-form-item label="负债(元)"><el-input-number v-model="form.debt" :min="0" :step="10000" /></el-form-item>
           <el-form-item>
             <el-button type="success" @click="saveProfile">提交认证</el-button>
+            <el-button plain type="success" @click="$router.push('/qualification')">资质中心<ArrowRight :size="13" style="vertical-align: -2px" /></el-button>
             <span v-if="profile?.level" class="muted" style="margin-left: 12px">
               当前等级 {{ profile.level }}（{{ profile.levelScore }} 分）
             </span>
@@ -117,6 +171,23 @@
         </el-form>
       </el-tab-pane>
     </el-tabs>
+
+    <el-dialog v-model="addrVisible" :title="addrForm.id ? '编辑地址' : '新增地址'" width="480px">
+      <el-form :model="addrForm" label-width="90px">
+        <el-form-item label="收货人"><el-input v-model="addrForm.consignee" /></el-form-item>
+        <el-form-item label="电话"><el-input v-model="addrForm.phone" /></el-form-item>
+        <el-form-item label="详细地址">
+          <el-input v-model="addrForm.addressDetail" type="textarea" :rows="2" />
+        </el-form-item>
+        <el-form-item label="设为默认">
+          <el-switch v-model="addrForm.isDefault" :active-value="1" :inactive-value="0" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="addrVisible = false">取消</el-button>
+        <el-button type="success" @click="saveAddress">保存</el-button>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -124,7 +195,8 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useStore } from 'vuex'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { get, post } from '../api'
+import { get, post, del } from '../api'
+import { ArrowRight } from 'lucide-vue-next'
 
 const store = useStore()
 const user = computed(() => store.state.user)
@@ -136,6 +208,10 @@ const rules = ref([])
 const profile = ref(null)
 const advice = ref(null)
 const adviceVisible = ref(false)
+const myQuestions = ref([])
+const advices = ref([])
+const addrVisible = ref(false)
+const addrForm = reactive({ id: null, consignee: '', phone: '', addressDetail: '', isDefault: 0 })
 const form = reactive({
   realName: '', phone: '', origin: '', landArea: 0, cropCategory: '',
   years: 0, annualOutput: 0, assets: '', insurance: 0, debt: 0
@@ -160,6 +236,8 @@ async function load() {
   purchases.value = o.data || []
   addresses.value = a.data || []
   rules.value = r.data || []
+  get('/api/knowledge/questions/my').then((res) => { myQuestions.value = res.data || [] }).catch(() => {})
+  get('/api/nutrition/history').then((res) => { advices.value = res.data || [] }).catch(() => {})
   try {
     const prof = await get('/api/farmer/profile')
     profile.value = prof.data
@@ -194,18 +272,39 @@ async function viewAdvice(row) {
   adviceVisible.value = true
 }
 
-async function openAddress() {
-  const { value } = await ElMessageBox.prompt('请输入完整收货地址（含收货人与电话）', '新增地址', {
-    inputPlaceholder: '张三 13800000000 四川省成都市武侯区天府大道1号'
-  })
-  const parts = value.split(' ')
-  await post('/api/address', {
-    consignee: parts[0] || '收货人',
-    phone: parts[1] || '',
-    addressDetail: parts.slice(2).join(' ') || value,
-    isDefault: addresses.value.length === 0 ? 1 : 0
-  })
+function openAddress(row) {
+  if (row) {
+    Object.assign(addrForm, {
+      id: row.id, consignee: row.consignee, phone: row.phone,
+      addressDetail: row.addressDetail, isDefault: row.isDefault || 0
+    })
+  } else {
+    Object.assign(addrForm, { id: null, consignee: '', phone: '', addressDetail: '', isDefault: 0 })
+  }
+  addrVisible.value = true
+}
+
+async function saveAddress() {
+  if (!addrForm.consignee.trim() || !addrForm.addressDetail.trim()) {
+    ElMessage.warning('请填写收货人和详细地址')
+    return
+  }
+  await post('/api/address', { ...addrForm })
   ElMessage.success('已保存')
+  addrVisible.value = false
+  load()
+}
+
+async function setDefault(row) {
+  await post('/api/address', { ...row, isDefault: 1 })
+  ElMessage.success('已设为默认地址')
+  load()
+}
+
+async function removeAddress(row) {
+  await ElMessageBox.confirm('确定删除该收货地址吗？', '删除地址', { type: 'warning' })
+  await del('/api/address/' + row.id)
+  ElMessage.success('已删除')
   load()
 }
 
@@ -277,6 +376,13 @@ onMounted(load)
 }
 
 .addr-head {
+  margin-bottom: 12px;
+}
+
+.tab-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin-bottom: 12px;
 }
 

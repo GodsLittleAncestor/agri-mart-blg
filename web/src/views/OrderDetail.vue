@@ -37,7 +37,10 @@
       <div class="card">
         <div class="block-head">
           <div class="block-title">这一单的营养卡片</div>
-          <el-button size="small" type="success" plain @click="loadAdvice">生成 / 查看</el-button>
+          <div>
+            <el-button size="small" text type="success" @click="$router.push('/nutrition')">食材营养库</el-button>
+            <el-button size="small" type="success" plain @click="loadAdvice">生成 / 查看</el-button>
+          </div>
         </div>
         <div v-if="advice" class="advice">
           <div class="metrics">

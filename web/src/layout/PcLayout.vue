@@ -26,12 +26,18 @@
         </router-link>
 
         <div class="search-box">
-          <input type="text" placeholder="搜索农产品、产地、店铺..." />
-          <button class="search-btn"><Search :size="18" /></button>
+          <input v-model="keyword" type="text" placeholder="搜索农产品、产地、店铺..."
+                 @keyup.enter="doSearch" />
+          <button class="search-btn" @click="doSearch"><Search :size="18" /></button>
         </div>
 
         <div class="actions">
-          <el-button text @click="$router.push('/cart')" style="margin-right: 4px"><ShoppingCart :size="16" style="margin-right: 4px" />购物车</el-button>
+          <el-button text @click="$router.push('/cart')" class="cart-btn">
+            <el-badge :value="cartCount" :hidden="!cartCount" :max="99">
+              <ShoppingCart :size="16" />
+            </el-badge>
+            <span style="margin-left: 6px">购物车</span>
+          </el-button>
           <template v-if="user">
             <el-dropdown @command="handleCommand">
               <span class="user">
@@ -66,6 +72,7 @@
           </div>
           <nav class="nav">
             <router-link to="/home" class="nav-item" :class="{ active: $route.path === '/home' }"><CalendarDays :size="16" />时令预售</router-link>
+            <router-link to="/calendar" class="nav-item" :class="{ active: $route.path.startsWith('/calendar') }"><CalendarRange :size="16" />时令日历</router-link>
             <router-link to="/shop" class="nav-item" :class="{ active: $route.path.startsWith('/shop') || $route.path.startsWith('/product') }"><Store :size="16" />扶贫商城</router-link>
             <router-link to="/feed" class="nav-item" :class="{ active: $route.path.startsWith('/feed') }"><Newspaper :size="16" />助农内容</router-link>
             <router-link to="/market" class="nav-item" :class="{ active: $route.path.startsWith('/market') }"><TrendingUp :size="16" />行情中心</router-link>
@@ -132,18 +139,43 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import { useStore } from 'vuex'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
-import { CalendarDays, Store, Newspaper, TrendingUp, BookOpen, Landmark, ShoppingCart, Search, Menu, ChevronDown, ShieldCheck, Award, Leaf } from 'lucide-vue-next'
+import { CalendarDays, CalendarRange, Store, Newspaper, TrendingUp, BookOpen, Landmark, ShoppingCart, Search, Menu, ChevronDown, ShieldCheck, Award, Leaf } from 'lucide-vue-next'
 
 const store = useStore()
 const router = useRouter()
+const route = useRoute()
 const user = computed(() => store.state.user)
+const keyword = ref('')
+const cartCount = computed(() => store.state.cartCount)
+
+onMounted(() => {
+  if (store.state.token) store.dispatch('refreshCart')
+})
+
+/* 登录态变化时刷新购物车数量 */
+watch(() => store.state.token, (v) => {
+  if (v) store.dispatch('refreshCart')
+  else store.commit('setCartCount', 0)
+})
+
+/* 每次进入购物车/结算页返回时同步数量 */
+watch(() => route.path, (p) => {
+  if (store.state.token && (p === '/cart' || p === '/checkout' || p.startsWith('/order'))) {
+    store.dispatch('refreshCart')
+  }
+})
 
 function syncUser(user) {
   store.commit('setUser', user)
+}
+
+function doSearch() {
+  const k = (keyword.value || '').trim()
+  router.push({ path: '/shop', query: k ? { keyword: k } : {} })
 }
 
 function handleCommand(cmd) {
@@ -287,6 +319,10 @@ function handleCommand(cmd) {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+.cart-btn {
+  display: flex;
+  align-items: center;
 }
 .user {
   display: flex;

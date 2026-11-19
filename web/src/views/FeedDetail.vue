@@ -17,6 +17,13 @@
 
         <p class="content">{{ data.post.content }}</p>
 
+        <div class="post-actions">
+          <el-button :type="liked ? 'success' : 'default'" plain round @click="like">
+            <Heart :size="15" style="margin-right: 6px" :fill="liked ? 'currentColor' : 'none'" />
+            点赞 {{ likeCount }}
+          </el-button>
+        </div>
+
         <div v-if="data.products.length" class="goods">
           <div class="goods-title">作品里的货</div>
           <div v-for="p in data.products" :key="p.orderId" class="goods-item"
@@ -37,17 +44,34 @@
 <script setup>
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { get } from '../api'
+import { ElMessage } from 'element-plus'
+import { get, post } from '../api'
+import { Heart } from 'lucide-vue-next'
 import SmartImage from '../components/SmartImage.vue'
 
 const route = useRoute()
 const data = ref(null)
 const loading = ref(true)
+const liked = ref(false)
+const likeCount = ref(0)
+
+async function like() {
+  if (!localStorage.getItem('token')) {
+    ElMessage.warning('请先登录')
+    return
+  }
+  if (liked.value) return
+  await post('/api/feed/like/' + route.params.id)
+  liked.value = true
+  likeCount.value++
+  ElMessage.success('已为这份助农心意点赞')
+}
 
 onMounted(async () => {
   try {
     const res = await get('/api/feed/detail/' + route.params.id)
     data.value = res.data
+    likeCount.value = res.data.post.likeCount || 0
   } finally {
     loading.value = false
   }
@@ -83,6 +107,13 @@ onMounted(async () => {
   font-size: 15px;
   line-height: 1.9;
   color: #343a40;
+}
+
+.post-actions {
+  display: flex;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--line);
 }
 
 .goods {

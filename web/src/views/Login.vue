@@ -8,27 +8,41 @@
     <div class="auth-right">
       <div class="form-box">
         <h2>欢迎回来</h2>
-        <p class="form-sub">登录融销通，继续你的助农之旅</p>
+        <p class="form-sub">{{ current.sub }}</p>
+
+        <!-- 角色页签：买家 / 卖家 / 专家 / 银行 -->
+        <div class="role-tabs">
+          <button v-for="r in roles" :key="r.key" type="button" class="role-tab"
+                  :class="{ active: role === r.key }" @click="switchRole(r.key)">
+            <component :is="r.icon" :size="15" />
+            {{ r.label }}
+          </button>
+        </div>
+
         <el-form :model="form" label-position="top" @submit.prevent>
-          <el-form-item label="账号">
-            <el-input v-model="form.userName" placeholder="请输入账号" size="large" />
+          <el-form-item :label="isBank ? '银行账号' : '账号'">
+            <el-input v-model="form.userName" :placeholder="isBank ? 'bank_yb / bank_ny' : '请输入账号'" size="large" />
           </el-form-item>
           <el-form-item label="密码">
             <el-input v-model="form.password" type="password" placeholder="请输入密码" size="large"
                       show-password @keyup.enter="submit" />
           </el-form-item>
-          <el-button type="success" size="large" style="width: 100%" :loading="loading" @click="submit">
+          <el-button :type="isBank ? 'primary' : 'success'" size="large" style="width: 100%" :loading="loading"
+                     @click="submit">
             登录
           </el-button>
         </el-form>
-        <div class="demo">
+
+        <el-alert v-if="isBank" type="info" :closable="false" style="margin-top: 18px"
+                  title="银行账号由平台分配，不开放自助注册；资金由银行发放，平台不放贷、不吸存。" />
+        <div v-else class="demo">
           <span class="muted">演示账号</span>
-          <el-tag v-for="d in demoAccounts" :key="d" class="demo-tag" effect="plain" @click="fill(d)">
+          <el-tag v-for="d in current.demo" :key="d" class="demo-tag" effect="plain" @click="fill(d)">
             {{ d }}
           </el-tag>
           <span class="muted">密码 123456</span>
         </div>
-        <div class="foot">
+        <div v-if="!isBank" class="foot">
           <span class="muted">还没有账号？</span>
           <el-button text type="success" @click="$router.push('/register')">立即注册</el-button>
         </div>
@@ -38,18 +52,36 @@
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useStore } from 'vuex'
 import { ElMessage } from 'element-plus'
 import { post } from '../api'
+import { post as bankPost } from '../api/bank'
+import { User, Sprout, GraduationCap, Landmark } from 'lucide-vue-next'
 
 const router = useRouter()
 const route = useRoute()
 const store = useStore()
 const loading = ref(false)
 const form = reactive({ userName: '', password: '' })
-const demoAccounts = ['admin', 'laoli', 'wangya', 'zhangsan']
+
+const roles = [
+  { key: 'buyer', label: '买家', icon: User, sub: '登录融销通，逛时令好货，放心下单', demo: ['wangya', 'zhangsan'] },
+  { key: 'farmer', label: '卖家', icon: Sprout, sub: '登录农户工作台，上架、设档期、录溯源', demo: ['laoli'] },
+  { key: 'expert', label: '专家', icon: GraduationCap, sub: '登录后答复农技提问，服务农户', demo: ['zhangsan'] },
+  { key: 'bank', label: '银行', icon: Landmark, sub: '登录银行端，受理贷款申请并审批', demo: ['bank_yb', 'bank_ny'] }
+]
+
+const role = ref(route.query.role === 'bank' ? 'bank' : 'buyer')
+const current = computed(() => roles.find((r) => r.key === role.value))
+const isBank = computed(() => role.value === 'bank')
+
+function switchRole(key) {
+  role.value = key
+  form.userName = ''
+  form.password = ''
+}
 
 function fill(name) {
   form.userName = name
@@ -63,6 +95,14 @@ async function submit() {
   }
   loading.value = true
   try {
+    if (isBank.value) {
+      const res = await bankPost('/api/bank/auth/login', form)
+      localStorage.setItem('bank_token', res.data.token)
+      localStorage.setItem('bank_user', JSON.stringify(res.data))
+      ElMessage.success('登录成功')
+      router.push('/bank')
+      return
+    }
     const res = await post('/api/auth/login', form)
     store.commit('setToken', res.data.token)
     store.commit('setUser', res.data)
@@ -123,7 +163,7 @@ async function submit() {
 }
 
 .form-box {
-  width: 360px;
+  width: 380px;
 }
 
 .form-box h2 {
@@ -134,7 +174,43 @@ async function submit() {
 .form-sub {
   color: var(--muted);
   font-size: 14px;
-  margin: 0 0 28px;
+  margin: 0 0 20px;
+  min-height: 20px;
+}
+
+/* 角色页签 */
+.role-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.role-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 0;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-size: 14px;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.role-tab:hover {
+  border-color: var(--brand);
+  color: var(--brand);
+}
+
+.role-tab.active {
+  border-color: var(--brand);
+  background: var(--brand-light);
+  color: var(--brand);
+  font-weight: 700;
 }
 
 .demo {

@@ -87,8 +87,8 @@ async function load() {
     const res = await get('/api/farmer/pending')
     farmers.value = res.data || []
   } else if (tab.value === 'slot') {
-    const res = await get('/api/season/my-slots').catch(() => ({ data: [] }))
-    slots.value = (res.data || []).filter((x) => x.status === 1)
+    const res = await get('/api/season/pending')
+    slots.value = res.data || []
   } else {
     const res = await get('/api/trace/pending')
     batches.value = res.data || []
