@@ -24,6 +24,14 @@
               <span class="cval"><b>{{ moneyWan(summary.limit) }}</b> 万元</span>
             </div>
             <div class="cnum">
+              <span class="clabel">在途借款</span>
+              <span class="cval cval-debt"><b>{{ moneyWan(summary.activeDebt || 0) }}</b> 万元</span>
+            </div>
+            <div class="cnum">
+              <span class="clabel">剩余可贷</span>
+              <span class="cval cval-avail"><b>{{ moneyWan(summary.available || 0) }}</b> 万元</span>
+            </div>
+            <div class="cnum">
               <span class="clabel">利率折扣</span>
               <span class="cval">{{ rateFactorText(summary.rateFactor) }}</span>
             </div>
@@ -439,7 +447,7 @@ const termList = computed(() => {
 })
 const moneyMax = computed(() => {
   if (!currentBank.value) return 0
-  return Math.min(Number(summary.value?.limit || 0), Number(currentBank.value.money || 0))
+  return Math.min(Number(summary.value?.available ?? summary.value?.limit ?? 0), Number(currentBank.value.money || 0))
 })
 const estRate = computed(() => {
   if (!currentBank.value) return '—'
@@ -769,6 +777,8 @@ onMounted(load)
   margin-bottom: 4px;
 }
 .cval { font-size: 14px; font-weight: 600; }
+.cval-debt b { color: #d97706 !important; }
+.cval-avail b { color: #16a34a !important; }
 .cval b {
   font-size: 26px;
   font-weight: 800;

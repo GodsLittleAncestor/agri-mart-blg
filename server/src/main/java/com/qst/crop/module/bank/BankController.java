@@ -33,7 +33,7 @@ public class BankController {
     @PostMapping("/accept")
     public Result<Void> accept(@RequestBody Map<String, Object> body) {
         LoginUser user = UserContext.require();
-        financeService.accept(id(body), user.getRealName());
+        financeService.accept(id(body), user.getRealName(), user.getBankId());
         return Result.ok("已受理", null);
     }
 
@@ -43,7 +43,7 @@ public class BankController {
         LoginUser user = UserContext.require();
         boolean pass = Boolean.parseBoolean(String.valueOf(body.getOrDefault("pass", true)));
         String remark = body.get("remark") == null ? null : String.valueOf(body.get("remark"));
-        financeService.approve(id(body), pass, remark, user.getRealName());
+        financeService.approve(id(body), pass, remark, user.getRealName(), user.getBankId());
         return Result.ok(pass ? "已通过" : "已驳回", null);
     }
 
@@ -51,8 +51,15 @@ public class BankController {
     @PostMapping("/loan")
     public Result<Void> loan(@RequestBody Map<String, Object> body) {
         LoginUser user = UserContext.require();
-        financeService.loan(id(body), user.getRealName());
+        financeService.loan(id(body), user.getRealName(), user.getBankId());
         return Result.ok("已放款", null);
+    }
+
+    /** 还款计划：仅限本行申请 */
+    @GetMapping("/{financeId}/plan")
+    public Result<?> plan(@PathVariable Integer financeId) {
+        LoginUser user = UserContext.require();
+        return Result.ok(financeService.bankPlan(financeId, user.getBankId()));
     }
 
     private Integer id(Map<String, Object> body) {

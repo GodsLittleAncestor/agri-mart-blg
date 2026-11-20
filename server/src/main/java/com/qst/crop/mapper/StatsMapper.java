@@ -33,6 +33,9 @@ public interface StatsMapper {
     @Select("SELECT COUNT(*) FROM tb_finance WHERE status = 0")
     int pendingLoans();
 
+    @Select("SELECT COUNT(*) FROM tb_expert_cert WHERE status = 1")
+    int pendingExpertCerts();
+
     @Select("SELECT DATE_FORMAT(create_time, '%m-%d') AS day, COUNT(*) AS value FROM tb_presale_order " +
             "GROUP BY DATE_FORMAT(create_time, '%m-%d') ORDER BY day DESC LIMIT 7")
     List<Map<String, Object>> presaleTrend();

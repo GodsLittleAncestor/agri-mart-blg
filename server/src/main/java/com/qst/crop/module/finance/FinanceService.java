@@ -85,7 +85,12 @@ public class FinanceService {
         }
         data.put("qualified", true);
         data.put("level", level);
-        data.put("limit", LEVEL_LIMIT.get(level));
+        int limit = LEVEL_LIMIT.get(level);
+        data.put("limit", limit);
+        // 在途借款与剩余可贷额度
+        BigDecimal activeDebt = financeMapper.sumActiveByUser(userName);
+        data.put("activeDebt", activeDebt);
+        data.put("available", BigDecimal.valueOf(limit).subtract(activeDebt).max(BigDecimal.ZERO));
         data.put("rateFactor", LEVEL_RATE.get(level));
         List<Bank> banks = new ArrayList<>();
         for (Bank b : bankMapper.selectAll()) {
@@ -126,8 +131,13 @@ public class FinanceService {
             throw new BusinessException("请填写借款金额");
         }
         int limit = LEVEL_LIMIT.get(level);
-        if (finance.getMoney().compareTo(BigDecimal.valueOf(limit)) > 0) {
-            throw new BusinessException("等级 " + level + " 可贷上限 " + (limit / 10000) + " 万元");
+        // 累计在途负债：本次金额 + 在途合计（待受理/审批中/待签约/还款中）不得超过等级上限
+        BigDecimal active = financeMapper.sumActiveByUser(userName);
+        BigDecimal available = BigDecimal.valueOf(limit).subtract(active);
+        if (finance.getMoney().compareTo(available) > 0) {
+            throw new BusinessException("可贷额度不足：等级 " + level + " 上限 " + (limit / 10000)
+                    + " 万，在途 " + active.stripTrailingZeros().toPlainString()
+                    + " 元，剩余可贷 " + available.stripTrailingZeros().toPlainString() + " 元");
         }
         if (finance.getMoney().compareTo(bank.getMoney()) > 0) {
             throw new BusinessException("申请金额不能超过产品额度 " + bank.getMoney() + " 元");
@@ -198,12 +208,21 @@ public class FinanceService {
             log(financeId, "还款", userName, "farmer",
                     "第 " + term.getTermNo() + " 期已还 " + term.getTotal() + " 元");
         } else {
-            for (FinanceRepayment t : plan) {
-                if (t.getStatus() == 0) {
+            // 提前结清：最早未还期正常还本付息，其后期数豁免利息只还本金
+            List<FinanceRepayment> unpaid = plan.stream().filter(t -> t.getStatus() == 0).toList();
+            BigDecimal waived = BigDecimal.ZERO;
+            boolean first = true;
+            for (FinanceRepayment t : unpaid) {
+                if (first) {
                     financeMapper.markRepaid(t.getId());
+                    first = false;
+                } else {
+                    waived = waived.add(t.getInterest());
+                    financeMapper.markSettledWaiveInterest(t.getId());
                 }
             }
-            log(financeId, "结清", userName, "farmer", "提前结清全部剩余期数");
+            log(financeId, "结清", userName, "farmer",
+                    "提前结清全部剩余期数，豁免后续利息 " + waived.stripTrailingZeros().toPlainString() + " 元");
         }
         if (financeMapper.countUnpaid(financeId) == 0) {
             financeMapper.updateStatus(financeId, 5, "已结清");
@@ -216,11 +235,11 @@ public class FinanceService {
         return financeMapper.listPlan(financeId);
     }
 
-    public List<FinanceLog> logs(Integer financeId, String userName, String role) {
+    public List<FinanceLog> logs(Integer financeId, String userName, String role, Integer bankId) {
         Finance finance = require(financeId);
         boolean allow = finance.getOwnName().equals(userName)
                 || "admin".equals(role)
-                || "bank".equals(role);
+                || ("bank".equals(role) && bankId != null && bankId.equals(finance.getBankId()));
         if (!allow) {
             throw new BusinessException("申请不存在");
         }
@@ -229,9 +248,18 @@ public class FinanceService {
 
     /* ================= 银行端：受理 / 审批 / 放款 ================= */
 
-    /** 受理：0已提交 → 1审批中 */
-    public void accept(Integer financeId, String operator) {
+    /** 归属校验：银行只能操作本行申请 */
+    private Finance requireOwnBank(Integer financeId, Integer bankId) {
         Finance finance = require(financeId);
+        if (bankId != null && !bankId.equals(finance.getBankId())) {
+            throw new BusinessException("非本行申请，无权操作");
+        }
+        return finance;
+    }
+
+    /** 受理：0已提交 → 1审批中 */
+    public void accept(Integer financeId, String operator, Integer bankId) {
+        Finance finance = requireOwnBank(financeId, bankId);
         if (finance.getStatus() != 0) {
             throw new BusinessException("该申请不在待受理状态");
         }
@@ -240,8 +268,8 @@ public class FinanceService {
     }
 
     /** 审批：1审批中 → 2待签约 / 4驳回（驳回必填原因） */
-    public void approve(Integer financeId, boolean pass, String remark, String operator) {
-        Finance finance = require(financeId);
+    public void approve(Integer financeId, boolean pass, String remark, String operator, Integer bankId) {
+        Finance finance = requireOwnBank(financeId, bankId);
         if (finance.getStatus() != 1) {
             throw new BusinessException("请先受理该申请再审批");
         }
@@ -258,8 +286,8 @@ public class FinanceService {
 
     /** 放款：2待签约（须已签约）→ 3已放款，事务生成还款计划 */
     @Transactional(rollbackFor = Exception.class)
-    public void loan(Integer financeId, String operator) {
-        Finance finance = require(financeId);
+    public void loan(Integer financeId, String operator, Integer bankId) {
+        Finance finance = requireOwnBank(financeId, bankId);
         if (finance.getStatus() != 2) {
             throw new BusinessException("该申请不在待放款状态");
         }
@@ -362,6 +390,15 @@ public class FinanceService {
     /** 银行端只看本行 */
     public List<Map<String, Object>> bankList(Integer bankId, Integer status) {
         return financeMapper.selectForBank(bankId, status);
+    }
+
+    /** 银行端查看还款计划：仅限本行申请 */
+    public List<FinanceRepayment> bankPlan(Integer financeId, Integer bankId) {
+        Finance finance = require(financeId);
+        if (bankId != null && !bankId.equals(finance.getBankId())) {
+            throw new BusinessException("申请不存在");
+        }
+        return financeMapper.listPlan(financeId);
     }
 
     /* ================= 内部 ================= */

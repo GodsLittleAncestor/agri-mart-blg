@@ -26,7 +26,7 @@
           <TrendingUp :size="17" /><span>行情中心</span>
         </router-link>
         <router-link to="/finance" class="side-item" :class="{ active: $route.path === '/finance' }">
-          <Landmark :size="17" /><span>扶贫金融</span>
+          <Landmark :size="17" /><span>助农金融</span>
         </router-link>
         <router-link to="/trace" class="side-item" :class="{ active: $route.path.startsWith('/trace') }">
           <ShieldCheck :size="17" /><span>溯源认证</span>

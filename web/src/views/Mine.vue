@@ -234,6 +234,29 @@
         <div v-if="!myLoans.length" class="empty">还没有贷款申请</div>
       </div>
 
+      <div v-show="tab === 'expert'">
+        <el-alert v-if="expertCert?.status === 2" type="success" :closable="false"
+                  title="专家认证已通过，可在问答区答复农户提问" style="margin-bottom: 16px" />
+        <el-alert v-else-if="expertCert?.status === 1" type="warning" :closable="false"
+                  title="专家认证审核中，请等待平台审核" style="margin-bottom: 16px" />
+        <el-alert v-else-if="expertCert?.status === 3" type="error" :closable="false"
+                  :title="`专家认证被驳回${expertCert.auditRemark ? '：' + expertCert.auditRemark : ''}，可前往资质中心修改后重新提交`"
+                  style="margin-bottom: 16px" />
+        <el-alert v-else-if="user?.role === 'expert'" type="success" :closable="false"
+                  title="您的账号已具有专家身份，可在问答区答复农户提问" style="margin-bottom: 16px" />
+        <el-alert v-else type="info" :closable="false"
+                  title="尚未提交专家认证，前往资质中心提交职称与证书材料，通过后即可在问答区答疑"
+                  style="margin-bottom: 16px" />
+        <el-descriptions v-if="expertCert" :column="1" border style="margin-bottom: 16px">
+          <el-descriptions-item label="真实姓名">{{ expertCert.realName }}</el-descriptions-item>
+          <el-descriptions-item label="职称">{{ expertCert.title }}</el-descriptions-item>
+          <el-descriptions-item label="擅长领域">{{ expertCert.fields }}</el-descriptions-item>
+          <el-descriptions-item label="所属机构">{{ expertCert.org || '—' }}</el-descriptions-item>
+          <el-descriptions-item label="个人简介">{{ expertCert.intro || '—' }}</el-descriptions-item>
+        </el-descriptions>
+        <el-button plain type="success" @click="$router.push('/qualification')">资质中心<ArrowRight :size="13" style="vertical-align: -2px" /></el-button>
+      </div>
+
       <div v-show="tab === 'farmer'">
         <el-alert v-if="profile?.certStatus === 2" type="success" :closable="false"
                   title="认证已通过，可以发布商品、档期与作品，也能申请贷款" style="margin-bottom: 16px" />
@@ -330,7 +353,15 @@ const visibleTabs = computed(() => {
     list.push({ name: 'myslots', label: '我的档期', count: mySlots.value.length })
     list.push({ name: 'myloans', label: '我的贷款', count: myLoans.value.length })
   }
-  list.push({ name: 'farmer', label: '农户认证', count: null })
+  if (user.value?.role === 'expert') {
+    list.push({ name: 'expert', label: '专家认证', count: null })
+  } else {
+    list.push({ name: 'farmer', label: '农户认证', count: null })
+    /* 买家：同时提供专家认证入口 */
+    if (user.value?.role === 'user') {
+      list.push({ name: 'expert', label: '专家认证', count: null })
+    }
+  }
   return list
 })
 
@@ -345,6 +376,7 @@ const purchases = ref([])
 const addresses = ref([])
 const rules = ref([])
 const profile = ref(null)
+const expertCert = ref(null)
 const advice = ref(null)
 const adviceVisible = ref(false)
 const myQuestions = ref([])
@@ -391,12 +423,23 @@ async function load() {
   rules.value = r.data || []
   get('/api/knowledge/questions/my').then((res) => { myQuestions.value = res.data || [] }).catch(() => {})
   try {
-    const prof = await get('/api/farmer/profile')
-    profile.value = prof.data
-    Object.assign(form, prof.data)
-    form.insurance = prof.data.insurance || 0
+    if (user.value?.role === 'expert') {
+      /* 专家：拉取自己的专家认证状态，不走农户档案接口 */
+      const cert = await get('/api/expert/cert/my')
+      expertCert.value = cert.data
+    } else {
+      const prof = await get('/api/farmer/profile')
+      profile.value = prof.data
+      Object.assign(form, prof.data)
+      form.insurance = prof.data.insurance || 0
+      /* 买家：同时拉取专家认证状态，供「专家认证」页签展示 */
+      if (user.value?.role === 'user') {
+        get('/api/expert/cert/my').then((res) => { expertCert.value = res.data }).catch(() => {})
+      }
+    }
   } catch (e) {
     profile.value = null
+    expertCert.value = null
   }
   /* 农户加载作品与橱窗商品 */
   if (user.value?.farmer) {

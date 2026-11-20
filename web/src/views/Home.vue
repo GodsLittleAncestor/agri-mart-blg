@@ -36,7 +36,7 @@
             <div class="side-head">
               <MapPin :size="15" class="side-ico" />当前地区
               <el-select v-model="city" size="small" class="city-select">
-                <el-option v-for="c in cityOptions" :key="c.name" :label="c.name" :value="c.name" />
+                <el-option v-for="c in selectOptions" :key="c.name" :label="c.name" :value="c.name" />
               </el-select>
             </div>
             <div v-if="weather" class="weather-main">
@@ -219,16 +219,87 @@ const carouselProducts = ref([])
 /* ===== 顶部右栏：地区天气 ===== */
 const cityOptions = [
   { name: '北京', lat: 39.90, lon: 116.41 }, { name: '上海', lat: 31.23, lon: 121.47 },
+  { name: '天津', lat: 39.13, lon: 117.20 }, { name: '重庆', lat: 29.56, lon: 106.55 },
   { name: '广州', lat: 23.13, lon: 113.26 }, { name: '深圳', lat: 22.54, lon: 114.06 },
-  { name: '成都', lat: 30.57, lon: 104.07 }, { name: '杭州', lat: 30.27, lon: 120.16 },
+  { name: '成都', lat: 30.57, lon: 104.07 }, { name: '宜宾', lat: 28.75, lon: 104.64 },
+  { name: '杭州', lat: 30.27, lon: 120.16 }, { name: '南京', lat: 32.06, lon: 118.80 },
   { name: '武汉', lat: 30.59, lon: 114.31 }, { name: '西安', lat: 34.34, lon: 108.94 },
   { name: '郑州', lat: 34.75, lon: 113.63 }, { name: '长沙', lat: 28.23, lon: 112.94 },
-  { name: '哈尔滨', lat: 45.80, lon: 126.53 }, { name: '沈阳', lat: 41.80, lon: 123.43 },
-  { name: '昆明', lat: 25.04, lon: 102.71 }, { name: '乌鲁木齐', lat: 43.83, lon: 87.62 },
-  { name: '海口', lat: 20.04, lon: 110.32 }, { name: '青岛', lat: 36.07, lon: 120.38 },
+  { name: '哈尔滨', lat: 45.80, lon: 126.53 }, { name: '长春', lat: 43.90, lon: 125.32 },
+  { name: '沈阳', lat: 41.80, lon: 123.43 }, { name: '石家庄', lat: 38.04, lon: 114.51 },
+  { name: '太原', lat: 37.87, lon: 112.55 }, { name: '济南', lat: 36.65, lon: 117.12 },
+  { name: '青岛', lat: 36.07, lon: 120.38 }, { name: '合肥', lat: 31.82, lon: 117.23 },
+  { name: '南昌', lat: 28.68, lon: 115.86 }, { name: '福州', lat: 26.07, lon: 119.30 },
+  { name: '昆明', lat: 25.04, lon: 102.71 }, { name: '贵阳', lat: 26.65, lon: 106.63 },
+  { name: '南宁', lat: 22.82, lon: 108.37 }, { name: '海口', lat: 20.04, lon: 110.32 },
+  { name: '兰州', lat: 36.06, lon: 103.83 }, { name: '西宁', lat: 36.62, lon: 101.78 },
+  { name: '银川', lat: 38.49, lon: 106.23 }, { name: '乌鲁木齐', lat: 43.83, lon: 87.62 },
+  { name: '拉萨', lat: 29.65, lon: 91.14 }, { name: '呼和浩特', lat: 40.84, lon: 111.75 },
 ]
 const city = ref(localStorage.getItem('rx_city') || '北京')
 const weather = ref(null)
+// 自动定位到的城市（不在候选列表时动态加入下拉）
+const geoCity = ref(null)
+const selectOptions = computed(() =>
+  geoCity.value && !cityOptions.some((c) => c.name === geoCity.value.name)
+    ? [geoCity.value, ...cityOptions]
+    : cityOptions
+)
+
+/* 自动定位：浏览器定位 → IP定位兜底，均失败则用已保存/默认城市 */
+function locate() {
+  return new Promise((resolve) => {
+    const fallbackIp = async () => {
+      try {
+        const r = await fetch('https://ipapi.co/json/')
+        const j = await r.json()
+        if (j && j.latitude && j.longitude) resolve({ lat: j.latitude, lon: j.longitude, name: j.city })
+        else resolve(null)
+      } catch { resolve(null) }
+    }
+    if (!navigator.geolocation) return fallbackIp()
+    navigator.geolocation.getCurrentPosition(
+      (pos) => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude, name: '' }),
+      () => fallbackIp(),
+      { timeout: 6000, maximumAge: 1800000 }
+    )
+  })
+}
+
+/* 逆地理：经纬度 → 中文城市名（bigdatacloud 免费接口，无需 Key） */
+async function reverseCity(lat, lon) {
+  try {
+    const r = await fetch(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${lat}&longitude=${lon}&localityLanguage=zh`)
+    const j = await r.json()
+    return j.city || j.locality || j.principalSubdivision || ''
+  } catch { return '' }
+}
+
+async function initWeather() {
+  // 用户手动选过城市则尊重其选择
+  if (localStorage.getItem('rx_city_manual') === '1') {
+    loadWeather()
+    return
+  }
+  const pos = await locate()
+  if (pos) {
+    let name = pos.name || ''
+    // IP 定位可能返回英文城市名或省级名称，统一用逆地理接口换中文市名
+    if (!name || !/[一-龥]/.test(name) || /省|自治区|Region/.test(name)) {
+      name = await reverseCity(pos.lat, pos.lon)
+    }
+    name = (name || '').replace(/(市|地区|盟|自治州)$/, '')
+    if (name) {
+      geoCity.value = { name, lat: pos.lat, lon: pos.lon }
+      suppressManual = true
+      city.value = name
+      localStorage.setItem('rx_city', name)
+    }
+    loadWeather(pos.lat, pos.lon)
+    return
+  }
+  loadWeather()
+}
 
 // WMO 天气代码 → 中文描述 + 图标
 const WMO = {
@@ -245,11 +316,16 @@ const WMO = {
 const weatherMeta = computed(() => WMO[weather.value?.code] || { t: '未知', i: Cloud })
 const WIND_DIRS = ['北', '东北', '东', '东南', '南', '西南', '西', '西北']
 
-async function loadWeather() {
-  const c = cityOptions.find((x) => x.name === city.value) || cityOptions[0]
+async function loadWeather(lat, lon) {
+  let la = lat, lo = lon
+  if (la == null || lo == null) {
+    const c = selectOptions.value.find((x) => x.name === city.value) || cityOptions[0]
+    la = c.lat
+    lo = c.lon
+  }
   try {
     const r = await fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}` +
+      `https://api.open-meteo.com/v1/forecast?latitude=${la}&longitude=${lo}` +
       `&current=temperature_2m,weather_code,relative_humidity_2m,wind_speed_10m,wind_direction_10m&timezone=auto`
     )
     const j = await r.json()
@@ -266,8 +342,14 @@ async function loadWeather() {
   }
 }
 
+let suppressManual = false
 watch(city, (v) => {
   localStorage.setItem('rx_city', v)
+  if (suppressManual) {
+    suppressManual = false // 自动定位触发的切换不视为手动选择
+  } else {
+    localStorage.setItem('rx_city_manual', '1')
+  }
   loadWeather()
 })
 
@@ -376,8 +458,8 @@ function imgByCategory(name, fallback) {
 }
 
 onMounted(async () => {
-  // 右栏：天气 + 节气
-  loadWeather()
+  // 右栏：天气（自动定位）+ 节气
+  initWeather()
   computeTerm()
 
   // 4F 资讯轮播

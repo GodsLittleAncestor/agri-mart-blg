@@ -80,7 +80,8 @@ public class FinanceController {
     /** 农户/银行：流程时间线 */
     @GetMapping("/{financeId}/logs")
     public Result<List<FinanceLog>> logs(@PathVariable Integer financeId) {
-        return Result.ok(financeService.logs(financeId, UserContext.userName(), UserContext.role()));
+        return Result.ok(financeService.logs(financeId, UserContext.userName(), UserContext.role(),
+                UserContext.require().getBankId()));
     }
 
     /** 管理员：只读列表（无审批） */

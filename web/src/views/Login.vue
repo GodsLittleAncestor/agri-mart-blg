@@ -213,7 +213,7 @@ async function submit() {
 const roles = [
   { key: 'buyer', label: '买家', icon: User, brief: '逛时令好货，放心下单', sub: '登录融销通，逛时令好货，放心下单', demo: ['wangya', 'zhangsan'] },
   { key: 'farmer', label: '农户', icon: Sprout, brief: '上架农货，管理档期', sub: '登录农户工作台，上架、设档期、录溯源', demo: ['laoli'] },
-  { key: 'expert', label: '专家', icon: GraduationCap, brief: '农技问答，服务农户', sub: '登录后答复农技提问，服务农户', demo: ['zhangsan'] },
+  { key: 'expert', label: '专家', icon: GraduationCap, brief: '农技问答，服务农户', sub: '登录后答复农技提问，服务农户', demo: ['liux'] },
   { key: 'bank', label: '银行', icon: Landmark, brief: '受理审批支农贷款', sub: '登录银行端，受理贷款申请并审批', demo: ['bank_yb', 'bank_ny'] }
 ]
 

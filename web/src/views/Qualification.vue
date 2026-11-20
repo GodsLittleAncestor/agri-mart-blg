@@ -1,9 +1,80 @@
 <template>
   <div class="page">
     <div class="head">
-      <h2 class="section-title" style="margin: 0">农户资质中心</h2>
-      <span class="muted">经营档案 · 等级评定 · 贷款推荐 · 审批参考</span>
+      <h2 class="section-title" style="margin: 0">资质中心</h2>
+      <span class="muted">农户经营档案 · 专家认证 · 等级评定 · 贷款推荐</span>
     </div>
+
+    <div class="cert-tabs">
+      <button class="ctab" :class="{ on: tab === 'farmer' }" @click="tab = 'farmer'">农户资质</button>
+      <button class="ctab" :class="{ on: tab === 'expert' }" @click="tab = 'expert'">专家认证</button>
+    </div>
+
+    <template v-if="tab === 'expert'">
+      <div class="main-grid">
+        <div class="card">
+          <div class="t" style="margin-bottom: 16px">专家认证申请</div>
+          <el-alert v-if="expertCert?.status === 2" type="success" :closable="false"
+                    title="您已通过专家认证，可在问答区答复农户提问" style="margin-bottom: 14px" />
+          <el-alert v-else-if="expertCert?.status === 1" type="warning" :closable="false"
+                    title="认证审核中，请等待平台审核" style="margin-bottom: 14px" />
+          <el-alert v-else-if="expertCert?.status === 3" type="error" :closable="false"
+                    :title="`认证被驳回${expertCert.auditRemark ? '：' + expertCert.auditRemark : ''}，可修改后重新提交`"
+                    style="margin-bottom: 14px" />
+          <el-form :model="expertForm" label-width="120px" class="profile-form">
+            <el-form-item label="真实姓名"><el-input v-model="expertForm.realName" :disabled="expertCert?.status === 2" /></el-form-item>
+            <el-form-item label="职称"><el-input v-model="expertForm.title" placeholder="如 高级农艺师" :disabled="expertCert?.status === 2" /></el-form-item>
+            <el-form-item label="擅长领域"><el-input v-model="expertForm.fields" placeholder="如 柑橘栽培、病虫害防治" :disabled="expertCert?.status === 2" /></el-form-item>
+            <el-form-item label="所属机构"><el-input v-model="expertForm.org" placeholder="如 宜宾市兴文县农业农村局" :disabled="expertCert?.status === 2" /></el-form-item>
+            <el-form-item label="个人简介"><el-input v-model="expertForm.intro" type="textarea" :rows="3" placeholder="一句话介绍从业经历" :disabled="expertCert?.status === 2" /></el-form-item>
+            <el-form-item label="专家证书">
+              <div class="materials-box">
+                <div class="materials-list">
+                  <div v-for="(m, i) in expertImgs" :key="m" class="material-item">
+                    <el-image :src="imgUrl(m)" fit="cover" :preview-src-list="expertImgs.map(imgUrl)" :initial-index="i"
+                              style="width: 100%; height: 100%" />
+                    <span v-if="expertCert?.status !== 2" class="material-del" @click="expertImgs.splice(i, 1)">×</span>
+                  </div>
+                  <el-upload v-if="expertCert?.status !== 2 && expertImgs.length < 3" :action="uploadUrl" :headers="uploadHeaders"
+                             :show-file-list="false" accept="image/*"
+                             :on-success="(res) => onExpertImgUploaded(res)" :on-error="() => ElMessage.error('上传失败')"
+                             :before-upload="beforeExpertImgUpload" class="material-upload">
+                    <Plus :size="22" color="#999" />
+                  </el-upload>
+                </div>
+                <div class="muted" style="font-size: 12px; margin-top: 6px">
+                  上传职称证书、聘书或单位证明照片（最多 3 张，jpg/png，单张不超过 5MB）
+                </div>
+              </div>
+            </el-form-item>
+            <el-form-item v-if="expertCert?.status !== 2">
+              <el-button type="success" @click="submitExpertCert">提交认证</el-button>
+              <span class="muted" style="margin-left: 12px">审核通过后账号升级为专家，可在问答区答复</span>
+            </el-form-item>
+          </el-form>
+        </div>
+
+        <div class="right-col">
+          <div class="card">
+            <div class="t" style="margin-bottom: 12px">认证说明</div>
+            <div class="rule">
+              <span class="rule-name">谁能申请</span>
+              <span class="rule-desc">农技推广人员、合作社技术员、农业院校师生等有专业背景的用户</span>
+            </div>
+            <div class="rule">
+              <span class="rule-name">需要什么</span>
+              <span class="rule-desc">职称证书、聘书或单位证明任一种，能证明农业专业身份即可</span>
+            </div>
+            <div class="rule">
+              <span class="rule-name">通过后</span>
+              <span class="rule-desc">账号升级为专家，在小融助手页展示名片，可在问答区答复农户提问</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <template v-else>
 
     <el-alert type="info" :closable="false" style="margin-bottom: 20px"
               title="平台只做助贷：提供获客、资质评估与贷后协助，资金由合作银行发放，平台不放贷、不吸存。" />
@@ -150,6 +221,7 @@
         采集前单独授权、支持撤回。平台不接入真实征信，放款为课程演示的模拟流程，不具法律效力。
       </p>
     </div>
+    </template>
   </div>
 </template>
 
@@ -163,10 +235,63 @@ const profile = ref(null)
 const rules = ref([])
 const recommendations = ref([])
 const credit = ref(null)
+const tab = ref('farmer')
 const form = reactive({
   realName: '', phone: '', origin: '', landArea: 0, cropCategory: '',
   years: 0, annualOutput: 0, assets: '', insurance: 0, debt: 0
 })
+
+/* 专家认证 */
+const expertCert = ref(null)
+const expertForm = reactive({ realName: '', title: '', fields: '', org: '', intro: '' })
+const expertImgs = ref([])
+
+async function loadExpertCert() {
+  try {
+    const r = await get('/api/expert/cert/my')
+    expertCert.value = r.data
+    if (r.data) {
+      Object.assign(expertForm, {
+        realName: r.data.realName || '', title: r.data.title || '',
+        fields: r.data.fields || '', org: r.data.org || '', intro: r.data.intro || ''
+      })
+      expertImgs.value = parseMaterials(r.data.certImgs)
+    }
+  } catch (e) {
+    expertCert.value = null
+  }
+}
+
+function beforeExpertImgUpload(file) {
+  if (expertImgs.value.length >= 3) {
+    ElMessage.warning('最多上传 3 张证书图片')
+    return false
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    ElMessage.error('单张图片不能超过 5MB')
+    return false
+  }
+  return true
+}
+
+function onExpertImgUploaded(res) {
+  if (res.code === 200) {
+    expertImgs.value.push(res.data)
+    ElMessage.success('证书图片已上传')
+  } else {
+    ElMessage.error(res.message || '上传失败')
+  }
+}
+
+async function submitExpertCert() {
+  if (!expertForm.realName.trim() || !expertForm.title.trim() || !expertForm.fields.trim()) {
+    ElMessage.warning('姓名、职称、擅长领域必填')
+    return
+  }
+  await post('/api/expert/cert/submit', { ...expertForm, certImgs: JSON.stringify(expertImgs.value) })
+  ElMessage.success('认证已提交，等待管理员审核')
+  loadExpertCert()
+}
 
 /* 认证材料：多图上传，materials 存 JSON 数组字符串 */
 const baseUrl = import.meta.env.VITE_APP_Address || 'http://localhost:9090'
@@ -267,10 +392,30 @@ async function save() {
   load()
 }
 
-onMounted(load)
+onMounted(() => { load(); loadExpertCert() })
 </script>
 
 <style scoped>
+/* 页签 */
+.cert-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+.ctab {
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 8px 22px;
+  font-size: 14px;
+  cursor: pointer;
+  color: var(--muted);
+}
+.ctab.on {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+  font-weight: 700;
+}
 .head {
   display: flex;
   align-items: baseline;

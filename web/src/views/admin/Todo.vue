@@ -11,6 +11,9 @@
       <div class="card metric" @click="tab = 'trace'">
         <div class="label">溯源批次待审</div><div class="value">{{ todo.traceBatch || 0 }}</div>
       </div>
+      <div class="card metric" @click="tab = 'expert'">
+        <div class="label">专家认证</div><div class="value">{{ todo.expertCert || 0 }}</div>
+      </div>
       <div class="card metric">
         <div class="label">贷款待审批</div><div class="value">{{ todo.loan || 0 }}</div>
       </div>
@@ -71,6 +74,32 @@
           </el-table-column>
         </el-table>
       </el-tab-pane>
+
+      <el-tab-pane label="专家认证" name="expert">
+        <el-table :data="experts" size="large">
+          <el-table-column prop="userName" label="账号" width="130" />
+          <el-table-column prop="realName" label="姓名" width="110" />
+          <el-table-column prop="title" label="职称" width="140" />
+          <el-table-column prop="fields" label="擅长领域" />
+          <el-table-column prop="org" label="所属机构" width="180" />
+          <el-table-column label="证书" width="170">
+            <template #default="{ row }">
+              <div v-if="parseMaterials(row.certImgs).length" class="mat-thumbs">
+                <el-image v-for="(m, i) in parseMaterials(row.certImgs)" :key="m" :src="imgUrl(m)"
+                          fit="cover" class="mat-thumb"
+                          :preview-src-list="parseMaterials(row.certImgs).map(imgUrl)" :initial-index="i" />
+              </div>
+              <span v-else class="muted">未上传</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="200">
+            <template #default="{ row }">
+              <el-button size="small" type="success" @click="auditExpert(row, true)">通过</el-button>
+              <el-button size="small" type="danger" plain @click="auditExpert(row, false)">驳回</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+      </el-tab-pane>
     </el-tabs>
   </div>
 </template>
@@ -85,6 +114,7 @@ const todo = ref({})
 const farmers = ref([])
 const slots = ref([])
 const batches = ref([])
+const experts = ref([])
 
 /* 认证材料图片处理 */
 const baseUrl = import.meta.env.VITE_APP_Address || 'http://localhost:9090'
@@ -117,6 +147,9 @@ async function load() {
   } else if (tab.value === 'slot') {
     const res = await get('/api/season/pending')
     slots.value = res.data || []
+  } else if (tab.value === 'expert') {
+    const res = await get('/api/expert/cert/pending')
+    experts.value = res.data || []
   } else {
     const res = await get('/api/trace/pending')
     batches.value = res.data || []
@@ -149,13 +182,20 @@ async function auditBatch(row, pass) {
   load()
 }
 
+async function auditExpert(row, pass) {
+  const remark = await askRemark(pass ? '通过专家认证' : '驳回专家认证')
+  await post('/api/expert/cert/audit', { userName: row.userName, pass, remark })
+  ElMessage.success('已处理')
+  load()
+}
+
 onMounted(load)
 </script>
 
 <style scoped>
 .cards {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 18px;
 }
 

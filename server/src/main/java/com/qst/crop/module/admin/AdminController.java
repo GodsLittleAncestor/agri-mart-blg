@@ -45,6 +45,7 @@ public class AdminController {
         data.put("seasonSlot", statsMapper.pendingSlots());
         data.put("traceBatch", statsMapper.pendingBatches());
         data.put("loan", statsMapper.pendingLoans());
+        data.put("expertCert", statsMapper.pendingExpertCerts());
         return Result.ok(data);
     }
 

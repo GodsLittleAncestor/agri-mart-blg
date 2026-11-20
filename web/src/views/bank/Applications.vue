@@ -23,34 +23,39 @@
       <div class="bk-cards">
         <div class="bk-card"><div class="bk-label">待受理</div><div class="bk-num">{{ counts[0] || 0 }}</div></div>
         <div class="bk-card"><div class="bk-label">审批中</div><div class="bk-num">{{ counts[1] || 0 }}</div></div>
-        <div class="bk-card"><div class="bk-label">待放款</div><div class="bk-num">{{ counts[2] || 0 }}</div></div>
-        <div class="bk-card"><div class="bk-label">已放款</div><div class="bk-num">{{ counts[3] || 0 }}</div></div>
+        <div class="bk-card"><div class="bk-label">待签约</div><div class="bk-num">{{ counts[2] || 0 }}</div></div>
+        <div class="bk-card"><div class="bk-label">还款中</div><div class="bk-num">{{ counts[3] || 0 }}</div></div>
+        <div class="bk-card"><div class="bk-label">逾期笔数</div><div class="bk-num" :class="{ 'bk-red': overdueCount > 0 }">{{ overdueCount }}</div></div>
+        <div class="bk-card"><div class="bk-label">累计放款</div><div class="bk-num bk-money">{{ fmtWan(loanTotal) }}</div></div>
       </div>
 
-      <!-- 状态筛选 -->
+      <!-- 状态筛选 + 搜索 -->
       <div class="bk-tabs">
         <el-radio-group v-model="status" @change="load">
           <el-radio-button :value="-1">全部</el-radio-button>
           <el-radio-button :value="0">待受理</el-radio-button>
           <el-radio-button :value="1">审批中</el-radio-button>
           <el-radio-button :value="2">待签约</el-radio-button>
-          <el-radio-button :value="3">已放款</el-radio-button>
+          <el-radio-button :value="3">还款中</el-radio-button>
           <el-radio-button :value="4">已驳回</el-radio-button>
+          <el-radio-button :value="5">已结清</el-radio-button>
+          <el-radio-button :value="6">已取消</el-radio-button>
         </el-radio-group>
+        <el-input v-model="keyword" class="bk-search" placeholder="搜索编号 / 申请人 / 手机号" clearable :prefix-icon="SearchIcon" />
       </div>
 
       <!-- 申请列表 -->
       <div class="card">
-        <el-table :data="list" size="large" v-loading="loading" @row-click="openDetail" class="bk-table">
+        <el-table :data="filteredList" size="large" v-loading="loading" @row-click="openDetail" class="bk-table">
           <el-table-column prop="finance_id" label="编号" width="80" />
           <el-table-column prop="own_name" label="申请人" width="100" />
-          <el-table-column prop="product_name" label="产品" width="140" />
+          <el-table-column prop="product_name" label="产品" width="130" />
           <el-table-column label="金额" width="110">
             <template #default="{ row }">¥{{ fmtMoney(row.money) }}</template>
           </el-table-column>
           <el-table-column prop="rate" label="利率%" width="80" />
           <el-table-column prop="repayment" label="期限(月)" width="90" />
-          <el-table-column prop="repay_method" label="还款方式" width="130" />
+          <el-table-column prop="repay_method" label="还款方式" width="110" />
           <el-table-column prop="purpose" label="用途" min-width="120" />
           <el-table-column label="资质" width="80">
             <template #default="{ row }">
@@ -63,7 +68,18 @@
               <el-tag :type="statusType(row.status)" effect="plain" size="small">{{ statusText(row.status) }}</el-tag>
             </template>
           </el-table-column>
-          <el-table-column label="操作" width="230" fixed="right">
+          <el-table-column label="还款进度" width="150">
+            <template #default="{ row }">
+              <template v-if="Number(row.total_terms) > 0">
+                <span class="rp-text">{{ row.paid_terms }}/{{ row.total_terms }} 期</span>
+                <el-tag v-if="Number(row.overdue_terms) > 0" type="danger" effect="dark" size="small" class="rp-tag">
+                  逾期 {{ row.overdue_terms }} 期
+                </el-tag>
+              </template>
+              <span v-else class="muted">—</span>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="200" fixed="right">
             <template #default="{ row }">
               <el-button size="small" @click.stop="openDetail(row)">详情</el-button>
               <el-button v-if="row.status === 0" size="small" type="primary" @click.stop="accept(row)">受理</el-button>
@@ -77,7 +93,7 @@
             </template>
           </el-table-column>
         </el-table>
-        <div v-if="!loading && !list.length" class="empty">暂无申请</div>
+        <div v-if="!loading && !filteredList.length" class="empty">暂无申请</div>
         <div class="muted tip">点击行查看尽调详情 · 审批操作仅银行端可执行</div>
       </div>
     </main>
@@ -133,6 +149,43 @@
           </div>
         </div>
 
+        <div v-if="detail.plan.length" class="dt-section">
+          <div class="dt-title"><Banknote :size="15" />还款计划（贷后管理）</div>
+          <div class="plan-summary">
+            <span>共 {{ detail.plan.length }} 期</span>
+            <span>已还 <b>{{ paidCount }}</b> 期</span>
+            <span>待收 <b>{{ unpaidCount }}</b> 期</span>
+            <span v-if="overdueTerms > 0" class="plan-overdue">逾期 {{ overdueTerms }} 期，请尽快催收</span>
+            <span class="plan-remain">剩余待收本息 <b>¥{{ fmtMoney(remainTotal) }}</b></span>
+          </div>
+          <el-table :data="detail.plan" size="small" class="plan-table">
+            <el-table-column prop="termNo" label="期数" width="56" align="center" />
+            <el-table-column prop="dueDate" label="应还日" width="100" align="center" />
+            <el-table-column label="本金(元)" align="right">
+              <template #default="{ row }">{{ fmtMoney(row.principal) }}</template>
+            </el-table-column>
+            <el-table-column label="利息(元)" align="right">
+              <template #default="{ row }">{{ fmtMoney(row.interest) }}</template>
+            </el-table-column>
+            <el-table-column label="总额(元)" align="right">
+              <template #default="{ row }"><b>{{ fmtMoney(row.total) }}</b></template>
+            </el-table-column>
+            <el-table-column label="状态" width="80" align="center">
+              <template #default="{ row }">
+                <el-tag v-if="Number(row.status) === 1" type="success" effect="plain" size="small">已还</el-tag>
+                <el-tag v-else-if="isOverdue(row)" type="danger" effect="dark" size="small">逾期</el-tag>
+                <el-tag v-else type="warning" effect="plain" size="small">未还</el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column label="实还时间" min-width="140">
+              <template #default="{ row }">
+                <span v-if="row.payTime" class="muted" style="font-size: 12px">{{ fmtTime(row.payTime) }}</span>
+                <span v-else class="muted">—</span>
+              </template>
+            </el-table-column>
+          </el-table>
+        </div>
+
         <div class="dt-section">
           <div class="dt-title"><History :size="15" />流程时间线</div>
           <el-timeline v-if="detail.logs.length" style="padding-left: 4px">
@@ -154,18 +207,66 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { get, post } from '../../api/bank'
-import { Landmark, UserRound, FileText, History, ShieldCheck } from 'lucide-vue-next'
+import { Landmark, UserRound, FileText, History, ShieldCheck, Banknote, Search as SearchIcon } from 'lucide-vue-next'
 
 const router = useRouter()
 const list = ref([])
 const all = ref([]) // 全量，用于统计
 const banks = ref([])
 const status = ref(-1)
+const keyword = ref('')
 const loading = ref(false)
 const user = computed(() => JSON.parse(localStorage.getItem('bank_user') || 'null'))
 const myBank = computed(() => banks.value.find((b) => b.bankId === user.value?.bankId))
 const counts = ref({})
-const detail = reactive({ visible: false, row: null, logs: [] })
+const detail = reactive({ visible: false, row: null, logs: [], plan: [] })
+
+/* 关键词搜索：编号 / 申请人 / 手机号 */
+const filteredList = computed(() => {
+  const kw = keyword.value.trim().toLowerCase()
+  if (!kw) return list.value
+  return list.value.filter((r) =>
+    String(r.finance_id).includes(kw) ||
+    String(r.own_name || '').toLowerCase().includes(kw) ||
+    String(r.real_name || '').toLowerCase().includes(kw) ||
+    String(r.phone || '').includes(kw)
+  )
+})
+
+/* 逾期笔数：存在逾期未还期的申请数 */
+const overdueCount = computed(() =>
+  all.value.filter((r) => Number(r.overdue_terms) > 0).length
+)
+
+/* 累计放款：还款中 + 已结清 */
+const loanTotal = computed(() =>
+  all.value.filter((r) => r.status === 3 || r.status === 5)
+    .reduce((sum, r) => sum + Number(r.money || 0), 0)
+)
+
+/* 还款计划汇总 */
+const paidCount = computed(() => detail.plan.filter((t) => Number(t.status) === 1).length)
+const unpaidCount = computed(() => detail.plan.filter((t) => Number(t.status) === 0).length)
+const overdueTerms = computed(() => detail.plan.filter((t) => isOverdue(t)).length)
+const remainTotal = computed(() =>
+  detail.plan.filter((t) => Number(t.status) === 0)
+    .reduce((sum, t) => sum + Number(t.total || 0), 0)
+)
+
+function isOverdue(term) {
+  if (Number(term.status) === 1 || !term.dueDate) return false
+  return new Date(term.dueDate) < new Date(new Date().toDateString())
+}
+
+function fmtTime(v) {
+  if (!v) return '—'
+  return String(v).replace('T', ' ').slice(0, 16)
+}
+
+function fmtWan(v) {
+  const n = Number(v || 0)
+  return n >= 10000 ? (n / 10000).toLocaleString('zh-CN', { maximumFractionDigits: 1 }) + ' 万' : fmtMoney(n) + ' 元'
+}
 
 /* 申请材料照片：material_imgs 为 { 材料名: [url...] } 的 JSON 字符串 */
 const baseUrl = import.meta.env.VITE_APP_Address || 'http://localhost:9090'
@@ -227,18 +328,16 @@ async function load() {
     if (status.value >= 0) params.status = status.value
     const res = await get('/api/bank/applications', params)
     list.value = res.data || []
-    // 统计：无筛选时直接用，否则另拉全量
+    // 统计始终基于本行全量
     if (status.value === -1) {
       all.value = list.value
-      const c = {}
-      all.value.forEach((r) => { c[r.status] = (c[r.status] || 0) + 1 })
-      counts.value = c
     } else {
       const full = await get('/api/bank/applications')
-      const c = {}
-      ;(full.data || []).forEach((r) => { c[r.status] = (c[r.status] || 0) + 1 })
-      counts.value = c
+      all.value = full.data || []
     }
+    const c = {}
+    all.value.forEach((r) => { c[r.status] = (c[r.status] || 0) + 1 })
+    counts.value = c
   } finally {
     loading.value = false
   }
@@ -247,12 +346,22 @@ async function load() {
 async function openDetail(row) {
   detail.row = row
   detail.logs = []
+  detail.plan = []
   detail.visible = true
   try {
     const res = await get('/api/finance/' + row.finance_id + '/logs')
     detail.logs = res.data || []
   } catch {
     detail.logs = []
+  }
+  // 放款后才存在还款计划
+  if (Number(row.total_terms) > 0) {
+    try {
+      const res = await get('/api/bank/' + row.finance_id + '/plan')
+      detail.plan = res.data || []
+    } catch {
+      detail.plan = []
+    }
   }
 }
 
@@ -314,7 +423,7 @@ onMounted(async () => {
   color: #fff;
 }
 .bk-header-inner {
-  max-width: 1200px;
+  max-width: 1440px;
   margin: 0 auto;
   height: 76px;
   display: flex;
@@ -335,11 +444,11 @@ onMounted(async () => {
 }
 .bk-logout { color: #fff; }
 
-.page { max-width: 1200px; margin: 0 auto; padding: 20px 24px 40px; }
+.page { max-width: 1440px; margin: 0 auto; padding: 20px 24px 40px; }
 
 .bk-cards {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(6, 1fr);
   gap: 16px;
   margin-bottom: 18px;
 }
@@ -356,8 +465,41 @@ onMounted(async () => {
   color: var(--brand);
   margin-top: 6px;
 }
+.bk-num.bk-red { color: #b01218; }
+.bk-num.bk-money { font-size: 24px; line-height: 36px; }
 
-.bk-tabs { margin-bottom: 16px; }
+.bk-tabs {
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.bk-search { width: 260px; }
+
+/* 还款进度列 */
+.rp-text { font-size: 13px; font-weight: 600; color: var(--ink); }
+.rp-tag { margin-left: 6px; }
+
+/* 还款计划（贷后管理） */
+.plan-summary {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--muted);
+  background: var(--bg, #faf8f4);
+  border: 1px solid var(--line, #e5e2d9);
+  padding: 10px 14px;
+  margin-bottom: 10px;
+}
+.plan-summary b { color: var(--ink); }
+.plan-overdue { color: #b01218; font-weight: 700; }
+.plan-remain { margin-left: auto; }
+.plan-remain b { color: var(--brand); }
+.plan-table { width: 100%; }
 
 .bk-table { cursor: pointer; }
 
