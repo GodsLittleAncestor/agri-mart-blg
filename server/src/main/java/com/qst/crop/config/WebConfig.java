@@ -59,7 +59,6 @@ public class WebConfig implements WebMvcConfigurer {
                         "/api/farmer/home/**",
                         "/api/farmer/rules",
                         "/api/finance/products",
-                        "/api/knowledge/questions",
                         "/api/feed/list",
                         "/api/feed/detail/**",
                         "/api/knowledge/list",

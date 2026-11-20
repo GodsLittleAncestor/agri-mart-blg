@@ -49,6 +49,10 @@ public class KnowledgeService {
         if (question.getExpertName() == null || question.getExpertName().isBlank()) {
             question.setExpertName("expert01");
         }
+        // phone 非必填，入库前兜底，避免 NOT NULL 报错
+        if (question.getPhone() == null || question.getPhone().isBlank()) {
+            question.setPhone("");
+        }
         mapper.insertQuestion(question);
         return question.getId();
     }

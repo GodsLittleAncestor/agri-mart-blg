@@ -18,6 +18,16 @@
             <div class="level-score">{{ profile.levelScore }} <span>分</span></div>
             <div class="bar"><i :style="{ width: scorePercent + '%' }"></i></div>
             <div class="muted">综合土地、产值、资产、保单等因子加权评定</div>
+            <div class="credit-line">
+              <template v-if="credit?.qualified">
+                <span class="credit-label">当前可贷额度</span>
+                <span class="credit-limit">{{ (credit.limit / 10000).toFixed(0) }} 万元</span>
+                <span class="credit-note muted">实际额度以银行审批为准</span>
+              </template>
+              <template v-else-if="credit">
+                <span class="muted">{{ credit.message }}</span>
+              </template>
+            </div>
           </template>
           <div v-else class="muted">尚未提交经营档案，填写并通过认证后即可获得等级评定</div>
         </div>
@@ -64,6 +74,27 @@
             <el-switch v-model="form.insurance" :active-value="1" :inactive-value="0" />
           </el-form-item>
           <el-form-item label="负债(元)"><el-input-number v-model="form.debt" :min="0" :step="10000" /></el-form-item>
+          <el-form-item label="认证材料">
+            <div class="materials-box">
+              <div class="materials-list">
+                <div v-for="(m, i) in materials" :key="m" class="material-item">
+                  <el-image :src="imgUrl(m)" fit="cover" :preview-src-list="materials.map(imgUrl)" :initial-index="i"
+                            style="width: 100%; height: 100%" />
+                  <span class="material-del" @click="removeMaterial(i)">×</span>
+                </div>
+                <el-upload v-if="materials.length < 6" :action="uploadUrl" :headers="uploadHeaders"
+                           :show-file-list="false" accept="image/*"
+                           :on-success="onMaterialUploaded" :on-error="() => ElMessage.error('上传失败')"
+                           :before-upload="beforeMaterialUpload" class="material-upload">
+                  <Plus :size="22" color="#999" />
+                </el-upload>
+              </div>
+              <div class="muted" style="font-size: 12px; margin-top: 6px">
+                上传土地承包合同、身份证、保单等照片（最多 6 张，jpg/png，单张不超过 5MB），
+                供平台审核认证时参考
+              </div>
+            </div>
+          </el-form-item>
           <el-form-item>
             <el-button type="success" @click="save">提交并重新评定</el-button>
             <span class="muted" style="margin-left: 12px">敏感信息仅用于等级评定与银行审批参考，展示层脱敏</span>
@@ -126,15 +157,66 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { ElMessage } from 'element-plus'
 import { get, post } from '../api'
-import { ArrowRight, Landmark, ShieldCheck } from 'lucide-vue-next'
+import { ArrowRight, Landmark, Plus, ShieldCheck } from 'lucide-vue-next'
 
 const profile = ref(null)
 const rules = ref([])
 const recommendations = ref([])
+const credit = ref(null)
 const form = reactive({
   realName: '', phone: '', origin: '', landArea: 0, cropCategory: '',
   years: 0, annualOutput: 0, assets: '', insurance: 0, debt: 0
 })
+
+/* 认证材料：多图上传，materials 存 JSON 数组字符串 */
+const baseUrl = import.meta.env.VITE_APP_Address || 'http://localhost:9090'
+const uploadUrl = baseUrl + '/api/upload'
+const uploadHeaders = computed(() => {
+  const token = localStorage.getItem('token')
+  return token ? { Authorization: 'Bearer ' + token } : {}
+})
+const MAX_MATERIALS = 6
+const materials = ref([])
+
+function imgUrl(url) {
+  if (!url) return ''
+  return url.startsWith('http') ? url : baseUrl + url
+}
+
+function beforeMaterialUpload(file) {
+  if (materials.value.length >= MAX_MATERIALS) {
+    ElMessage.warning(`最多上传 ${MAX_MATERIALS} 张材料图片`)
+    return false
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    ElMessage.error('单张图片不能超过 5MB')
+    return false
+  }
+  return true
+}
+
+function onMaterialUploaded(res) {
+  if (res.code === 200) {
+    materials.value.push(res.data)
+    ElMessage.success('材料图片已上传')
+  } else {
+    ElMessage.error(res.message || '上传失败')
+  }
+}
+
+function removeMaterial(i) {
+  materials.value.splice(i, 1)
+}
+
+function parseMaterials(raw) {
+  if (!raw) return []
+  try {
+    const arr = JSON.parse(raw)
+    return Array.isArray(arr) ? arr.filter(Boolean) : []
+  } catch (e) {
+    return []
+  }
+}
 
 const levelClass = computed(() => ({ A: 'lv-a', B: 'lv-b', C: 'lv-c', D: 'lv-d' }[profile.value?.level] || 'lv-none'))
 
@@ -163,9 +245,13 @@ async function load() {
     profile.value = prof.data
     Object.assign(form, prof.data)
     form.insurance = prof.data.insurance || 0
+    materials.value = parseMaterials(prof.data.materials)
     get('/api/farmer/recommend')
       .then((res) => { recommendations.value = res.data || [] })
       .catch(() => { recommendations.value = [] })
+    get('/api/finance/credit-summary')
+      .then((res) => { credit.value = res.data })
+      .catch(() => { credit.value = null })
   } catch (e) {
     profile.value = null
   }
@@ -176,7 +262,7 @@ async function save() {
     ElMessage.warning('请至少填写真实姓名与联系电话')
     return
   }
-  const res = await post('/api/farmer/profile', form)
+  const res = await post('/api/farmer/profile', { ...form, materials: JSON.stringify(materials.value) })
   ElMessage.success(`已提交，系统评定 ${res.data.level} 级（${res.data.levelScore} 分）`)
   load()
 }
@@ -253,6 +339,16 @@ onMounted(load)
   border-radius: 999px;
   background: linear-gradient(90deg, var(--brand-accent), var(--brand));
 }
+.credit-line {
+  margin-top: 8px;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.credit-label { font-size: 13px; color: var(--muted); }
+.credit-limit { font-size: 18px; font-weight: 800; color: var(--brand); }
+.credit-note { font-size: 12px; }
 
 /* 汇总指标 */
 .ref-grid {
@@ -290,6 +386,44 @@ onMounted(load)
   gap: 18px;
 }
 .profile-form { max-width: 520px; }
+
+/* 认证材料上传 */
+.materials-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.material-item {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.material-del {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 20px;
+  height: 20px;
+  line-height: 18px;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+.material-del:hover { background: var(--brand); }
+.material-upload {
+  width: 92px;
+  height: 92px;
+  border: 1px dashed var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.material-upload:hover { border-color: var(--brand); }
 
 /* 规则 */
 .rule {

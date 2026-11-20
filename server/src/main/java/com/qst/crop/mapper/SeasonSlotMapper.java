@@ -11,6 +11,8 @@ public interface SeasonSlotMapper {
 
     List<SeasonSlot> selectOnSale();
 
+    List<SeasonSlot> selectAllVisible();
+
     List<SeasonSlot> selectByFarmer(@Param("farmerName") String farmerName);
 
     SeasonSlot selectById(@Param("slotId") Integer slotId);

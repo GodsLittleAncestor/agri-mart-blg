@@ -10,11 +10,11 @@
     <insert id="insert">
         INSERT INTO tb_farmer_profile
         (farmer_name, real_name, phone, origin, land_area, crop_category, years, annual_output,
-         assets, insurance, debt, level, level_score, level_reason, cover_img, bio, cert_status)
+         assets, insurance, debt, level, level_score, level_reason, cover_img, bio, cert_status, materials)
         VALUES
         (#{farmerName}, #{realName}, #{phone}, #{origin}, #{landArea}, #{cropCategory}, #{years},
          #{annualOutput}, #{assets}, #{insurance}, #{debt}, #{level}, #{levelScore}, #{levelReason},
-         #{coverImg}, #{bio}, #{certStatus})
+         #{coverImg}, #{bio}, #{certStatus}, #{materials})
     </insert>
 
     <update id="update">
@@ -36,6 +36,7 @@
             <if test="coverImg != null">cover_img = #{coverImg},</if>
             <if test="bio != null">bio = #{bio},</if>
             <if test="certStatus != null">cert_status = #{certStatus},</if>
+            <if test="materials != null">materials = #{materials},</if>
             update_time = NOW()
         </set>
         WHERE farmer_name = #{farmerName}

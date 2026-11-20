@@ -10,6 +10,26 @@
           <el-form-item label="价格"><el-input-number v-model="product.price" :min="0" :precision="2" /></el-form-item>
           <el-form-item label="产地"><el-input v-model="product.address" /></el-form-item>
           <el-form-item label="描述"><el-input v-model="product.content" type="textarea" :rows="3" /></el-form-item>
+          <el-form-item label="商品图片">
+            <div class="materials-list">
+              <div v-for="(p, i) in productPictures" :key="p" class="material-item">
+                <el-image :src="imgUrl(p)" fit="cover" :preview-src-list="productPictures.map(imgUrl)"
+                          :initial-index="i" style="width: 100%; height: 100%" />
+                <span class="material-del" @click="removeProductPic(i)">×</span>
+              </div>
+              <el-upload v-if="productPictures.length < 5" :action="uploadUrl" :headers="uploadHeaders"
+                         :show-file-list="false" accept="image/*"
+                         :on-success="onProductPicUploaded" class="material-upload">
+                <div class="upload-cta">
+                  <Upload :size="20" color="#999" />
+                  <span>{{ productPictures.length ? '继续添加' : '上传图片' }}</span>
+                </div>
+              </el-upload>
+            </div>
+            <div class="muted" style="font-size: 12px; margin-top: 6px">
+              最多 5 张，支持 jpg/png/webp，第一张为商品主图，4:3 最佳，不上传则使用品类占位图
+            </div>
+          </el-form-item>
           <el-form-item>
             <el-button type="success" @click="publishProduct">{{ editingProductId ? '保存修改' : '发布' }}</el-button>
             <el-button v-if="editingProductId" @click="cancelProductEdit">取消编辑</el-button>
@@ -221,7 +241,34 @@ const uploadHeaders = computed(() => {
   return token ? { Authorization: 'Bearer ' + token } : {}
 })
 
-const product = reactive({ title: '', price: 0, address: '', content: '' })
+const product = reactive({ title: '', price: 0, address: '', content: '', picture: '' })
+
+/* 商品图片：多图上传，最多 5 张，提交时合并为逗号分隔存 picture */
+const MAX_PICS = 5
+const productPictures = ref([])
+
+/* 图片：上传接口返回 /upload/... 相对路径，展示与提交统一处理 */
+function imgUrl(url) {
+  if (!url) return ''
+  return url.startsWith('http') ? url : (import.meta.env.VITE_APP_Address || 'http://localhost:9090') + url
+}
+
+function onProductPicUploaded(res) {
+  if (res.code === 200) {
+    if (productPictures.value.length >= MAX_PICS) {
+      ElMessage.warning(`最多上传 ${MAX_PICS} 张图片`)
+      return
+    }
+    productPictures.value.push(res.data)
+    ElMessage.success('图片已上传')
+  } else {
+    ElMessage.error(res.message || '上传失败')
+  }
+}
+
+function removeProductPic(i) {
+  productPictures.value.splice(i, 1)
+}
 const slot = reactive({
   productName: '', category: '', orderId: null, slotOpen: '', slotClose: '', shipStart: '',
   quota: 100, depositRate: 0.2, priceRef: 0, remark: ''
@@ -265,15 +312,18 @@ async function load() {
 function onTab() {}
 
 async function publishProduct() {
+  product.picture = productPictures.value.join(',')
   if (editingProductId.value) {
     await put('/api/product/update', { orderId: editingProductId.value, ...product })
     ElMessage.success('商品已更新')
     editingProductId.value = null
-    Object.assign(product, { title: '', price: 0, address: '', content: '' })
+    Object.assign(product, { title: '', price: 0, address: '', content: '', picture: '' })
+    productPictures.value = []
   } else {
     await post('/api/product/publish', product)
     ElMessage.success('商品已发布')
-    Object.assign(product, { title: '', price: 0, address: '', content: '' })
+    Object.assign(product, { title: '', price: 0, address: '', content: '', picture: '' })
+    productPictures.value = []
   }
   load()
 }
@@ -281,13 +331,16 @@ async function publishProduct() {
 function editProduct(row) {
   editingProductId.value = row.orderId
   Object.assign(product, {
-    title: row.title, price: Number(row.price), address: row.address, content: row.content || ''
+    title: row.title, price: Number(row.price), address: row.address, content: row.content || '',
+    picture: row.picture || ''
   })
+  productPictures.value = (row.picture || '').split(',').map((s) => s.trim()).filter(Boolean).slice(0, MAX_PICS)
 }
 
 function cancelProductEdit() {
   editingProductId.value = null
-  Object.assign(product, { title: '', price: 0, address: '', content: '' })
+  Object.assign(product, { title: '', price: 0, address: '', content: '', picture: '' })
+  productPictures.value = []
 }
 
 async function offProduct(row) {
@@ -441,5 +494,51 @@ onMounted(load)
 
 .upload-row .el-upload {
   flex-shrink: 0;
+}
+
+/* 商品多图上传 */
+.materials-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.material-item {
+  position: relative;
+  width: 100px;
+  height: 75px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.material-del {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 20px;
+  height: 20px;
+  line-height: 18px;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.5);
+  color: #fff;
+  font-size: 14px;
+  cursor: pointer;
+}
+.material-del:hover { background: var(--brand); }
+.material-upload {
+  width: 100px;
+  height: 75px;
+  border: 1px dashed var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.material-upload:hover { border-color: var(--brand); }
+.upload-cta {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  color: var(--muted);
 }
 </style>

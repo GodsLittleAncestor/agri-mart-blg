@@ -34,9 +34,9 @@ public class SeasonService {
     private final PresaleOrderMapper presaleMapper;
     private final ProductMapper productMapper;
 
-    /** 首页/时令页：在售档期 + 倒计时 + 剩余份额 */
+    /** 首页/时令页：全部可展示档期（含已截止/已上市）+ 倒计时 + 剩余份额 */
     public List<Map<String, Object>> calendar() {
-        List<SeasonSlot> slots = slotMapper.selectOnSale();
+        List<SeasonSlot> slots = slotMapper.selectAllVisible();
         List<Map<String, Object>> result = new ArrayList<>();
         for (SeasonSlot slot : slots) {
             Map<String, Object> item = new HashMap<>();
@@ -97,6 +97,9 @@ public class SeasonService {
         }
         if (slot.getQuota() == null || slot.getQuota() <= 0) {
             throw new BusinessException("请填写放量上限");
+        }
+        if (slot.getCategory() == null || slot.getCategory().isBlank()) {
+            throw new BusinessException("请选择品类");
         }
         slot.setFarmerName(farmerName);
         slot.setSlotNo("SLOT-" + LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyyMMddHHmmss")));

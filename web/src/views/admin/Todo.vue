@@ -24,6 +24,16 @@
           <el-table-column prop="origin" label="产地" />
           <el-table-column prop="landArea" label="面积(亩)" width="110" />
           <el-table-column prop="level" label="等级" width="90" />
+          <el-table-column label="认证材料" width="170">
+            <template #default="{ row }">
+              <div v-if="parseMaterials(row.materials).length" class="mat-thumbs">
+                <el-image v-for="(m, i) in parseMaterials(row.materials)" :key="m" :src="imgUrl(m)"
+                          fit="cover" class="mat-thumb"
+                          :preview-src-list="parseMaterials(row.materials).map(imgUrl)" :initial-index="i" />
+              </div>
+              <span v-else class="muted">未上传</span>
+            </template>
+          </el-table-column>
           <el-table-column label="操作" width="200">
             <template #default="{ row }">
               <el-button size="small" type="success" @click="auditFarmer(row, true)">通过</el-button>
@@ -75,6 +85,24 @@ const todo = ref({})
 const farmers = ref([])
 const slots = ref([])
 const batches = ref([])
+
+/* 认证材料图片处理 */
+const baseUrl = import.meta.env.VITE_APP_Address || 'http://localhost:9090'
+
+function imgUrl(url) {
+  if (!url) return ''
+  return url.startsWith('http') ? url : baseUrl + url
+}
+
+function parseMaterials(raw) {
+  if (!raw) return []
+  try {
+    const arr = JSON.parse(raw)
+    return Array.isArray(arr) ? arr.filter(Boolean) : []
+  } catch (e) {
+    return []
+  }
+}
 
 async function loadTodo() {
   const res = await get('/api/admin/todo')
@@ -145,5 +173,18 @@ onMounted(load)
   font-weight: 800;
   color: var(--brand);
   margin-top: 8px;
+}
+
+/* 认证材料缩略图 */
+.mat-thumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.mat-thumb {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  cursor: pointer;
 }
 </style>

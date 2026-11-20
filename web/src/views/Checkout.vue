@@ -167,7 +167,7 @@ onMounted(load)
 
 <style scoped>
 .checkout-page {
-  max-width: 1200px;
+  max-width: 1400px;
 }
 
 .steps {

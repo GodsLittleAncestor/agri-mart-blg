@@ -38,6 +38,9 @@ public class ProductService {
         if (order.getPrice() == null) {
             throw new BusinessException("请填写价格");
         }
+        if (order.getContent() == null || order.getContent().isBlank()) {
+            throw new BusinessException("请填写商品描述");
+        }
         order.setOwnName(farmerName);
         order.setType("1");
         productMapper.insert(order);

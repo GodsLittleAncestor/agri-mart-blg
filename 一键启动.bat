@@ -1,8 +1,24 @@
 @echo off
+:: ============================================
+::   RongXiaoTong One-Click Start (self-elevate)
+::   1. Auto request admin (one UAC prompt)
+::   2. Start MySQL service
+::   3. Start backend Spring Boot (9090)
+::   4. Start frontend Vite (5173)
+:: ============================================
+
+:: ---- Elevate to administrator if not elevated ----
+net session >nul 2>&1
+if %errorlevel% neq 0 (
+  echo Requesting administrator privileges, please click YES on the popup...
+  powershell -Command "Start-Process -FilePath '%~f0' -Verb RunAs"
+  exit /b
+)
+
 title RongXiaoTong Launcher
 
 echo ============================================
-echo   RongXiaoTong (agri-mart) One-Click Start
+echo   RongXiaoTong One-Click Start
 echo ============================================
 echo.
 
@@ -11,23 +27,25 @@ net start MySQL80 >nul 2>&1
 if %errorlevel%==0 (
   echo       MySQL: started
 ) else (
-  echo       MySQL: already running (or run this bat as Administrator)
+  echo       MySQL: already running
 )
 
 echo.
-echo [2/3] Starting backend (port 9090)...
-start "Backend-9090" cmd /k "cd /d C:\Users\LHxHL\Desktop\agri-mart-blg\server && mvn spring-boot:run"
+echo [2/3] Starting backend Spring Boot (port 9090)...
+start "Backend-9090" cmd /k "chcp 65001 >nul && cd /d %~dp0server && mvn spring-boot:run"
 
-echo [3/3] Starting frontend (port 5173)...
-start "Frontend-5173" cmd /k "cd /d C:\Users\LHxHL\Desktop\agri-mart-blg\web && npm run dev"
+echo [3/3] Starting frontend Vite (port 5173)...
+start "Frontend-5173" cmd /k "cd /d %~dp0web && npm run dev"
 
 echo.
 echo ============================================
-echo   Wait 15~20 seconds for both windows to settle,
-echo   then open browser:  http://localhost:5173
+echo   All services launching!
+echo   Wait 15-20 seconds, then open browser:
+echo   Frontend  http://localhost:5173
+echo   Backend   http://localhost:9090
 echo.
-echo   Backend API:  http://localhost:9090
-echo   You can close THIS window, services keep running.
+echo   You can close THIS window.
+echo   Keep the two black service windows open.
 echo ============================================
 echo.
-pause
+timeout /t 10 >nul

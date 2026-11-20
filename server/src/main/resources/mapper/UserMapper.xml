@@ -36,7 +36,7 @@
     </update>
 
     <select id="selectList" resultType="com.qst.crop.entity.User">
-        SELECT user_name, nick_name, phone, role, integral, credit, farmer_level, avatar, real_name, create_time
+        SELECT user_name, nick_name, phone, role, integral, credit, farmer_level, avatar, real_name, status, create_time
         FROM tb_user
         <where>
             <if test="keyword != null and keyword != ''">

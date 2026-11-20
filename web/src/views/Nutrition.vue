@@ -1,156 +1,320 @@
 <template>
   <div class="page">
     <div class="head">
-      <h2 class="section-title" style="margin: 0">AI 膳食建议</h2>
-      <span class="muted">食材营养库 · 膳食指南 · 我的营养报告</span>
+      <h2 class="section-title" style="margin: 0">小融与专家</h2>
+      <span class="muted">膳食搭配 · 订单食材分析 · 农产品时令科普 · 农贷指引</span>
     </div>
 
-    <el-alert type="info" :closable="false" style="margin-bottom: 20px"
-              title="营养数值参考《中国食物成分表（第 6 版）》与 USDA 数据整理，建议由规则生成，不构成医疗或营养诊断建议。" />
-
-    <!-- 膳食指南 -->
-    <h2 class="section-title" style="margin-bottom: 16px">膳食指南要点 <span class="muted" style="font-size: 13px; font-weight: 400">《中国居民膳食指南（2022）》</span></h2>
-    <div class="guide-grid">
-      <div v-for="g in guides" :key="g.t" class="card guide">
-        <div class="g-icon" :style="{ background: g.bg }"><component :is="g.icon" :size="18" /></div>
+    <!-- 对话窗口 -->
+    <div class="chat-card" :style="{ height: chatHeight + 'px' }">
+      <div class="chat-top">
+        <div class="bot-badge"><Bot :size="16" /></div>
         <div>
-          <div class="g-title">{{ g.t }}</div>
-          <div class="muted">{{ g.d }}</div>
+          <div class="bot-name">小融 · 融销一体助手</div>
+          <div class="bot-status"><span class="dot"></span>在线</div>
+        </div>
+        <el-button v-if="messages.length" text size="small" style="margin-left: auto" @click="clearChat">清空对话</el-button>
+      </div>
+
+      <div class="chat-body" ref="bodyRef">
+        <!-- 欢迎语 -->
+        <div class="row ai">
+          <div class="avatar"><Bot :size="18" /></div>
+          <div class="bubble ai-bubble">
+            你好，我是小融，融销一体平台的智能助手。可以问我怎么吃、怎么搭、怎么存，
+            也可以让我分析你订单里的食材，聊聊地里的事（时令、种植、采收），或者咨询助农贷款怎么申请。
+          </div>
+        </div>
+
+        <div v-for="(m, i) in messages" :key="i" class="row" :class="m.role">
+          <div v-if="m.role === 'ai'" class="avatar"><Bot :size="18" /></div>
+          <div class="bubble" :class="m.role === 'ai' ? 'ai-bubble' : 'user-bubble'" v-text="m.content"></div>
+        </div>
+
+        <!-- 加载动画 + 思考文案 -->
+        <div v-if="loading" class="row ai">
+          <div class="avatar"><Bot :size="18" /></div>
+          <div class="bubble ai-bubble typing">
+            <span class="tdot"></span><span class="tdot"></span><span class="tdot"></span>
+            <span class="think-text">{{ thinkingText }}</span>
+          </div>
         </div>
       </div>
+
+      <!-- 快捷提问 -->
+      <div class="quick" v-if="!loading">
+        <button v-for="q in suggests" :key="q" class="q-chip" @click="ask(q)">{{ q }}</button>
+      </div>
+
+      <!-- 输入区 -->
+      <div class="chat-input">
+        <el-input
+          v-model="draft"
+          type="textarea"
+          :rows="2"
+          resize="none"
+          maxlength="500"
+          show-word-limit
+          placeholder="输入你的问题，例如：帮我配一日减脂餐"
+          @keydown.enter.exact.prevent="ask(draft)"
+        />
+        <el-button type="primary" class="send-btn" :loading="loading" @click="ask(draft)">
+          <SendHorizonal :size="15" style="margin-right: 4px" /> 发送
+        </el-button>
+      </div>
+      <div class="chat-foot muted">膳食内容仅供参考，不构成医疗诊断；孕妇、慢性病、过敏人群请遵医嘱</div>
+    </div>
+    <!-- 拖拽调整对话窗口高度 -->
+    <div class="resize-handle" title="按住拖动可调整对话窗口高度" @mousedown="startResize">
+      <span class="grip"></span>
     </div>
 
-    <!-- 食材营养库 -->
-    <div class="lib-head">
-      <h2 class="section-title" style="margin: 0">食材营养库</h2>
-      <span class="muted">每 100 克可食部 · 共 {{ filtered.length }} 种</span>
-      <div style="margin-left: auto; display: flex; gap: 12px; align-items: center">
-        <el-input v-model="keyword" placeholder="搜索食材，如 菠菜" style="width: 220px" clearable>
-          <template #prefix><Search :size="14" /></template>
-        </el-input>
-        <el-radio-group v-model="cat">
-          <el-radio-button label="">全部</el-radio-button>
-          <el-radio-button v-for="c in cats" :key="c" :label="c">{{ c }}</el-radio-button>
-        </el-radio-group>
+    <!-- 真实专家问答 -->
+    <h2 class="section-title" style="margin: 28px 0 4px">专家问诊</h2>
+    <p class="muted" style="margin: 0 0 16px; font-size: 13px">
+      小融能答日常问题，疑难杂症找真人专家：提交问题后专家会在线答复，答复内容同步到问答区
+    </p>
+    <div v-loading="expertsLoading" class="expert-grid">
+      <div v-for="e in experts" :key="e.id" class="expert-card card">
+        <div class="ex-top">
+          <img class="ex-avatar" :src="exAvatar(e.avatar)" :alt="e.displayName" />
+          <div class="ex-base">
+            <div class="ex-name">{{ e.displayName }}</div>
+            <div class="ex-title">{{ e.title }}</div>
+          </div>
+        </div>
+        <div class="ex-fields">
+          <span v-for="f in e.fields.split(',')" :key="f" class="ex-field">{{ f }}</span>
+        </div>
+        <div class="muted ex-org">{{ e.org }}</div>
+        <p class="ex-intro">{{ e.intro }}</p>
+        <div class="ex-foot">
+          <span class="muted">累计答复 {{ e.consultCount }} 次</span>
+          <el-button type="danger" size="small" @click="openAsk(e)">向他提问</el-button>
+        </div>
       </div>
     </div>
-    <div class="food-grid">
-      <div v-for="f in filtered" :key="f.name" class="card food">
-        <div class="food-top">
-          <span class="food-name">{{ f.name }}</span>
-          <el-tag size="small" effect="plain">{{ f.cat }}</el-tag>
-        </div>
-        <div class="food-energy">
-          <Flame :size="16" style="color: var(--brand)" />
-          <b>{{ f.energy }}</b><span class="muted">千卡</span>
-        </div>
-        <div class="food-chips">
-          <span class="chip">蛋白质 {{ f.protein }}g</span>
-          <span class="chip">膳食纤维 {{ f.fiber }}g</span>
-          <span class="chip" v-if="f.fat != null">脂肪 {{ f.fat }}g</span>
-        </div>
-        <div class="muted food-tip">{{ f.tip }}</div>
-      </div>
-    </div>
-    <div v-if="!filtered.length" class="empty">没有找到匹配的食材</div>
+    <div v-if="!expertsLoading && !experts.length" class="empty">暂无入驻专家</div>
 
-    <!-- 我的营养报告 -->
-    <h2 class="section-title" style="margin: 28px 0 16px">我的营养报告</h2>
-    <div class="card">
-      <template v-if="loggedIn">
-        <el-table :data="advices" size="large">
-          <el-table-column prop="purchaseId" label="关联订单" width="110">
-            <template #default="{ row }">
-              <el-link type="success" @click="$router.push('/order/' + row.purchaseId)">#{{ row.purchaseId }}</el-link>
-            </template>
-          </el-table-column>
-          <el-table-column label="热量" width="100">
-            <template #default="{ row }">{{ row.energy }} 千卡</template>
-          </el-table-column>
-          <el-table-column label="蛋白质" width="110">
-            <template #default="{ row }">{{ row.protein }} g</template>
-          </el-table-column>
-          <el-table-column label="膳食纤维" width="110">
-            <template #default="{ row }">{{ row.fiber }} g</template>
-          </el-table-column>
-          <el-table-column label="食材种类" width="100">
-            <template #default="{ row }">{{ row.varietyCount }} 种</template>
-          </el-table-column>
-          <el-table-column prop="adviceText" label="膳食建议" min-width="240" />
-        </el-table>
-        <div v-if="!advices.length" class="empty">订单完成后会自动按食材营养库生成营养报告</div>
+    <div class="qa-entry">
+      <span class="muted">农户提交的问题会实时同步到专家工作台</span>
+      <el-button text type="danger" @click="$router.push('/qa')">查看问答区 / 专家入口 →</el-button>
+    </div>
+
+    <!-- 提问弹窗 -->
+    <el-dialog v-model="askVisible" :title="`向 ${askExpert?.displayName || ''} 提问`" width="540px">
+      <el-form label-width="82px">
+        <el-form-item label="作物/主题">
+          <el-input v-model="askForm.plantName" placeholder="例如：春笋、柑橘、茶叶" maxlength="30" />
+        </el-form-item>
+        <el-form-item label="问题标题">
+          <el-input v-model="askForm.title" placeholder="一句话说清问题" maxlength="60" />
+        </el-form-item>
+        <el-form-item label="补充说明">
+          <el-input v-model="askForm.question" type="textarea" :rows="4"
+                    placeholder="把症状、种植阶段、地块情况写清楚，专家答复更有针对性" maxlength="500" />
+        </el-form-item>
+      </el-form>
+      <template #footer>
+        <el-button @click="askVisible = false">取消</el-button>
+        <el-button type="danger" :loading="askSubmitting" @click="submitAsk">提交给专家</el-button>
       </template>
-      <div v-else class="empty" style="padding: 32px 0">
-        登录后可查看每笔订单的营养计算结果
-        <div style="margin-top: 14px">
-          <el-button type="success" @click="$router.push('/login')">去登录</el-button>
-        </div>
-      </div>
-    </div>
+    </el-dialog>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
-import { get } from '../api'
-import { Search, Flame, Salad, Scale, Carrot, Drumstick, Fish, Droplets } from 'lucide-vue-next'
+import { computed, nextTick, onMounted, ref } from 'vue'
+import { ElMessage } from 'element-plus'
+import { get, post, postLong } from '../api'
+import { Bot, SendHorizonal } from 'lucide-vue-next'
 
-const keyword = ref('')
-const cat = ref('')
-const advices = ref([])
+const draft = ref('')
+const loading = ref(false)
+const messages = ref([])
+const suggests = ref(['帮我配一日减脂餐', '分析一下我订单里的食材', '菠菜几月上市，怎么种'])
+const bodyRef = ref(null)
 const loggedIn = computed(() => !!localStorage.getItem('token'))
 
-const guides = [
-  { t: '食物多样，合理搭配', d: '每天 12 种以上食物，每周 25 种以上，谷薯是能量基础', icon: Salad, bg: 'var(--brand-light)' },
-  { t: '吃动平衡，健康体重', d: '每周至少 150 分钟中等强度运动，食不过量', icon: Scale, bg: '#fdf1dc' },
-  { t: '多吃蔬果、全谷、大豆', d: '餐餐有蔬菜，天天有水果，深色蔬菜应占一半', icon: Carrot, bg: '#dcf5ec' },
-  { t: '适量鱼、禽、蛋、瘦肉', d: '优先鱼禽，吃鸡蛋不弃蛋黄，少吃加工肉制品', icon: Drumstick, bg: '#fde8e9' },
-  { t: '少盐少油，控糖限酒', d: '每日盐不超过 5 克，油 25–30 克，添加糖少于 25 克', icon: Fish, bg: '#e8eefc' },
-  { t: '规律进餐，足量饮水', d: '一日三餐定时定量，每天饮水 1500–1700 毫升', icon: Droplets, bg: '#e6f7fb' }
-]
+// ---- 专家问诊 ----
+const experts = ref([])
+const expertsLoading = ref(true)
+const askVisible = ref(false)
+const askSubmitting = ref(false)
+const askExpert = ref(null)
+const askForm = ref({ plantName: '', title: '', question: '' })
 
-// 食材营养库（每 100 克可食部，参考《中国食物成分表（第 6 版）》整理）
-const foods = [
-  { name: '菠菜', cat: '蔬菜', energy: 24, protein: 2.6, fat: 0.3, fiber: 1.7, tip: '叶酸与铁的常见来源，草酸较多，建议焯水后烹调' },
-  { name: '番茄', cat: '蔬菜', energy: 15, protein: 0.9, fat: 0.2, fiber: 0.5, tip: '番茄红素经加热更易吸收，适合做熟吃' },
-  { name: '西兰花', cat: '蔬菜', energy: 27, protein: 3.5, fat: 0.4, fiber: 2.6, tip: '维生素C含量突出，快炒或蒸制保留更多' },
-  { name: '胡萝卜', cat: '蔬菜', energy: 32, protein: 1.0, fat: 0.2, fiber: 1.1, tip: 'β-胡萝卜素为脂溶性，与油脂同食更好' },
-  { name: '山药', cat: '蔬菜', energy: 57, protein: 1.9, fat: 0.2, fiber: 0.8, tip: '替代部分主食，蒸煮为宜' },
-  { name: '香菇', cat: '蔬菜', energy: 26, protein: 2.2, fat: 0.3, fiber: 3.3, tip: '膳食纤维与呈味氨基酸丰富，提鲜少放盐' },
-  { name: '红薯', cat: '蔬菜', energy: 61, protein: 0.7, fat: 0.2, fiber: 1.6, tip: '替代部分精米白面，蒸烤均可' },
-  { name: '苹果', cat: '水果', energy: 52, protein: 0.2, fat: 0.2, fiber: 1.2, tip: '果胶丰富，连皮吃纤维更高，注意洗净' },
-  { name: '柚子', cat: '水果', energy: 42, protein: 0.4, fat: 0.2, fiber: 0.4, tip: '冬令时令水果，维生素C较好' },
-  { name: '猕猴桃', cat: '水果', energy: 61, protein: 0.8, fat: 0.6, fiber: 2.6, tip: '维生素C含量高，一天一个即可' },
-  { name: '脐橙', cat: '水果', energy: 48, protein: 0.9, fat: 0.2, fiber: 0.6, tip: '榨汁损失膳食纤维，建议直接吃' },
-  { name: '香蕉', cat: '水果', energy: 93, protein: 1.4, fat: 0.2, fiber: 1.2, tip: '钾含量较高，运动后补充合适' },
-  { name: '糙米', cat: '粮油', energy: 348, protein: 7.7, fat: 2.7, fiber: 3.4, tip: '保留米糠层，B族维生素是精米的4倍' },
-  { name: '燕麦', cat: '粮油', energy: 367, protein: 15.0, fat: 6.7, fiber: 5.3, tip: 'β-葡聚糖有助于控制血脂，选原片燕麦' },
-  { name: '玉米', cat: '粮油', energy: 112, protein: 4.0, fat: 1.2, fiber: 2.9, tip: '粗粮细作皆宜，当主食部分替代' },
-  { name: '花生', cat: '粮油', energy: 574, protein: 24.8, fat: 44.3, fiber: 5.5, tip: '坚果油脂高，每天一小把即可' },
-  { name: '黄豆', cat: '豆类', energy: 390, protein: 35.0, fat: 16.0, fiber: 15.5, tip: '植物蛋白优等生，豆浆豆腐都好用' },
-  { name: '豆腐', cat: '豆类', energy: 84, protein: 8.1, fat: 3.7, fiber: 0.4, tip: '钙含量因凝固剂而异，石膏豆腐更高' },
-  { name: '绿豆', cat: '豆类', energy: 329, protein: 21.6, fat: 0.8, fiber: 6.4, tip: '夏季煮汤解暑，不去皮纤维更高' },
-  { name: '鸡胸肉', cat: '肉禽', energy: 118, protein: 24.6, fat: 1.9, fiber: 0, tip: '高蛋白低脂肪，水煮或少油煎' },
-  { name: '猪瘦肉', cat: '肉禽', energy: 143, protein: 20.3, fat: 6.2, fiber: 0, tip: '血红素铁易吸收，适量摄入' },
-  { name: '鸡蛋', cat: '蛋类', energy: 139, protein: 13.3, fat: 8.8, fiber: 0, tip: '氨基酸组成接近人体需要，水煮最好' },
-  { name: '带鱼', cat: '水产', energy: 127, protein: 17.7, fat: 4.9, fiber: 0, tip: '海产DHA来源，清炖少炸' },
-  { name: '鲫鱼', cat: '水产', energy: 108, protein: 17.1, fat: 2.7, fiber: 0, tip: '炖汤豆腐同煮，蛋白互补' },
-  { name: '虾', cat: '水产', energy: 93, protein: 18.6, fat: 0.8, fiber: 0, tip: '低脂高蛋白，白灼保留鲜味' },
-  { name: '牛奶', cat: '乳品', energy: 54, protein: 3.0, fat: 3.2, fiber: 0, tip: '每日300毫升液态奶，乳糖不耐可换酸奶' }
-]
+function exAvatar(avatar) {
+  if (!avatar) return '/upload/avatar/expert01.png'
+  if (avatar.startsWith('/') || avatar.startsWith('http')) return avatar
+  return '/upload/avatar/' + avatar
+}
 
-const cats = [...new Set(foods.map((f) => f.cat))]
+function openAsk(e) {
+  if (!localStorage.getItem('token')) {
+    ElMessage.warning('请先登录后再向专家提问')
+    return
+  }
+  askExpert.value = e
+  askForm.value = { plantName: '', title: '', question: '' }
+  askVisible.value = true
+}
 
-const filtered = computed(() => {
-  const k = (keyword.value || '').trim()
-  return foods.filter((f) => (!cat.value || f.cat === cat.value) && (!k || f.name.includes(k)))
-})
+async function submitAsk() {
+  const f = askForm.value
+  if (!f.plantName.trim() || !f.title.trim()) {
+    ElMessage.warning('请填写作物/主题和问题标题')
+    return
+  }
+  askSubmitting.value = true
+  try {
+    await post('/api/knowledge/questions', {
+      plantName: f.plantName.trim(),
+      title: f.title.trim(),
+      question: f.question.trim(),
+      expertName: askExpert.value?.userName
+    })
+    ElMessage.success(`已提交给${askExpert.value?.displayName || '专家'}，答复后可在问答区查看`)
+    askVisible.value = false
+  } finally {
+    askSubmitting.value = false
+  }
+}
+
+// ---- 加载节奏控制：思考文案轮换 + 打字机输出 ----
+const thinkingText = ref('')
+const thinkSteps = ['正在理解你的问题…', '正在查阅食材档案…', '正在整理搭配思路…', '马上就好，再等等…']
+let thinkTimer = null
+// 会话序号：清空对话或开启新提问时递增，旧的打字机自动终止
+const chatSession = ref(0)
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
+
+// ---- 对话窗口高度：可拖拽调整，localStorage 持久化 ----
+const savedHeight = parseInt(localStorage.getItem('nutritionChatHeight'))
+const chatHeight = ref(savedHeight >= 420 ? savedHeight : Math.floor(window.innerHeight * 0.72))
+
+function startResize(e) {
+  e.preventDefault()
+  const startY = e.clientY
+  const startH = chatHeight.value
+  const onMove = (ev) => {
+    const max = Math.floor(window.innerHeight * 0.88)
+    chatHeight.value = Math.max(420, Math.min(max, startH + (ev.clientY - startY)))
+  }
+  const onUp = () => {
+    document.removeEventListener('mousemove', onMove)
+    document.removeEventListener('mouseup', onUp)
+    localStorage.setItem('nutritionChatHeight', String(chatHeight.value))
+  }
+  document.addEventListener('mousemove', onMove)
+  document.addEventListener('mouseup', onUp)
+}
+
+function startThinking() {
+  stopThinking()
+  let i = 0
+  thinkingText.value = thinkSteps[0]
+  thinkTimer = setInterval(() => {
+    i = Math.min(i + 1, thinkSteps.length - 1)
+    thinkingText.value = thinkSteps[i]
+  }, 900)
+}
+
+function stopThinking() {
+  if (thinkTimer) {
+    clearInterval(thinkTimer)
+    thinkTimer = null
+  }
+}
+
+/** 逐字打印回答，模拟流式输出；被新提问/清空打断时立即停止 */
+async function typeOut(text, session) {
+  messages.value.push({ role: 'ai', content: '' })
+  const msg = messages.value[messages.value.length - 1]
+  const chars = [...text]
+  for (let i = 0; i < chars.length; i += 3) {
+    if (session !== chatSession.value) {
+      return
+    }
+    msg.content = chars.slice(0, i + 3).join('')
+    scrollBottom()
+    await sleep(20)
+  }
+  msg.content = text
+}
+
+function scrollBottom() {
+  nextTick(() => {
+    if (bodyRef.value) bodyRef.value.scrollTop = bodyRef.value.scrollHeight
+  })
+}
+
+async function ask(q) {
+  const question = (q || '').trim()
+  if (!question || loading.value) return
+  draft.value = ''
+  const session = ++chatSession.value
+  messages.value.push({ role: 'user', content: question })
+  loading.value = true
+  scrollBottom()
+  startThinking()
+  try {
+    // 无论接口多快，"思考"阶段至少持续 1~2 秒，节奏更自然
+    const [res] = await Promise.all([
+      postLong('/api/ai/chat', { question }),
+      sleep(1000 + Math.random() * 1000)
+    ])
+    stopThinking()
+    if (session !== chatSession.value) return
+    loading.value = false
+    if (res.data && res.data.answer) {
+      await typeOut(res.data.answer, session)
+    } else {
+      messages.value.push({ role: 'ai', content: '这个问题我没接住，换个问法试试？' })
+    }
+  } catch (e) {
+    if (session === chatSession.value) {
+      stopThinking()
+      loading.value = false
+      messages.value.push({ role: 'ai', content: '网络开小差了，稍后再试一次。' })
+    }
+  } finally {
+    stopThinking()
+    if (session === chatSession.value) {
+      loading.value = false
+      scrollBottom()
+    }
+  }
+}
+
+function clearChat() {
+  chatSession.value++
+  stopThinking()
+  loading.value = false
+  messages.value = []
+}
 
 onMounted(() => {
+  get('/api/ai/suggest')
+    .then((res) => { if (res.data && res.data.length) suggests.value = res.data })
+    .catch(() => {})
   if (loggedIn.value) {
-    get('/api/nutrition/history')
-      .then((res) => { advices.value = res.data || [] })
+    get('/api/ai/history')
+      .then((res) => {
+        const logs = res.data || []
+        for (const log of logs) {
+          messages.value.push({ role: 'user', content: log.question })
+          messages.value.push({ role: 'ai', content: log.answer })
+        }
+        scrollBottom()
+      })
       .catch(() => {})
+    // 专家名片
+    get('/api/expert/list')
+      .then((res) => { experts.value = res.data || [] })
+      .catch(() => {})
+      .finally(() => { expertsLoading.value = false })
   }
 })
 </script>
@@ -163,86 +327,274 @@ onMounted(() => {
   margin-bottom: 14px;
 }
 
-/* 指南 */
-.guide-grid {
+/* 专家问诊 */
+.expert-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  margin-bottom: 28px;
+  gap: 18px;
+  min-height: 160px;
 }
-.guide {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  padding: 16px;
+.expert-card {
+  padding: 18px;
+  transition: box-shadow 0.2s;
 }
-.g-icon {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--brand);
-  flex-shrink: 0;
-}
-.g-title {
-  font-weight: 700;
-  font-size: 14px;
-  margin-bottom: 4px;
-}
-.guide .muted { font-size: 12px; line-height: 1.7; }
-
-/* 营养库 */
-.lib-head {
+.expert-card:hover { box-shadow: 0 8px 24px rgba(200, 22, 29, 0.12); }
+.ex-top {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-bottom: 16px;
-  flex-wrap: wrap;
+  margin-bottom: 12px;
 }
-.food-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
+.ex-avatar {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border: 2px solid #f1e7d6;
 }
-.food { padding: 16px; }
-.food-top {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-.food-name {
+.ex-name {
   font-size: 16px;
   font-weight: 700;
 }
-.food-energy {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  margin-bottom: 10px;
-}
-.food-energy b {
-  font-size: 24px;
+.ex-title {
+  font-size: 12px;
   color: var(--brand);
+  margin-top: 2px;
 }
-.food-chips {
+.ex-fields {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
 }
-.chip {
-  background: var(--bg);
+.ex-field {
+  font-size: 11px;
+  background: var(--brand-light);
+  color: var(--brand);
+  padding: 1px 8px;
+}
+.ex-org {
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.ex-intro {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin: 0 0 14px;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.ex-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.qa-entry {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  font-size: 13px;
+}
+
+/* 对话卡片 */
+.chat-card {
+  background: #fff;
+  border-radius: 12px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  display: flex;
+  flex-direction: column;
+  min-height: 420px;
+  overflow: hidden;
+}
+/* 拖拽把手 */
+.resize-handle {
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: ns-resize;
+  user-select: none;
+}
+.grip {
+  width: 64px;
+  height: 4px;
+  background: #ddd6c8;
+  transition: background 0.15s;
+}
+.resize-handle:hover .grip {
+  background: var(--brand);
+}
+.chat-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(90deg, var(--brand-light), #fffaf0);
+}
+.bot-badge {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--brand);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.bot-name {
+  font-weight: 700;
+  font-size: 14px;
+}
+.bot-status {
   font-size: 12px;
   color: var(--muted);
-  padding: 2px 10px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
 }
-.food-tip {
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #2eaa5e;
+  display: inline-block;
+}
+
+.chat-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px;
+  background: var(--bg, #f7f8fa);
+}
+
+.row {
+  display: flex;
+  margin-bottom: 14px;
+  align-items: flex-start;
+}
+.row.user {
+  justify-content: flex-end;
+}
+.avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--brand);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.row.ai .avatar {
+  margin-right: 10px;
+}
+
+.bubble {
+  max-width: 76%;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.ai-bubble {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-top-left-radius: 4px;
+}
+.user-bubble {
+  background: var(--brand);
+  color: #fff;
+  border-top-right-radius: 4px;
+}
+
+/* 打字动画 */
+.typing {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  padding: 14px 16px;
+}
+.think-text {
+  margin-left: 6px;
   font-size: 12px;
-  line-height: 1.7;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.tdot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--brand);
+  opacity: 0.4;
+  animation: blink 1.2s infinite;
+}
+.tdot:nth-child(2) { animation-delay: 0.2s; }
+.tdot:nth-child(3) { animation-delay: 0.4s; }
+@keyframes blink {
+  0%, 80%, 100% { opacity: 0.3; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
+
+/* 快捷提问 */
+.quick {
+  display: flex;
+  gap: 8px;
+  padding: 10px 18px 0;
+  flex-wrap: wrap;
+  background: #fff;
+}
+.q-chip {
+  border: 1px solid var(--brand);
+  color: var(--brand);
+  background: #fff;
+  border-radius: 999px;
+  font-size: 12px;
+  padding: 4px 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.q-chip:hover {
+  background: var(--brand);
+  color: #fff;
+}
+
+/* 输入区 */
+.chat-input {
+  display: flex;
+  gap: 10px;
+  padding: 12px 18px 6px;
+  align-items: flex-end;
+  background: #fff;
+}
+.chat-input :deep(.el-textarea__inner) {
+  border-radius: 8px;
+}
+.send-btn {
+  height: 52px;
+  border-radius: 8px;
+  font-weight: 600;
+  flex-shrink: 0;
+  background: var(--brand);
+  border-color: var(--brand);
+}
+.send-btn:hover,
+.send-btn:focus {
+  background: #a01217;
+  border-color: #a01217;
+}
+.chat-foot {
+  text-align: center;
+  font-size: 12px;
+  padding: 4px 18px 10px;
 }
 </style>

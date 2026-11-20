@@ -8,7 +8,7 @@
         以及产地气候、农户认证等权威信息。
       </p>
       <div class="query-box">
-        <el-input v-model="batchNo" size="large" placeholder="请输入溯源批次号，如 TRACE-20241118001"
+        <el-input v-model="batchNo" size="large" placeholder="请输入溯源编码，如 TR-2026-013"
                   clearable @keyup.enter="go" />
         <el-button type="success" size="large" @click="go">
           <Search :size="16" style="margin-right: 6px" />立即查询

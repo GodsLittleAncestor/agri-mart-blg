@@ -24,6 +24,8 @@ public class User {
     private String farmerLevel;
     private String avatar;
     private String realName;
+    /** 0正常 1封禁 */
+    private Integer status;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
 }

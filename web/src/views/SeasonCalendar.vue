@@ -1,57 +1,41 @@
 <template>
   <div class="page">
     <div class="head">
-      <h2 class="section-title" style="margin: 0">时令日历</h2>
-      <span class="muted">一种农产品一个产季三个时间点：开订、截止、上市，按季放量、定金锁份额</span>
+      <h2 class="section-title" style="margin: 0">时令商城</h2>
+      <span class="muted">按月吃当季 · 定金锁份额 · 上市后产地直发，全年 12 个月都有时令好货</span>
     </div>
 
-    <!-- 图例 -->
-    <div class="legend">
-      <span class="lg"><i class="dot open"></i>开订</span>
-      <span class="lg"><i class="dot close"></i>截止</span>
-      <span class="lg"><i class="dot ship"></i>上市</span>
-      <span class="lg muted">点击日期下方的商品可进入详情预定</span>
-    </div>
-
-    <!-- 月历 -->
-    <div class="card calendar-card">
-      <div class="cal-head">
-        <el-button circle plain @click="shiftMonth(-1)"><ArrowLeft :size="16" /></el-button>
-        <div class="cal-month">{{ year }} 年 {{ month }} 月</div>
-        <el-button circle plain @click="shiftMonth(1)"><ArrowRight :size="16" /></el-button>
-        <el-button plain size="small" style="margin-left: 16px" @click="goToday">本月</el-button>
-      </div>
-
-      <div class="cal-grid cal-week">
-        <div v-for="w in weekNames" :key="w" class="cal-weekday">{{ w }}</div>
-      </div>
-      <div class="cal-grid">
-        <div v-for="(cell, i) in cells" :key="i" class="cal-cell"
-             :class="{ dim: cell.dim, today: cell.isToday }">
-          <div class="cal-day">{{ cell.day || '' }}</div>
-          <div v-for="ev in cell.events" :key="ev.key" class="cal-event" :class="ev.type"
-               :title="`${ev.name} · ${ev.label}`" @click="goProduct(ev.orderId)">
-            {{ ev.name }}
-          </div>
-        </div>
+    <!-- 月份选择条 -->
+    <div class="month-bar card">
+      <div
+        v-for="m in 12"
+        :key="m"
+        class="month-item"
+        :class="{ on: m === selMonth, now: m === curMonth }"
+        @click="selMonth = m"
+      >
+        <span class="m-num">{{ m }}月</span>
+        <span class="m-count">{{ monthSlots(m).length || '—' }} 档</span>
+        <span v-if="m === curMonth" class="m-badge">本月</span>
       </div>
     </div>
 
-    <!-- 档期列表 -->
-    <h2 class="section-title" style="margin: 28px 0 16px">
-      当季档期
-      <span class="muted" style="font-size: 13px; font-weight: 400; margin-left: 10px">
-        共 {{ slots.length }} 个档期，先付定金锁份额，上市后补尾款
-      </span>
-    </h2>
+    <!-- 当月导语 -->
+    <div class="month-intro">
+      <span class="intro-quote">「{{ monthIntro[selMonth - 1] }}」</span>
+      <span class="muted">{{ monthSlots(selMonth).length }} 个档期 · 先付定金锁份额，上市后补尾款</span>
+    </div>
+
+    <!-- 档期卡片 -->
     <div v-loading="loading" class="slot-grid">
-      <div v-for="it in slots" :key="it.slot.slotId" class="slot card" @click="goProduct(it.slot.orderId)">
+      <div v-for="it in monthSlots(selMonth)" :key="it.slot.slotId" class="slot card">
         <div class="slot-top">
           <span class="tag-soft">{{ it.slot.category || '时令' }}</span>
           <el-tag size="small" effect="plain" :type="phaseTagType(it.phase)">{{ phaseText(it.phase) }}</el-tag>
         </div>
         <div class="slot-name">{{ it.slot.productName }}</div>
-        <div class="muted"><MapPin :size="13" style="vertical-align: -2px" /> {{ it.slot.origin || '产地直供' }} · {{ it.slot.farmerName }}</div>
+        <div class="muted"><MapPin :size="13" style="vertical-align: -2px" /> {{ it.slot.origin || '产地直供' }} · {{ it.slot.farmerName === 'wangya' ? '王垭' : it.slot.farmerName === 'laoli' ? '老李' : it.slot.farmerName }}家的地</div>
+        <p v-if="it.slot.remark" class="slot-remark">{{ it.slot.remark }}</p>
 
         <div class="slot-steps">
           <div class="step">
@@ -78,87 +62,57 @@
         <div class="slot-bottom">
           <div>
             <span class="price">¥{{ it.slot.priceRef }}</span>
-            <span class="muted"> / {{ it.slot.unit }}</span>
+            <span class="muted"> / {{ it.slot.unit }} · 定金 {{ Math.round(it.slot.depositRate * 100) }}%</span>
           </div>
-          <span class="tag-soft">定金 {{ Math.round(it.slot.depositRate * 100) }}%</span>
+          <el-button v-if="it.phase === 'shipped'" type="danger" @click="goProduct(it.slot.orderId)">立即购买</el-button>
+          <el-button v-else-if="it.phase === 'closed'" disabled>预定已截止</el-button>
+          <el-button v-else type="danger" @click="goProduct(it.slot.orderId)">
+            {{ it.phase === 'notOpen' ? '提前锁定' : '立即预定' }}
+          </el-button>
         </div>
       </div>
     </div>
-    <div v-if="!loading && !slots.length" class="empty">当前没有可预定的档期，敬请期待下一个产季</div>
+    <div v-if="!loading && !monthSlots(selMonth).length" class="empty">这个月暂时没有档期，敬请期待下一个产季</div>
   </div>
 </template>
 
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import { get } from '../api'
-import { ArrowLeft, ArrowRight, MapPin } from 'lucide-vue-next'
+import { MapPin } from 'lucide-vue-next'
 
 const router = useRouter()
 const loading = ref(true)
 const slots = ref([])
-const now = new Date()
-const year = ref(now.getFullYear())
-const month = ref(now.getMonth() + 1)
-const weekNames = ['一', '二', '三', '四', '五', '六', '日']
+const curMonth = new Date().getMonth() + 1
+const selMonth = ref(curMonth)
 
-const events = computed(() => {
-  const list = []
-  slots.value.forEach((it) => {
-    const s = it.slot
-    list.push({ date: day(s.slotOpen), type: 'open', label: '开订', name: s.productName, orderId: s.orderId })
-    list.push({ date: day(s.slotClose), type: 'close', label: '截止', name: s.productName, orderId: s.orderId })
-    list.push({ date: day(s.shipStart), type: 'ship', label: '上市', name: s.productName, orderId: s.orderId })
-  })
-  return list
-})
+/* 各月时令导语 */
+const monthIntro = [
+  '一月草莓红，温室头茬果，甜过初恋',
+  '二月血橙红心，立春前后的甜要等得起',
+  '三月春笋顶土，挖一茬吃一茬，鲜掉眉毛',
+  '四月明前茶贵如金，抢的是头采那口鲜',
+  '五月枇杷黄，皮薄肉厚，一咬一兜蜜',
+  '六月茵红李挂枝，脆嫩酸甜正是时候',
+  '七月水蜜桃熟透，捏一下就淌蜜水',
+  '八月葡萄满架，乒乓果子一串串',
+  '九月板栗开口，白露后的甜糯最实在',
+  '十月蜜柚压弯枝，红心一瓣赛一瓣',
+  '十一月脐橙泛黄，霜打过后甜度才够',
+  '十二月豌豆尖掐尖，涮火锅就等这一口'
+]
 
-const cells = computed(() => {
-  const y = year.value
-  const m = month.value
-  const first = new Date(y, m - 1, 1)
-  // 周一为一周开始
-  const lead = (first.getDay() + 6) % 7
-  const daysInMonth = new Date(y, m, 0).getDate()
-  const today = new Date()
-  const list = []
-  for (let i = 0; i < lead; i++) list.push({ day: 0, dim: true, events: [] })
-  for (let d = 1; d <= daysInMonth; d++) {
-    const key = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
-    list.push({
-      day: d,
-      dim: false,
-      isToday: today.getFullYear() === y && today.getMonth() + 1 === m && today.getDate() === d,
-      events: events.value
-        .filter((e) => e.date === key)
-        .map((e, idx) => ({ ...e, key: key + '-' + idx }))
-    })
-  }
-  return list
-})
-
-function day(v) {
-  if (!v) return ''
-  return String(v).slice(0, 10)
+function monthSlots(m) {
+  return slots.value.filter((it) => new Date(it.slot.shipStart).getMonth() + 1 === m)
 }
 
 function fmtDay(v) {
-  const s = day(v)
-  return s ? s.slice(5).replace('-', '/') : '—'
-}
-
-function shiftMonth(n) {
-  let m = month.value + n
-  let y = year.value
-  if (m < 1) { m = 12; y-- }
-  if (m > 12) { m = 1; y++ }
-  year.value = y
-  month.value = m
-}
-
-function goToday() {
-  year.value = now.getFullYear()
-  month.value = now.getMonth() + 1
+  if (!v) return '—'
+  const s = String(v).slice(0, 10)
+  return s.slice(5).replace('-', '/')
 }
 
 function percent(s) {
@@ -174,7 +128,12 @@ function phaseTagType(p) {
 }
 
 function goProduct(orderId) {
-  if (orderId) router.push('/product/' + orderId)
+  if (orderId) {
+    router.push('/product/' + orderId)
+  } else {
+    ElMessage.info('该档期正在备货中，可先到商城逛逛同类商品')
+    router.push('/shop')
+  }
 }
 
 onMounted(async () => {
@@ -195,101 +154,67 @@ onMounted(async () => {
   margin-bottom: 14px;
 }
 
-.legend {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  margin-bottom: 14px;
-  font-size: 13px;
-}
-
-.lg {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  display: inline-block;
-}
-
-.dot.open { background: var(--brand-accent); }
-.dot.close { background: var(--brand); }
-.dot.ship { background: #10b981; }
-
-/* 月历 */
-.calendar-card { padding: 20px 24px; }
-.cal-head {
-  display: flex;
-  align-items: center;
-  margin-bottom: 14px;
-}
-.cal-month {
-  font-size: 18px;
-  font-weight: 700;
-  margin: 0 16px;
-  min-width: 120px;
-}
-.cal-grid {
+/* 月份选择条 */
+.month-bar {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 0;
+  padding: 10px;
+  margin-bottom: 16px;
 }
-.cal-week { margin-bottom: 6px; }
-.cal-weekday {
+.month-item {
   text-align: center;
-  font-size: 12px;
-  color: var(--muted);
-  padding: 4px 0;
+  padding: 10px 0;
+  cursor: pointer;
+  border-right: 1px solid var(--line);
+  transition: background 0.2s;
+  position: relative;
 }
-.cal-cell {
-  min-height: 84px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 6px 8px;
-  background: #fff;
-  transition: border-color 0.2s;
-}
-.cal-cell:hover { border-color: var(--brand-accent); }
-.cal-cell.dim { background: #faf7f0; }
-.cal-cell.today { border-color: var(--brand); }
-.cal-day {
-  font-size: 13px;
-  font-weight: 600;
+.month-item:last-child { border-right: none; }
+.month-item:hover { background: #faf7f0; }
+.month-item.on { background: var(--brand-light); }
+.m-num {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
   color: var(--ink);
-  margin-bottom: 4px;
 }
-.cal-cell.today .cal-day {
+.month-item.on .m-num { color: var(--brand); }
+.m-count {
+  display: block;
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.m-badge {
+  position: absolute;
+  top: 2px;
+  right: 4px;
+  font-size: 10px;
+  background: var(--brand);
+  color: #fff;
+  padding: 0 4px;
+}
+
+.month-intro {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+.intro-quote {
+  font-size: 16px;
+  font-weight: 600;
   color: var(--brand);
 }
-.cal-event {
-  font-size: 11px;
-  line-height: 1.4;
-  border-radius: 4px;
-  padding: 1px 6px;
-  margin-bottom: 3px;
-  cursor: pointer;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.cal-event.open { background: #fdf1dc; color: #9a6b00; }
-.cal-event.close { background: var(--brand-light); color: var(--brand); }
-.cal-event.ship { background: #dcf5ec; color: #0b7a56; }
 
 /* 档期卡片 */
 .slot-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 18px;
-}
-.slot { cursor: pointer; transition: box-shadow 0.2s, transform 0.2s; }
-.slot:hover {
-  box-shadow: 0 8px 24px rgba(200, 22, 29, 0.1);
-  transform: translateY(-2px);
+  min-height: 200px;
 }
 .slot-top {
   display: flex;
@@ -303,6 +228,16 @@ onMounted(async () => {
   margin-bottom: 4px;
 }
 .slot .muted { line-height: 1.7; }
+.slot-remark {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 8px 0 0;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 
 .slot-steps {
   display: flex;

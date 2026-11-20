@@ -1,0 +1,134 @@
+﻿[16:14:05] ================ API 测试开始 ================
+[16:14:06] PASS | P0-01 | 账号登录（admin/user/farmer/expert/bank） | 五类账号均获取 token
+[16:14:06] ---------- 阶段一：接口冒烟 ----------
+[16:14:06] PASS | SM-01 | 商品列表 | GET /api/product/list?pageNum=1&pageSize=5 -> http=200 code=200 60ms
+[16:14:06] PASS | SM-02 | 商品详情 | GET /api/product/detail/9037 -> http=200 code=200 9ms
+[16:14:06] PASS | SM-03 | 首页资讯 | GET /api/news/list -> http=200 code=200 8ms
+[16:14:08] PASS | SM-04 | 行情总览 | GET /api/market/overview -> http=200 code=200 1755ms
+[16:14:08] PASS | SM-05 | 行情品种 | GET /api/market/crops -> http=200 code=200 569ms
+[16:14:08] PASS | SM-06 | 行情走势 | GET /api/market/trend?crop=%E7%99%BD%E6%9D%A1%E7%8C%AA -> http=200 code=200 212ms
+[16:14:09] PASS | SM-07 | 行情预测 | GET /api/market/forecast?crop=%E7%99%BD%E6%9D%A1%E7%8C%AA -> http=200 code=200 220ms
+[16:14:09] PASS | SM-08 | 时令日历 | GET /api/season/calendar -> http=200 code=200 20ms
+[16:14:09] PASS | SM-09 | 档期详情 | GET /api/season/detail/40 -> http=200 code=200 12ms
+[16:14:09] PASS | SM-10 | 动态列表 | GET /api/feed/list?pageNum=1&pageSize=5 -> http=200 code=200 12ms
+[16:14:09] PASS | SM-11 | 动态详情 | GET /api/feed/detail/9127 -> http=200 code=200 19ms
+[16:14:09] PASS | SM-12 | 知识库列表 | GET /api/knowledge/list -> http=200 code=200 10ms
+[16:14:09] PASS | SM-13 | 问答列表 | GET /api/knowledge/questions -> http=200 code=200 10ms
+[16:14:09] PASS | SM-14 | 金融产品 | GET /api/finance/products -> http=200 code=200 9ms
+[16:14:09] PASS | SM-15 | 专家列表 | GET /api/expert/list -> http=200 code=200 9ms
+[16:14:09] PASS | SM-16 | 农户规则 | GET /api/farmer/rules -> http=200 code=200 7ms
+[16:14:09] PASS | SM-17 | 农户主页 | GET /api/farmer/home/laoli -> http=200 code=200 26ms
+[16:14:09] PASS | SM-18 | 溯源公开页 | GET /api/trace/view/TR-2026-004 -> http=200 code=200 15ms
+[16:14:09] PASS | SM-19 | 溯源摘要 | GET /api/trace/summary/9004 -> http=200 code=200 11ms
+[16:14:09] PASS | SM-20 | 当前用户信息 | GET /api/auth/me -> http=200 code=200 21ms
+[16:14:09] PASS | SM-21 | 购物车 | GET /api/cart/list -> http=200 code=200 10ms
+[16:14:09] PASS | SM-22 | 收货地址 | GET /api/address/list -> http=200 code=200 11ms
+[16:14:09] PASS | SM-23 | 我的订单 | GET /api/trade/purchases -> http=200 code=200 11ms
+[16:14:09] PASS | SM-24 | 农户商品 | GET /api/product/my -> http=200 code=200 12ms
+[16:14:09] PASS | SM-25 | 农户档期 | GET /api/season/my-slots -> http=200 code=200 11ms
+[16:14:09] PASS | SM-26 | 授信概览 | GET /api/finance/credit-summary -> http=200 code=200 13ms
+[16:14:09] PASS | SM-27 | 我的贷款 | GET /api/finance/my -> http=200 code=200 11ms
+[16:14:09] PASS | SM-28 | 我的动态 | GET /api/feed/my -> http=200 code=200 9ms
+[16:14:09] PASS | SM-29 | 我的溯源 | GET /api/trace/my -> http=200 code=200 11ms
+[16:14:09] PASS | SM-30 | 我的提问 | GET /api/knowledge/questions/my -> http=200 code=200 11ms
+[16:14:09] PASS | SM-31 | AI 建议问题 | GET /api/ai/suggest -> http=200 code=200 8ms
+[16:14:09] PASS | SM-32 | 管理端看板 | GET /api/admin/dashboard -> http=200 code=200 15ms
+[16:14:09] PASS | SM-33 | 管理端待办 | GET /api/admin/todo -> http=200 code=200 11ms
+[16:14:09] PASS | SM-34 | 管理端用户 | GET /api/admin/users -> http=200 code=200 14ms
+[16:14:09] PASS | SM-35 | 运营统计 | GET /api/admin/manage/stats -> http=200 code=200 27ms
+[16:14:09] PASS | SM-36 | 运营商品 | GET /api/admin/manage/products -> http=200 code=200 15ms
+[16:14:09] PASS | SM-37 | 运营内容 | GET /api/admin/manage/feeds -> http=200 code=200 12ms
+[16:14:09] PASS | SM-38 | 运营订单 | GET /api/admin/manage/orders -> http=200 code=200 13ms
+[16:14:09] PASS | SM-39 | 运营档期 | GET /api/admin/manage/slots -> http=200 code=200 14ms
+[16:14:09] PASS | SM-40 | 运营问答 | GET /api/admin/manage/questions -> http=200 code=200 16ms
+[16:14:09] PASS | SM-41 | 运营溯源 | GET /api/admin/manage/traces -> http=200 code=200 13ms
+[16:14:09] PASS | SM-42 | 银行维度统计 | GET /api/admin/manage/finance/by-bank -> http=200 code=200 11ms
+[16:14:09] PASS | SM-43 | 贷款明细 | GET /api/finance/list -> http=200 code=200 12ms
+[16:14:09] PASS | SM-44 | 金融统计 | GET /api/finance/stats -> http=200 code=200 15ms
+[16:14:09] PASS | SM-45 | 银行端申请列表 | GET /api/bank/applications -> http=200 code=200 11ms
+[16:14:09] ---------- 阶段二：业务流程 ----------
+[16:14:09] PASS | F1-01 | 加入购物车 | code=200
+[16:14:09] PASS | F1-02 | 购物车包含所选商品 | code=200 rows=1
+[16:14:09] PASS | F1-03 | 结算下单 | code=200 purchaseId=128
+[16:14:09] PASS | F1-04 | 我的订单包含新订单 | code=200
+[16:14:09] PASS | F1-05 | 订单详情可查 | code=200
+[16:14:09] PASS | F1-06 | 订单支付 | code=200 msg=支付成功
+[16:14:09] PASS | F1-07 | 营养建议生成 | code=200
+[16:14:09] PASS | F2-01 | 农户发布商品 | code=200 orderId=9040
+[16:14:09] PASS | F2-02 | 我的商品包含新商品 | code=200
+[16:14:09] PASS | F2-03 | 修改商品价格 | code=200
+[16:14:09] PASS | F2-04 | 价格修改已生效 | price=36.90
+[16:14:09] PASS | F3-01 | 农户创建档期 | code=200 slotId=41
+[16:14:09] PASS | F3-02 | 我的档期包含新档期 | code=200
+[16:14:09] PASS | F3-03 | 管理员待审包含新档期 | code=200
+[16:14:09] PASS | F3-04 | 管理员审核通过档期 | code=200
+[16:14:09] PASS | F4-01 | 预售下单 | code=200 presaleId=4
+[16:14:09] PASS | F4-02 | 支付定金 | code=200 msg=定金支付成功
+[16:14:09] PASS | F4-03 | 我的预定包含新记录 | code=200
+[16:14:10] PASS | F5-01 | 农户授信资格校验 | qualified=True level=A
+[16:14:10] PASS | F5-02 | 提交贷款申请 | code=200 financeId=2008
+[16:14:10] PASS | F5-03 | 银行端可见新申请（本行） | code=200
+[16:14:10] PASS | F5-04 | 银行受理申请 | code=200
+[16:14:10] PASS | F5-05 | 银行审批通过 | code=200
+[16:14:10] PASS | F5-06 | 农户签约 | code=200
+[16:14:10] PASS | F5-07 | 银行放款 | code=200
+[16:14:10] PASS | F5-08 | 生成还款计划 | code=200 terms=12
+[16:14:10] PASS | F5-09 | 一键结清还款 | code=200 msg=还款成功
+[16:14:10] PASS | F5-10 | 结清后状态为已结清(5) | status=5
+[16:14:10] PASS | F5-11 | 本人可查看贷款流程日志 | code=200 logs=7
+[16:14:10] PASS | F6-01 | 农户发布动态 | code=200 postId=9129
+[16:14:10] PASS | F6-02 | 我的动态包含新动态 | code=200
+[16:14:10] PASS | F6-03 | 用户点赞动态 | code=200
+[16:14:10] PASS | F6-04 | 管理端内容审核可见 | code=200
+[16:14:10] PASS | F7-01 | 用户提交提问 | code=200 questionId=119
+[16:14:10] PASS | F7-02 | 专家回复提问 | code=200
+[16:14:10] PASS | F7-03 | 提问状态变为已答 | code=200
+[16:14:10] PASS | F8-01 | 创建溯源批次 | code=200 batchId=66
+[16:14:10] PASS | F8-02 | 新增溯源节点 | code=200
+[16:14:10] FAIL | F8-03 | 提交溯源审核 | code=400
+[16:14:10] FAIL | F8-04 | 管理员待审包含该批次 | code=200
+[16:14:10] FAIL | F8-05 | 管理员审核通过溯源 | code=400
+[16:14:10] PASS | F8-06 | 溯源摘要可公开查询 | code=200
+[16:14:10] PASS | F9-01 | 新增收货地址 | code=200 msg=操作成功
+[16:14:10] PASS | F9-02 | 地址列表包含新地址 | id=193
+[16:14:10] PASS | F9-03 | 删除收货地址 | code=200
+[16:14:10] ---------- 阶段三：权限、安全与异常 ----------
+[16:14:10] PASS | SC-01 | 未登录访问管理接口 | http=200 code=401
+[16:14:10] PASS | SC-02 | 普通用户访问管理接口 | code=403
+[16:14:10] PASS | SC-03 | 农户访问管理看板 | code=403
+[16:14:10] PASS | SC-04 | 农户访问银行端接口 | code=403
+[16:14:10] PASS | SC-05 | 管理员访问银行端接口（应拒绝） | code=403
+[16:14:10] PASS | SC-06 | 普通用户发布知识库 | code=403
+[16:14:10] PASS | SC-07 | 普通用户审核档期 | code=403
+[16:14:10] PASS | SC-08 | 非法 token 访问 | code=401
+[16:14:10] PASS | SC-09 | 未登录访问购物车 | code=401
+[16:14:10] PASS | SC-10 | 越权查看他人订单 | code=400 msg=订单不存在
+[16:14:10] PASS | SC-11 | 越权查看他人还款计划 | code=400 msg=申请不存在
+[16:14:10] PASS | SC-12 | 越权查看他人贷款流程 | code=400 msg=申请不存在
+[16:14:10] PASS | SC-13 | 管理员封禁自身账号 | code=500 msg=不能封禁管理员账号
+[16:14:10] PASS | SC-14 | 管理员降级自身角色 | code=500 msg=不能调整管理员角色
+[16:14:10] PASS | SC-15 | 不存在商品详情 | code=400 msg=商品不存在或已下架
+[16:14:10] PASS | SC-16 | 非法 JSON 请求体 | code=400 msg=请求参数格式不正确
+[16:14:10] PASS | SC-17 | 缺少必填参数 | code=400 msg=请求参数格式不正确
+[16:14:10] PASS | SC-18 | 不支持的请求方法 | code=400 msg=不支持的请求方法：PUT
+[16:14:10] PASS | SC-19 | 不存在的接口路径 | http=200 code=404 msg=接口不存在
+[16:14:10] PASS | SC-20 | 商品关键词 SQL 注入 | 注入查询total=0 正常total=36
+[16:14:10] PASS | SC-21 | 管理端关键词 SQL 注入 | code=200 msg=操作成功
+[16:14:10] PASS | SC-22 | 购物车负数量校验 | code=400 msg=购买数量需在 1-999 之间
+[16:14:10] PASS | SC-31 | 购物车数量改为0被拒 | code=400 msg=购买数量需在 1-999 之间
+[16:14:10] PASS | SC-23 | 超大 pageSize 限流 | returned=36
+[16:14:10] PASS | SC-24 | 超授信额度申请被拒 | code=400 msg=等级 A 可贷上限 30 万元
+[16:14:10] PASS | SC-25 | 缺少借款用途被拒 | code=400 msg=请选择借款用途
+[16:14:10] PASS | SC-26 | 档期时间倒置被拒 | code=400 msg=截止日必须晚于开订日
+[16:14:10] PASS | SC-27 | 发布商品缺少描述（原500） | code=400 msg=请填写商品描述
+[16:14:10] PASS | SC-28 | 地址手机号非法被拒 | code=400 msg=请填写正确的手机号
+[16:14:10] PASS | SC-29 | 非本人查看他人贷款流程被拒 | code=400 msg=申请不存在
+[16:14:10] PASS | SC-30 | 管理员可查看贷款流程 | code=200
+[16:14:10] ================ 测试结束 ================
+[16:14:10] 总计 122 项 | 通过 119 | 失败 3 | 通过率 97.5%
+[16:14:10] ---------- 失败清单 ----------
+[16:14:10] F8-03 | 提交溯源审核 | code=400
+[16:14:10] F8-04 | 管理员待审包含该批次 | code=200
+[16:14:10] F8-05 | 管理员审核通过溯源 | code=400
+[16:14:10] 日志文件: C:\Users\LHxHL\Desktop\agri-mart-blg\test-logs\api-test-20261120-161405.log
+[16:14:10] 明细CSV: C:\Users\LHxHL\Desktop\agri-mart-blg\test-logs\api-test-20261120-161405.csv

@@ -1,7 +1,7 @@
 <template>
   <div class="page">
     <div class="toolbar">
-      <h2 class="section-title" style="margin: 0">扶贫商城</h2>
+      <h2 class="section-title" style="margin: 0">产品商城</h2>
       <el-input v-model="keyword" placeholder="搜索农产品" clearable style="width: 260px"
                 @keyup.enter="load" @clear="load">
         <template #append>
@@ -95,6 +95,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { get, post } from '../api'
 import { useStore } from 'vuex'
+import { matchCategory } from '../utils/category'
 import SmartImage from '../components/SmartImage.vue'
 
 const route = useRoute()
@@ -105,9 +106,10 @@ const pageNum = ref(1)
 const pageSize = 12
 const keyword = ref(String(route.query.keyword || ''))
 const sort = ref('')
+const province = ref(String(route.query.province || ''))
 const loading = ref(false)
 
-const filterCat = ref('')
+const filterCat = ref(String(route.query.cat || ''))
 const filterOrigin = ref('')
 const filterPrice = ref('')
 const priceMin = ref('')
@@ -118,6 +120,7 @@ const originOptions = ref([])
 
 const filtered = computed(() => {
   let arr = list.value
+  if (province.value) arr = arr.filter((p) => p._origin === province.value)
   if (filterCat.value) arr = arr.filter((p) => p._cat === filterCat.value)
   if (filterOrigin.value) arr = arr.filter((p) => p._origin === filterOrigin.value)
   if (filterPrice.value) {
@@ -137,6 +140,7 @@ const pagedList = computed(() =>
 
 const activeTags = computed(() => {
   const tags = []
+  if (province.value) tags.push({ key: 'province', label: '产地：' + province.value })
   if (filterCat.value) tags.push({ key: 'cat', label: '分类：' + filterCat.value })
   if (filterOrigin.value) tags.push({ key: 'origin', label: '产地：' + filterOrigin.value })
   if (filterPrice.value) tags.push({ key: 'price', label: '价格：' + filterPrice.value.replace('-', ' - ') + '元' })
@@ -157,6 +161,12 @@ function setFilter(key, val) {
 
 function clearTag(key) {
   setFilter(key, '')
+  if (key === 'province' || key === 'cat') {
+    if (key === 'province') province.value = ''
+    const q = { ...route.query }
+    delete q[key]
+    router.replace({ query: q })
+  }
 }
 
 function applyPrice() {
@@ -196,7 +206,7 @@ async function load() {
     const cats = new Set()
     const origins = new Set()
     raw.forEach((p) => {
-      p._cat = (p.title || '').split(' ').slice(0, 1)[0] || '其他'
+      p._cat = matchCategory(p.title || '')
       p._origin = String(p.address || '').slice(0, 2) || '未知'
       p._trace = (p.orderId || 0) % 2 === 0
       cats.add(p._cat)
@@ -234,6 +244,17 @@ watch(() => route.query.keyword, (v) => {
     keyword.value = k
     load()
   }
+})
+
+watch(() => route.query.province, (v) => {
+  province.value = String(v || '')
+  pageNum.value = 1
+})
+
+// 首页左栏分类点击跳转：/shop?cat=时令水果
+watch(() => route.query.cat, (v) => {
+  filterCat.value = String(v || '')
+  pageNum.value = 1
 })
 
 onMounted(load)

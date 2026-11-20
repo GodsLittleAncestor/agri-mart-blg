@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.qst.crop.mapper.ExpertProfileMapper">
+
+    <select id="selectAll" resultType="com.qst.crop.entity.ExpertProfile">
+        SELECT p.id,
+               p.user_name      AS userName,
+               COALESCE(u.real_name, u.nick_name, p.user_name) AS displayName,
+               u.avatar         AS avatar,
+               p.title,
+               p.fields,
+               p.org,
+               p.intro,
+               p.consult_count  AS consultCount,
+               p.sort
+        FROM tb_expert_profile p
+        LEFT JOIN tb_user u ON u.user_name = p.user_name
+        ORDER BY p.sort ASC
+    </select>
+</mapper>

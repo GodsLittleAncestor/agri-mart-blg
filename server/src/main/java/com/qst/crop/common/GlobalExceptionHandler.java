@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.stream.Collectors;
 
@@ -50,8 +51,8 @@ public class GlobalExceptionHandler {
         return Result.fail(StatusCode.BAD_REQUEST, "文件过大，单个文件不能超过 100MB");
     }
 
-    @ExceptionHandler(NoHandlerFoundException.class)
-    public Result<Void> handleNotFound(NoHandlerFoundException e) {
+    @ExceptionHandler({NoHandlerFoundException.class, NoResourceFoundException.class})
+    public Result<Void> handleNotFound(Exception e) {
         return Result.fail(StatusCode.NOT_FOUND, "接口不存在");
     }
 

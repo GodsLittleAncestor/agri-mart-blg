@@ -30,6 +30,8 @@ public class FarmerProfile {
     /** 0未提交 1待审 2通过 3驳回 */
     private Integer certStatus;
     private String auditRemark;
+    /** 认证材料图片URL列表（JSON数组）：身份证、土地承包合同、保单等 */
+    private String materials;
     private LocalDateTime createTime;
     private LocalDateTime updateTime;
 }

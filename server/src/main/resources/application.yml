@@ -53,6 +53,11 @@ app:
   map:
     # 高德 Web 服务 key，留空时产地地图返回占位图
     amap-key: ""
+  # DeepSeek 对话接口：api-key 到位后填入即可启用 AI 兜底；留空时只用自建知识库回答
+  deepseek:
+    api-key: "sk-e54753f52f00428581a9e0b2496a53c5"
+    base-url: https://api.deepseek.com
+    model: deepseek-chat
 
 logging:
   level:

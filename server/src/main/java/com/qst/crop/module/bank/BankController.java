@@ -12,7 +12,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 银行端业务：只看本行申请
+ * 银行端业务：只看本行申请，全权负责审批链
+ * 受理（0→1）→ 审批（1→2 通过 / 4 驳回）→ 放款（2→3，生成还款计划）
  */
 @RestController
 @RequestMapping("/api/bank")
@@ -28,18 +29,33 @@ public class BankController {
         return Result.ok(financeService.bankList(user.getBankId(), status));
     }
 
+    /** 受理 */
+    @PostMapping("/accept")
+    public Result<Void> accept(@RequestBody Map<String, Object> body) {
+        LoginUser user = UserContext.require();
+        financeService.accept(id(body), user.getRealName());
+        return Result.ok("已受理", null);
+    }
+
+    /** 审批：通过进入待签约，驳回必填原因 */
     @PostMapping("/approve")
     public Result<Void> approve(@RequestBody Map<String, Object> body) {
-        Integer financeId = Integer.valueOf(String.valueOf(body.get("financeId")));
+        LoginUser user = UserContext.require();
         boolean pass = Boolean.parseBoolean(String.valueOf(body.getOrDefault("pass", true)));
         String remark = body.get("remark") == null ? null : String.valueOf(body.get("remark"));
-        financeService.approve(financeId, pass, remark);
+        financeService.approve(id(body), pass, remark, user.getRealName());
         return Result.ok(pass ? "已通过" : "已驳回", null);
     }
 
+    /** 放款：须农户已签约 */
     @PostMapping("/loan")
     public Result<Void> loan(@RequestBody Map<String, Object> body) {
-        financeService.loan(Integer.valueOf(String.valueOf(body.get("financeId"))));
+        LoginUser user = UserContext.require();
+        financeService.loan(id(body), user.getRealName());
         return Result.ok("已放款", null);
+    }
+
+    private Integer id(Map<String, Object> body) {
+        return Integer.valueOf(String.valueOf(body.get("financeId")));
     }
 }

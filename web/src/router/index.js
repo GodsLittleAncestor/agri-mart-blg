@@ -7,7 +7,7 @@ const routes = [
     children: [
       { path: '', redirect: '/home' },
       { path: 'home', name: 'home', component: () => import('../views/Home.vue'), meta: { title: '时令' } },
-      { path: 'calendar', name: 'calendar', component: () => import('../views/SeasonCalendar.vue'), meta: { title: '时令日历' } },
+      { path: 'calendar', name: 'calendar', component: () => import('../views/SeasonCalendar.vue'), meta: { title: '时令商城' } },
       { path: 'shop', name: 'shop', component: () => import('../views/Shop.vue'), meta: { title: '商城' } },
       { path: 'product/:id', name: 'product', component: () => import('../views/ProductDetail.vue') },
       { path: 'trace', name: 'traceQuery', component: () => import('../views/TraceQuery.vue'), meta: { title: '溯源认证' } },
@@ -19,12 +19,10 @@ const routes = [
       { path: 'workbench', name: 'workbench', component: () => import('../views/Workbench.vue'), meta: { auth: true } },
       { path: 'finance', name: 'finance', component: () => import('../views/Finance.vue') },
       { path: 'qualification', name: 'qualification', component: () => import('../views/Qualification.vue'), meta: { title: '农户资质中心', auth: true } },
-      { path: 'nutrition', name: 'nutrition', component: () => import('../views/Nutrition.vue'), meta: { title: 'AI膳食' } },
+      { path: 'nutrition', name: 'nutrition', component: () => import('../views/Nutrition.vue'), meta: { title: '小融与专家' } },
       { path: 'market', name: 'market', component: () => import('../views/Market.vue'), meta: { title: '行情' } },
       { path: 'cart', name: 'cart', component: () => import('../views/Cart.vue'), meta: { auth: true } },
       { path: 'checkout', name: 'checkout', component: () => import('../views/Checkout.vue'), meta: { auth: true } },
-      { path: 'knowledge', name: 'knowledge', component: () => import('../views/Knowledge.vue'), meta: { title: '百科' } },
-      { path: 'knowledge/:id', name: 'knowledgeDetail', component: () => import('../views/KnowledgeDetail.vue') },
       { path: 'qa', name: 'qa', component: () => import('../views/Qa.vue'), meta: { title: '问答' } },
       { path: 'order/:id', name: 'orderDetail', component: () => import('../views/OrderDetail.vue'), meta: { auth: true } },
       { path: 'about', name: 'about', component: () => import('../views/About.vue'), meta: { title: '关于' } }
@@ -42,6 +40,12 @@ const routes = [
       { path: 'dashboard', component: () => import('../views/admin/Dashboard.vue') },
       { path: 'todo', component: () => import('../views/admin/Todo.vue') },
       { path: 'users', component: () => import('../views/admin/Users.vue') },
+      { path: 'products', component: () => import('../views/admin/Products.vue') },
+      { path: 'feeds', component: () => import('../views/admin/Feeds.vue') },
+      { path: 'orders', component: () => import('../views/admin/Orders.vue') },
+      { path: 'slots', component: () => import('../views/admin/Slots.vue') },
+      { path: 'traces', component: () => import('../views/admin/Traces.vue') },
+      { path: 'questions', component: () => import('../views/admin/Questions.vue') },
       { path: 'loans', component: () => import('../views/admin/Loans.vue') }
     ]
   },

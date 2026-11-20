@@ -36,6 +36,9 @@ public class AuthService {
         if (!user.getPassword().equalsIgnoreCase(md5(dto.getPassword()))) {
             throw new BusinessException("密码不正确");
         }
+        if (user.getStatus() != null && user.getStatus() == 1) {
+            throw new BusinessException("账号已被封禁，如有疑问请联系平台管理员");
+        }
         LoginUser loginUser = new LoginUser(user.getUserName(), user.getRealName(),
                 user.getRole(), user.getFarmerLevel(), null);
         return buildVO(user, jwtUtil.generate(loginUser));

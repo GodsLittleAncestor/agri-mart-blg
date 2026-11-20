@@ -1,6 +1,6 @@
 <template>
   <div class="smart-img">
-    <img v-if="ok && src" :src="src" alt="" @error="ok = false" />
+    <img v-if="ok && realSrc" :src="realSrc" alt="" @error="ok = false" />
     <span v-else class="ph">{{ text }}</span>
   </div>
 </template>
@@ -13,13 +13,19 @@ const props = defineProps({
   placeholder: { type: String, default: '农' }
 })
 
-const ok = ref(!!props.src)
+/* 商品图支持逗号分隔多图，列表场景取第一张作为主图 */
+const realSrc = computed(() => {
+  const s = (props.src || '').trim()
+  if (!s) return ''
+  return s.split(',')[0].trim()
+})
+const ok = ref(!!realSrc.value)
 const text = computed(() => (props.placeholder || '农').slice(0, 2))
 
 watch(
   () => props.src,
-  (v) => {
-    ok.value = !!v
+  () => {
+    ok.value = !!realSrc.value
   }
 )
 </script>

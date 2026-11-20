@@ -37,6 +37,8 @@ client.interceptors.response.use(
 
 export const get = (url, params) => client.get(url, { params })
 export const post = (url, data) => client.post(url, data)
+// AI 对话等耗时接口用长超时
+export const postLong = (url, data) => client.post(url, data, { timeout: 90000 })
 export const put = (url, data) => client.put(url, data)
 export const del = (url) => client.delete(url)
 

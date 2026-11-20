@@ -1,21 +1,54 @@
 <template>
-  <div class="page">
-    <div class="head card">
-      <el-avatar :size="64">{{ (user?.nickName || 'U').slice(0, 1) }}</el-avatar>
-      <div class="head-info">
-        <div class="name">
-          {{ user?.nickName }}
-          <el-tag v-if="user?.farmerLevel" type="success" effect="plain">{{ user.farmerLevel }} 级农户</el-tag>
-          <el-tag v-else-if="user?.role === 'expert'" type="warning" effect="plain">专家</el-tag>
-          <el-tag v-else type="info" effect="plain">买家</el-tag>
+  <div class="page profile-page">
+    <!-- 顶部横幅背景图 -->
+    <div class="hero-banner"></div>
+
+    <!-- 个人信息区：头像叠加在横幅上 -->
+    <div class="profile-head">
+      <div class="head-left">
+        <el-avatar :size="88" class="avatar" :src="avatarUrl">{{ (user?.nickName || 'U').slice(0, 1) }}</el-avatar>
+        <div class="head-info">
+          <div class="name">
+            {{ user?.nickName }}
+            <span v-if="user?.farmerLevel" class="lv-badge">{{ user.farmerLevel }} 级农户</span>
+            <span v-else-if="user?.role === 'expert'" class="lv-badge lv-expert">专家</span>
+            <span v-else-if="user?.role === 'admin'" class="lv-badge lv-admin">管理员</span>
+            <span v-else class="lv-badge lv-buyer">买家</span>
+          </div>
+          <div class="stat-row">
+            <div class="stat" @click="switchTab('presale')"><b>{{ presales.length }}</b><span>预定</span></div>
+            <div class="stat" @click="switchTab('purchase')"><b>{{ purchases.length }}</b><span>订单</span></div>
+            <div class="stat" @click="switchTab('question')"><b>{{ myQuestions.length }}</b><span>提问</span></div>
+            <div class="stat" @click="switchTab('address')"><b>{{ addresses.length }}</b><span>地址</span></div>
+            <div v-if="user?.farmer" class="stat" @click="switchTab('works')"><b>{{ myPosts.length }}</b><span>作品</span></div>
+            <div v-if="isCertifiedFarmer" class="stat" @click="switchTab('myslots')"><b>{{ mySlots.length }}</b><span>档期</span></div>
+            <div v-if="isCertifiedFarmer" class="stat" @click="switchTab('myloans')"><b>{{ myLoans.length }}</b><span>贷款</span></div>
+          </div>
+          <div class="bio-row">
+            账号 {{ user?.userName }}
+            <template v-if="profile?.origin"> · {{ profile.origin }}</template>
+            <template v-else-if="user?.realName"> · 已实名（{{ user.realName }}）</template>
+            <template v-else> · 未填写实名信息</template>
+          </div>
         </div>
-        <div class="muted">账号 {{ user?.userName }} · {{ user?.realName || '未填写实名' }}</div>
       </div>
-      <el-button plain @click="$router.push('/workbench')" v-if="user?.farmer">农户工作台</el-button>
+      <div class="head-actions">
+        <el-button v-if="user?.role === 'admin'" plain @click="$router.push('/admin/dashboard')">管理后台</el-button>
+        <el-button v-if="user?.farmer" plain @click="$router.push('/workbench')">农户工作台</el-button>
+        <el-button plain type="danger" @click="doLogout">退出登录</el-button>
+      </div>
     </div>
 
-    <el-tabs v-model="tab" class="tabs">
-      <el-tab-pane label="我的预定" name="presale">
+    <!-- 抖音式横向 Tab：文字 + 数量 + 红色下划线 -->
+    <div class="dy-tabs">
+      <div v-for="t in visibleTabs" :key="t.name" class="dy-tab" :class="{ active: tab === t.name }"
+           @click="switchTab(t.name)">
+        {{ t.label }}<span v-if="t.count !== null" class="tab-count">{{ t.count }}</span>
+      </div>
+    </div>
+
+    <div class="tab-body card">
+      <div v-show="tab === 'presale'">
         <el-table :data="presales" size="large">
           <el-table-column prop="presaleNo" label="预定单号" width="180" />
           <el-table-column prop="count" label="份数" width="80" />
@@ -35,9 +68,9 @@
           </el-table-column>
         </el-table>
         <div v-if="!presales.length" class="empty">还没有预定</div>
-      </el-tab-pane>
+      </div>
 
-      <el-tab-pane label="我的订单" name="purchase">
+      <div v-show="tab === 'purchase'">
         <el-table :data="purchases" size="large">
           <el-table-column prop="purchaseId" label="订单号" width="120" />
           <el-table-column prop="totalPrice" label="金额" width="120" />
@@ -69,9 +102,9 @@
             <p class="advice-text">{{ advice.adviceText }}</p>
           </div>
         </el-dialog>
-      </el-tab-pane>
+      </div>
 
-      <el-tab-pane label="收货地址" name="address">
+      <div v-show="tab === 'address'">
         <div class="addr-head">
           <el-button type="success" plain @click="openAddress()">新增地址</el-button>
         </div>
@@ -92,9 +125,9 @@
             </template>
           </el-table-column>
         </el-table>
-      </el-tab-pane>
+      </div>
 
-      <el-tab-pane label="我的提问" name="question">
+      <div v-show="tab === 'question'">
         <el-table :data="myQuestions" size="large">
           <el-table-column prop="plantName" label="作物" width="110" />
           <el-table-column prop="title" label="标题" min-width="180" />
@@ -113,33 +146,95 @@
           </el-table-column>
         </el-table>
         <div v-if="!myQuestions.length" class="empty">还没有提问，去「问答」页提问吧</div>
-      </el-tab-pane>
+      </div>
 
-      <el-tab-pane label="营养报告" name="nutrition">
-        <div class="tab-toolbar">
-          <span class="muted">每笔订单完成后按食材营养库自动计算</span>
-          <el-button size="small" text type="success" @click="$router.push('/nutrition')">浏览食材营养库<ArrowRight :size="13" style="vertical-align: -2px" /></el-button>
+      <!-- 我的作品：推广内容缩略图网格 -->
+      <div v-show="tab === 'works'">
+        <div class="works-grid">
+          <div v-for="p in myPosts" :key="p.postId" class="work-card" @click="$router.push('/feed/' + p.postId)">
+            <div class="work-cover">
+              <SmartImage :src="p.cover" :placeholder="p.title" />
+            </div>
+            <div class="work-title">{{ p.title }}</div>
+            <div class="work-sub"><span>{{ p.viewCount }} 次浏览</span><span>{{ p.createTime?.slice(0, 10) }}</span></div>
+          </div>
         </div>
-        <el-table :data="advices" size="large">
-          <el-table-column prop="purchaseId" label="关联订单" width="110" />
-          <el-table-column label="热量" width="100">
-            <template #default="{ row }">{{ row.energy }} 千卡</template>
-          </el-table-column>
-          <el-table-column label="蛋白质" width="110">
-            <template #default="{ row }">{{ row.protein }} g</template>
-          </el-table-column>
-          <el-table-column label="膳食纤维" width="110">
-            <template #default="{ row }">{{ row.fiber }} g</template>
-          </el-table-column>
-          <el-table-column label="食材种类" width="100">
-            <template #default="{ row }">{{ row.varietyCount }} 种</template>
-          </el-table-column>
-          <el-table-column prop="adviceText" label="膳食建议" min-width="220" />
-        </el-table>
-        <div v-if="!advices.length" class="empty">订单完成后会自动生成营养报告</div>
-      </el-tab-pane>
+        <div v-if="!myPosts.length" class="empty">还没有发布推广作品，去工作台发布第一条内容吧</div>
+      </div>
 
-      <el-tab-pane label="农户认证" name="farmer">
+      <!-- 农户橱窗：在售商品网格 -->
+      <div v-show="tab === 'showcase'">
+        <div class="works-grid">
+          <div v-for="p in myProducts" :key="p.orderId" class="work-card" @click="$router.push('/product/' + p.orderId)">
+            <div class="work-cover">
+              <SmartImage :src="p.picture" :placeholder="p.title" />
+            </div>
+            <div class="work-title">{{ p.title }}</div>
+            <div class="work-sub"><span class="work-price">¥{{ p.price }}</span><span class="work-origin">{{ p.address }}</span></div>
+          </div>
+        </div>
+        <div v-if="!myProducts.length" class="empty">橱窗还没有上架商品，去工作台发布第一个商品吧</div>
+      </div>
+
+      <div v-if="isCertifiedFarmer" v-show="tab === 'myslots'">
+        <div class="tab-toolbar">
+          <span class="muted">我发布的时令档期，可在农户工作台管理</span>
+          <el-button size="small" text type="success" @click="$router.push('/workbench')">去工作台发布<ArrowRight :size="13" style="vertical-align: -2px" /></el-button>
+        </div>
+        <el-table :data="mySlots" size="large">
+          <el-table-column prop="slotNo" label="档期编号" width="170" />
+          <el-table-column prop="productName" label="商品" width="140" />
+          <el-table-column prop="category" label="品类" width="90" />
+          <el-table-column prop="origin" label="产地" min-width="150" />
+          <el-table-column label="上市时间" width="110">
+            <template #default="{ row }">{{ (row.shipStart || '').slice(0, 10) }}</template>
+          </el-table-column>
+          <el-table-column label="已锁/额度" width="110">
+            <template #default="{ row }">{{ row.sold }} / {{ row.quota }}</template>
+          </el-table-column>
+          <el-table-column label="状态" width="110">
+            <template #default="{ row }">
+              <el-tag :type="row.status === 2 ? 'success' : row.status === 4 ? 'info' : 'warning'" effect="plain" size="small">
+                {{ ['待审核', '已驳回', '预售中', '已售罄', '已上市'][row.status] || '未知' }}
+              </el-tag>
+            </template>
+          </el-table-column>
+        </el-table>
+        <div v-if="!mySlots.length" class="empty">还没有发布档期，去工作台发布第一个档期</div>
+      </div>
+
+      <div v-if="isCertifiedFarmer" v-show="tab === 'myloans'">
+        <div class="tab-toolbar">
+          <span class="muted">认证农户专享助农贷款，A 级最高 30 万、利率下浮 10%</span>
+          <el-button size="small" text type="success" @click="$router.push('/finance')">去申请贷款<ArrowRight :size="13" style="vertical-align: -2px" /></el-button>
+        </div>
+        <el-table :data="myLoans" size="large">
+          <el-table-column prop="financeId" label="编号" width="90" />
+          <el-table-column label="金额" width="130">
+            <template #default="{ row }">¥{{ row.money }}</template>
+          </el-table-column>
+          <el-table-column label="年利率" width="100">
+            <template #default="{ row }">{{ (row.rate * 100).toFixed(2) }}%</template>
+          </el-table-column>
+          <el-table-column label="期限(月)" width="100">
+            <template #default="{ row }">{{ row.repayment }}</template>
+          </el-table-column>
+          <el-table-column prop="purpose" label="用途" min-width="150" />
+          <el-table-column label="状态" width="130">
+            <template #default="{ row }">
+              <el-tag :type="finStatusType(row.status)" effect="plain" size="small">{{ finStatusText(row.status) }}</el-tag>
+            </template>
+          </el-table-column>
+          <el-table-column label="操作" width="90">
+            <template #default="{ row }">
+              <el-button size="small" text type="success" @click="$router.push('/finance')">查看</el-button>
+            </template>
+          </el-table-column>
+        </el-table>
+        <div v-if="!myLoans.length" class="empty">还没有贷款申请</div>
+      </div>
+
+      <div v-show="tab === 'farmer'">
         <el-alert v-if="profile?.certStatus === 2" type="success" :closable="false"
                   title="认证已通过，可以发布商品、档期与作品，也能申请贷款" style="margin-bottom: 16px" />
         <el-alert v-else-if="profile?.certStatus === 1" type="warning" :closable="false"
@@ -169,8 +264,8 @@
             </span>
           </el-form-item>
         </el-form>
-      </el-tab-pane>
-    </el-tabs>
+      </div>
+    </div>
 
     <el-dialog v-model="addrVisible" :title="addrForm.id ? '编辑地址' : '新增地址'" width="480px">
       <el-form :model="addrForm" label-width="90px">
@@ -194,13 +289,57 @@
 <script setup>
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useStore } from 'vuex'
+import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { get, post, del } from '../api'
+import SmartImage from '../components/SmartImage.vue'
 import { ArrowRight } from 'lucide-vue-next'
 
 const store = useStore()
+const router = useRouter()
 const user = computed(() => store.state.user)
+
+function doLogout() {
+  store.dispatch('logout')
+  ElMessage.success('已退出登录')
+  router.push('/home')
+}
 const tab = ref('presale')
+
+/* 头像：数据库存相对路径时拼接后端地址 */
+const baseUrl = import.meta.env.VITE_APP_Address || 'http://localhost:9090'
+const avatarUrl = computed(() => {
+  const a = user.value?.avatar
+  if (!a) return ''
+  return a.startsWith('http') ? a : baseUrl + a
+})
+
+/* 抖音式 Tab：文案 + 数量徽标 */
+const visibleTabs = computed(() => {
+  const list = [
+    { name: 'presale', label: '我的预定', count: presales.value.length },
+    { name: 'purchase', label: '我的订单', count: purchases.value.length },
+    { name: 'address', label: '收货地址', count: addresses.value.length },
+    { name: 'question', label: '我的提问', count: myQuestions.value.length }
+  ]
+  if (user.value?.farmer) {
+    list.push({ name: 'works', label: '我的作品', count: myPosts.value.length })
+    list.push({ name: 'showcase', label: '农户橱窗', count: myProducts.value.length })
+  }
+  if (isCertifiedFarmer.value) {
+    list.push({ name: 'myslots', label: '我的档期', count: mySlots.value.length })
+    list.push({ name: 'myloans', label: '我的贷款', count: myLoans.value.length })
+  }
+  list.push({ name: 'farmer', label: '农户认证', count: null })
+  return list
+})
+
+function switchTab(name) {
+  /* 农户专属 Tab 仅认证农户可见 */
+  const allowed = visibleTabs.value.some((t) => t.name === name)
+  if (allowed) tab.value = name
+}
+
 const presales = ref([])
 const purchases = ref([])
 const addresses = ref([])
@@ -209,13 +348,27 @@ const profile = ref(null)
 const advice = ref(null)
 const adviceVisible = ref(false)
 const myQuestions = ref([])
-const advices = ref([])
+const mySlots = ref([])
+const myProducts = ref([])
+const myPosts = ref([])
+const myLoans = ref([])
 const addrVisible = ref(false)
 const addrForm = reactive({ id: null, consignee: '', phone: '', addressDetail: '', isDefault: 0 })
 const form = reactive({
   realName: '', phone: '', origin: '', landArea: 0, cropCategory: '',
   years: 0, annualOutput: 0, assets: '', insurance: 0, debt: 0
 })
+
+/* 认证农户：个人中心展示更多专属内容 */
+const isCertifiedFarmer = computed(() => !!(user.value?.farmer && profile.value?.certStatus === 2))
+
+function finStatusText(s) {
+  return { 0: '已提交', 1: '审批中', 2: '待签约', 3: '还款中', 4: '已驳回', 5: '已结清', 6: '已取消' }[s] || '未知'
+}
+
+function finStatusType(s) {
+  return { 0: 'warning', 1: 'warning', 2: 'primary', 3: 'success', 4: 'danger', 5: 'success', 6: 'info' }[s] || 'info'
+}
 
 function payText(s) {
   return ['待定金', '已定金', '已尾款', '已关闭'][s] || '未知'
@@ -237,7 +390,6 @@ async function load() {
   addresses.value = a.data || []
   rules.value = r.data || []
   get('/api/knowledge/questions/my').then((res) => { myQuestions.value = res.data || [] }).catch(() => {})
-  get('/api/nutrition/history').then((res) => { advices.value = res.data || [] }).catch(() => {})
   try {
     const prof = await get('/api/farmer/profile')
     profile.value = prof.data
@@ -245,6 +397,16 @@ async function load() {
     form.insurance = prof.data.insurance || 0
   } catch (e) {
     profile.value = null
+  }
+  /* 农户加载作品与橱窗商品 */
+  if (user.value?.farmer) {
+    get('/api/product/my').then((res) => { myProducts.value = res.data || [] }).catch(() => {})
+    get('/api/feed/my').then((res) => { myPosts.value = res.data || [] }).catch(() => {})
+  }
+  /* 认证农户加载专属数据 */
+  if (user.value?.farmer && profile.value?.certStatus === 2) {
+    get('/api/season/my-slots').then((res) => { mySlots.value = res.data || [] }).catch(() => {})
+    get('/api/finance/my').then((res) => { myLoans.value = res.data || [] }).catch(() => {})
   }
 }
 
@@ -318,31 +480,197 @@ onMounted(load)
 </script>
 
 <style scoped>
-.head {
+/* 抖音个人主页式布局：横幅 + 头像信息区 + 横向 Tab */
+.profile-page {
+  padding: 0 0 24px;
+  max-width: none;
+}
+
+.hero-banner {
+  height: 220px;
+  background: url('/images/profile-banner.jpg') center 30% / cover no-repeat;
+}
+
+.profile-head {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
+  justify-content: space-between;
   gap: 20px;
-  margin-bottom: 20px;
+  padding: 0 28px 18px;
+  margin-top: -44px;
+  position: relative;
+  z-index: 2;
+}
+
+.head-left {
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+}
+
+.avatar {
+  border: 4px solid #fff;
+  background: var(--brand-light);
+  color: var(--brand);
+  font-size: 30px;
+  font-weight: 700;
+  flex-shrink: 0;
 }
 
 .head-info {
   flex: 1;
+  padding-bottom: 2px;
 }
 
 .name {
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 700;
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 6px;
+  margin-bottom: 8px;
 }
 
-.tabs {
-  background: #fff;
-  border-radius: 12px;
-  padding: 8px 20px 20px;
+/* 身份徽章：红底白字小徽标 */
+.lv-badge {
+  font-size: 12px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--brand);
+  padding: 2px 8px;
+  line-height: 18px;
+}
+.lv-badge.lv-expert { background: #b45309; }
+.lv-badge.lv-admin { background: #343a40; }
+.lv-badge.lv-buyer { background: #6c757d; }
+
+/* 统计行：数字 + 标签 横排，可点击跳转对应 Tab */
+.stat-row {
+  display: flex;
+  gap: 26px;
+  margin-bottom: 6px;
+}
+.stat {
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.stat b {
+  font-size: 19px;
+  font-weight: 800;
+  color: #212529;
+}
+.stat span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.stat:hover b { color: var(--brand); }
+
+.bio-row {
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.head-actions {
+  display: flex;
+  gap: 10px;
+  padding-bottom: 4px;
+}
+
+/* 横向 Tab：文字 + 数量，激活项红色下划线 */
+.dy-tabs {
+  display: flex;
+  gap: 30px;
+  padding: 0 28px;
+  margin-top: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.dy-tab {
+  position: relative;
+  font-size: 15px;
+  color: #495057;
+  padding: 10px 2px 12px;
+  cursor: pointer;
+  user-select: none;
+}
+.dy-tab:hover { color: var(--brand); }
+.dy-tab.active {
+  color: #212529;
+  font-weight: 700;
+}
+.dy-tab.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  background: var(--brand);
+}
+.tab-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+  margin-left: 4px;
+}
+.dy-tab.active .tab-count { color: var(--brand); }
+
+.tab-body {
+  margin: 18px 20px 0;
+  padding: 20px;
+  border-radius: 0;
+}
+
+/* 我的作品：抖音式缩略图网格 */
+.works-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+.work-card {
+  cursor: pointer;
   border: 1px solid var(--line);
+  background: #fff;
+  transition: box-shadow 0.2s;
+}
+.work-card:hover {
+  box-shadow: 0 8px 22px rgba(200, 22, 29, 0.14);
+}
+.work-card:hover .work-cover :deep(img) {
+  transform: scale(1.05);
+}
+.work-cover {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+.work-cover :deep(img) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s;
+}
+.work-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: #212529;
+  padding: 10px 12px 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.work-sub {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 0 12px 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.work-price {
+  color: var(--brand);
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .advice .metrics {
@@ -354,7 +682,6 @@ onMounted(load)
 
 .advice .metrics div {
   background: var(--brand-light);
-  border-radius: 10px;
   padding: 12px;
   text-align: center;
 }

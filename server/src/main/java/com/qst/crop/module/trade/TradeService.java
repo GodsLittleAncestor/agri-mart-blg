@@ -27,6 +27,15 @@ public class TradeService {
     }
 
     public void saveAddress(Address address, String userName) {
+        if (address.getConsignee() == null || address.getConsignee().isBlank()) {
+            throw new BusinessException("请填写收货人");
+        }
+        if (address.getPhone() == null || !address.getPhone().matches("^1\\d{10}$")) {
+            throw new BusinessException("请填写正确的手机号");
+        }
+        if (address.getAddressDetail() == null || address.getAddressDetail().isBlank()) {
+            throw new BusinessException("请填写详细地址");
+        }
         address.setOwnName(userName);
         if (address.getIsDefault() == null) {
             address.setIsDefault(0);
@@ -50,6 +59,9 @@ public class TradeService {
     }
 
     public void addCart(Integer orderId, Integer count, String userName) {
+        if (count == null || count < 1 || count > 999) {
+            throw new BusinessException("购买数量需在 1-999 之间");
+        }
         ProductMapper mapper = productMapper;
         if (mapper.selectById(orderId) == null) {
             throw new BusinessException("商品不存在");
@@ -67,6 +79,9 @@ public class TradeService {
     }
 
     public void updateCart(Integer shoppingId, Integer count, String userName) {
+        if (count == null || count < 1 || count > 999) {
+            throw new BusinessException("购买数量需在 1-999 之间");
+        }
         tradeMapper.updateCartCount(shoppingId, count, userName);
     }
 

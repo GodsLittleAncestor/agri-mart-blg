@@ -1,245 +1,81 @@
-<template>
+﻿<template>
   <div class="home-page">
 
-    <!-- ========== Hero Banner ========== -->
-    <section class="hero-section">
-      <div class="hero-left">
-        <div class="hero-content">
-          <span class="hero-tag">
-            <i><Sparkles :size="14" /></i>
-            国家级贫困县农副产品直供平台
-          </span>
-          <h1 class="hero-title">
-            消费扶贫 <span class="highlight">助农增收</span><br />共享丰收
-          </h1>
-          <p class="hero-desc">
-            来自832个贫困县的优质农产品 · 产地直采 · 溯源保障<br />
-            您的每一次购买都是在为扶贫事业贡献力量
-          </p>
-          <div class="hero-actions">
-            <button class="btn-primary" @click="$router.push('/shop')">
-              立即选购
-              <ArrowRight :size="16" />
-            </button>
-            <button class="btn-secondary" @click="$router.push('/knowledge')">
-              <BookOpen :size="16" />
-              了解扶贫
-            </button>
-          </div>
-        </div>
-      </div>
+    <!-- ========== 顶部三栏：分类筛选 / 商品轮播 / 地区天气节气 ========== -->
+    <section class="hero-banner">
+      <div class="hero-grid">
+        <!-- 左：商品分类（点击跳商城筛选，京东式） -->
+        <aside class="hero-cats">
+          <div class="cats-head">商品分类</div>
+          <a v-for="c in categories" :key="c.name" class="cat-link" @click="goCat(c.name)">
+            <component :is="c.icon" :size="16" class="cat-ico" />
+            <span class="cat-name">{{ c.name }}</span>
+            <ChevronRight :size="13" class="cat-arrow" />
+          </a>
+        </aside>
 
-      <!-- 右侧：用户卡 + 扶贫数据 -->
-      <div class="hero-right">
-        <div class="user-card">
-          <div class="poverty-ribbon">扶贫专享</div>
-          <div class="avatar-ring">
-            <img v-if="user" :src="user.avatar || '/images/default-avatar.png'" class="user-avatar" alt="" />
-            <div v-else class="user-avatar placeholder"><User :size="28" /></div>
-          </div>
-          <div class="greeting">
-            <template v-if="user">{{ user.nickName || '亲爱的用户' }}</template>
-            <template v-else>欢迎来到融销通</template>
-          </div>
-          <div class="tip">
-            <template v-if="user">您的扶贫积分：{{ user.integral || 0 }} 分</template>
-            <template v-else>登录后享受更多扶贫专享权益</template>
-          </div>
-          <div class="user-btns">
-            <button v-if="!user" class="login-btn" @click="$router.push('/login')">登录</button>
-            <button v-if="!user" class="register-btn" @click="$router.push('/register')">注册</button>
-            <button v-else class="center-btn" @click="$router.push('/mine')">个人中心</button>
-          </div>
-        </div>
-
-        <div class="poverty-data">
-          <div class="pd-title">
-            <Award :size="16" />
-            扶贫数据
-          </div>
-          <div class="pd-grid">
-            <div class="pd-item">
-              <div class="pd-num">832</div>
-              <div class="pd-label">贫困县覆盖</div>
-            </div>
-            <div class="pd-item">
-              <div class="pd-num">12860<sup>+</sup></div>
-              <div class="pd-label">入驻农户</div>
-            </div>
-            <div class="pd-item">
-              <div class="pd-num">86.5<sup>亿</sup></div>
-              <div class="pd-label">扶贫成交额</div>
-            </div>
-            <div class="pd-item">
-              <div class="pd-num">5.8<sup>万</sup></div>
-              <div class="pd-label">帮扶脱贫户</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========== 服务承诺栏 ========== -->
-    <section class="promise-bar">
-      <div class="promise-item">
-        <div class="promise-icon" style="background:linear-gradient(135deg,#c8161d,#e63946);"><Heart :size="20" /></div>
-        <div class="promise-text">
-          <div class="promise-title">消费扶贫·助力832个贫困县乡村振兴</div>
-          <div class="promise-desc">每一笔订单都是一份爱心</div>
-        </div>
-      </div>
-      <div class="promise-item">
-        <div class="promise-icon" style="background:linear-gradient(135deg,#f5a623,#f7c948);"><ShieldCheck :size="20" /></div>
-        <div class="promise-text">
-          <div class="promise-title">国家扶贫认证·品质保障</div>
-          <div class="promise-desc">所有扶贫产品均通过官方认证</div>
-        </div>
-      </div>
-      <div class="promise-item">
-        <div class="promise-icon" style="background:linear-gradient(135deg,#10b981,#34d399);"><Truck :size="20" /></div>
-        <div class="promise-text">
-          <div class="promise-title">产地直采·新鲜直达</div>
-          <div class="promise-desc">从田间到餐桌，最快48小时</div>
-        </div>
-      </div>
-      <div class="promise-item">
-        <div class="promise-icon" style="background:linear-gradient(135deg,#6366f1,#818cf8);"><RotateCcw :size="20" /></div>
-        <div class="promise-text">
-          <div class="promise-title">七天无理由退换</div>
-          <div class="promise-desc">不满意就退，购物无忧</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========== 1F 时令预售专区 ========== -->
-    <section class="floor-section">
-      <div class="floor-title">
-        <h3>
-          <span class="floor-badge">1F</span>扶贫产品 · 时令预售
-          <span class="floor-sub">来自贫困县的应季好货 消费即扶贫</span>
-        </h3>
-        <a class="more-link" @click="$router.push('/calendar')" style="cursor: pointer">时令日历 <ChevronRight :size="14" /></a>
-        <a href="#" class="more-link">查看更多 <ChevronRight :size="14" /></a>
-      </div>
-
-      <div class="presale-wrapper">
-        <!-- 左侧大卡片 -->
-        <div class="presale-big-card" @click="goProduct(featuredProduct?.orderId)">
-          <div class="presale-big-img" :style="{ backgroundImage: `url(${featuredProduct?.img || '/images/products/3b39708a162f4e6881e3e4e502a2e3a6.jpg'})` }">
-            <div class="presale-badge-hot">扶贫爆款</div>
-            <div class="poverty-product-badge"><Award :size="12" />国家扶贫认证</div>
-            <div class="presale-big-content">
-              <div class="presale-season">小雪节气 · 应季上市</div>
-              <h3 class="presale-big-title">{{ featuredProduct?.name || '平和红心蜜柚 · 核心产区直供' }}</h3>
-              <div class="presale-origin"><MapPin :size="14" />{{ featuredProduct?.origin || '福建省漳州市平和县' }}</div>
-            </div>
-          </div>
-          <div class="presale-big-info">
-            <div class="presale-countdown">
-              <span class="cd-label">距结束</span>
-              <span class="cd-num">02</span><span class="cd-sep">:</span>
-              <span class="cd-num">18</span><span class="cd-sep">:</span>
-              <span class="cd-num">36</span><span class="cd-sep">:</span>
-              <span class="cd-num">42</span>
-            </div>
-            <div class="presale-price-row">
-              <div class="presale-price">
-                <span class="price-symbol">¥</span>
-                <span class="price-num">{{ featuredProduct?.price || '23.8' }}</span>
-                <span class="price-unit">/2个装</span>
-                <span class="price-origin">¥68</span>
-              </div>
-              <button class="presale-btn">立即预订<ArrowRight :size="14" /></button>
-            </div>
-            <div class="presale-progress">
-              <div class="progress-bar"><div class="progress-fill" :style="{ width: featuredPercent + '%' }"></div></div>
-              <div class="progress-text"><span>已售 <strong>{{ featuredSold }}</strong> 份</span><span>目标 {{ featuredGoal }} 份</span></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 右侧4个小卡片 -->
-        <div class="presale-small-grid">
-          <div v-for="item in presaleList" :key="item.id" class="presale-small-card" @click="goProduct(item.orderId)">
-            <div class="presale-small-img" :style="{ backgroundImage: `url(${item.img})` }">
-              <span class="ps-tag">{{ item.tag }}</span>
-              <span class="ps-img-text">{{ item.shortName }}</span>
-            </div>
-            <div class="presale-small-info">
-              <h4 class="ps-name">{{ item.name }}</h4>
-              <div class="ps-origin"><MapPin :size="11" />{{ item.origin }}</div>
-              <div class="ps-bottom">
-                <div class="ps-price">
-                  <span class="ps-price-symbol">¥</span>
-                  <span class="ps-price-num">{{ item.price }}</span>
-                  <span class="ps-price-unit">/{{ item.unit }}</span>
+        <!-- 中：真实农产品图片轮播 -->
+        <el-carousel height="460px" arrow="hover" :interval="4000" class="hero-carousel">
+          <el-carousel-item v-for="p in carouselProducts" :key="p.id">
+            <div class="hero-slide" @click="goProduct(p.id)">
+              <div class="hero-slide-img" :style="{ backgroundImage: `url(${p.img})` }"></div>
+              <div class="hero-slide-cap">
+                <div class="cap-info">
+                  <div class="cap-name">{{ p.name }}</div>
+                  <div class="cap-origin"><MapPin :size="12" />{{ p.origin }}</div>
                 </div>
-                <div class="ps-progress">
-                  <div class="ps-progress-bar"><div :style="{ width: item.percent + '%' }"></div></div>
-                  <span>{{ item.percent }}%</span>
-                </div>
+                <div class="cap-price">¥<b>{{ p.price }}</b></div>
               </div>
             </div>
+          </el-carousel-item>
+        </el-carousel>
+
+        <!-- 右：当前地区天气 + 最近节气 -->
+        <aside class="hero-side">
+          <div class="side-block">
+            <div class="side-head">
+              <MapPin :size="15" class="side-ico" />当前地区
+              <el-select v-model="city" size="small" class="city-select">
+                <el-option v-for="c in cityOptions" :key="c.name" :label="c.name" :value="c.name" />
+              </el-select>
+            </div>
+            <div v-if="weather" class="weather-main">
+              <component :is="weatherMeta.i" :size="38" class="w-ico" />
+              <div class="w-temp">{{ weather.temp }}<span>°C</span></div>
+              <div class="w-desc">{{ weatherMeta.t }}</div>
+              <div class="w-meta">{{ weather.windDir }}风 {{ weather.wind }} km/h · 湿度 {{ weather.humidity }}%</div>
+            </div>
+            <div v-else class="weather-empty">天气数据加载中…</div>
           </div>
-        </div>
+          <div class="side-block">
+            <div class="side-head"><Sprout :size="15" class="side-ico" />农时节气</div>
+            <div class="term-cur">
+              <span class="term-name">{{ termInfo.current }}</span>
+              <span class="term-since">{{ termInfo.sinceText }}</span>
+            </div>
+            <div class="term-next">下一节气「{{ termInfo.next }}」· 还有 {{ termInfo.days }} 天</div>
+          </div>
+        </aside>
       </div>
     </section>
 
-    <!-- ========== 2F 精选扶贫好货 ========== -->
+    <!-- ========== 为你推荐 ========== -->
     <section class="floor-section">
-      <div class="floor-header">
-        <div class="floor-header-left">
-          <h3>
-            <span class="floor-badge">2F</span>精选扶贫好货
-          </h3>
-          <div class="floor-tabs">
-            <a href="#" class="tab active">全部</a>
-            <a href="#" class="tab">水果</a>
-            <a href="#" class="tab">蔬菜</a>
-            <a href="#" class="tab">粮油</a>
-            <a href="#" class="tab">特产</a>
-            <a href="#" class="tab">干货</a>
-          </div>
-        </div>
-        <a href="#" class="more-link muted">查看更多 <ChevronRight :size="14" /></a>
+      <div class="recommend-title">
+        <Gift :size="19" class="rt-icon" />为你推荐
       </div>
-
-      <div class="floor-2-content">
-        <!-- 左侧推荐店铺 -->
-        <div class="shop-col">
-          <div class="shop-card">
-            <div class="shop-header">
-              <div class="shop-avatar">
-                <Star :size="24" />
-              </div>
-              <div class="shop-info">
-                <h4 class="shop-name">赣南扶贫旗舰店</h4>
-                <div class="shop-desc">国家扶贫认证店铺 · 产地直供</div>
-              </div>
-            </div>
-            <div class="shop-stats">
-              <div class="shop-stat"><span class="ss-num">4.9</span><span class="ss-label">店铺评分</span></div>
-              <div class="shop-stat"><span class="ss-num">128</span><span class="ss-label">在售商品</span></div>
-              <div class="shop-stat"><span class="ss-num">3.8万</span><span class="ss-label">累计销量</span></div>
-            </div>
-            <div class="shop-footer"><button class="shop-enter-btn">进入店铺</button></div>
+      <div class="product-grid">
+        <div v-for="p in productList" :key="p.id" class="product-card" @click="goProduct(p.orderId)">
+          <div class="product-img" :style="{ backgroundImage: `url(${p.img})` }">
+            <span class="product-tag" :style="{ background: p.tagColor || 'var(--brand-accent)' }">{{ p.tag }}</span>
+            <span class="product-img-text">{{ p.shortName }}</span>
           </div>
-        </div>
-
-        <!-- 右侧商品网格 -->
-        <div class="product-grid">
-          <div v-for="p in productList" :key="p.id" class="product-card" @click="goProduct(p.orderId)">
-            <div class="product-img" :style="{ backgroundImage: `url(${p.img})` }">
-              <span class="product-tag" :style="{ background: p.tagColor || 'var(--brand-accent)' }">{{ p.tag }}</span>
-              <span class="product-img-text">{{ p.shortName }}</span>
-            </div>
-            <div class="product-info">
-              <h4 class="product-name">{{ p.name }}</h4>
-              <div class="product-origin"><MapPin :size="11" />{{ p.origin }}</div>
-              <div class="product-bottom">
-                <div class="product-price"><span class="pp-symbol">¥</span><span class="pp-num">{{ p.price }}</span></div>
-                <div class="product-sales">已售 {{ p.sales }}件</div>
-              </div>
+          <div class="product-info">
+            <h4 class="product-name">{{ p.name }}</h4>
+            <div class="product-origin"><MapPin :size="11" />{{ p.origin }}</div>
+            <div class="product-bottom">
+              <div class="product-price"><span class="pp-symbol">¥</span><span class="pp-num">{{ p.price }}</span></div>
+              <div class="product-sales">已售 {{ p.sales }}件</div>
             </div>
           </div>
         </div>
@@ -257,38 +93,23 @@
               扶贫金融服务
               <span class="floor-sub">专项扶贫贷款 · 低息扶持 · 助力农户</span>
             </h3>
-            <a href="#" class="more-link">更多金融产品 <ChevronRight :size="14" /></a>
+            <a class="more-link" @click="$router.push('/finance')">更多金融产品 <ChevronRight :size="14" /></a>
           </div>
           <div class="finance-grid">
-            <div class="finance-card">
+            <div v-for="b in financeProducts" :key="b.bankId" class="finance-card">
               <div class="finance-bank">
-                <div class="bank-logo">农</div>
+                <div class="bank-logo" :style="{ background: b.logoBg }">{{ b.logoChar }}</div>
                 <div class="bank-info">
-                  <h4 class="bank-name">中国农业银行</h4>
-                  <span class="bank-tag">扶贫专项</span>
+                  <h4 class="bank-name">{{ b.bankName }}</h4>
+                  <span class="bank-tag">{{ b.productName }}</span>
                 </div>
               </div>
               <div class="finance-rate">
-                <span class="rate-num">3.85</span><span class="rate-unit">%</span>
+                <span class="rate-num">{{ b.rate }}</span><span class="rate-unit">%</span>
                 <span class="rate-label">年利率</span>
               </div>
-              <div class="finance-desc">最高额度 50万 · 期限最长3年</div>
-              <button class="finance-btn">立即申请</button>
-            </div>
-            <div class="finance-card">
-              <div class="finance-bank">
-                <div class="bank-logo" style="background:linear-gradient(135deg,#f5a623,#eab308);">邮</div>
-                <div class="bank-info">
-                  <h4 class="bank-name">中国邮政储蓄</h4>
-                  <span class="bank-tag">农户贷</span>
-                </div>
-              </div>
-              <div class="finance-rate">
-                <span class="rate-num">4.25</span><span class="rate-unit">%</span>
-                <span class="rate-label">年利率</span>
-              </div>
-              <div class="finance-desc">最高额度 30万 · 纯信用无抵押</div>
-              <button class="finance-btn">立即申请</button>
+              <div class="finance-desc">最高{{ b.moneyText }} · 最长{{ b.termText }} · {{ b.minLevel }}级起</div>
+              <button class="finance-btn" @click="$router.push('/finance')">立即申请</button>
             </div>
           </div>
         </div>
@@ -325,15 +146,32 @@
           <a href="#" class="more-link">更多 <ChevronRight :size="14" /></a>
         </div>
         <div class="news-main">
-          <div class="news-main-img" style="background-image:url('/images/products/W020230811400645740814_ORIGIN.jpg');"></div>
-          <h4 class="news-title-text">全国乡村振兴重点帮扶县农产品产销对接活动启动</h4>
-          <p class="news-desc">为深入贯彻落实党中央、国务院关于巩固拓展脱贫攻坚成果同乡村振兴有效衔接的决策部署，进一步推动消费帮扶工作...</p>
+          <div class="news-carousel">
+            <div
+              v-for="(s, i) in newsSlides"
+              :key="i"
+              class="news-slide"
+              :class="{ active: newsIdx === i }"
+              :style="{ backgroundImage: 'url(' + s.img + ')' }"
+            ></div>
+            <div class="news-dots">
+              <span
+                v-for="(s, i) in newsSlides"
+                :key="i"
+                class="news-dot"
+                :class="{ on: newsIdx === i }"
+                @click="switchNews(i)"
+              ></span>
+            </div>
+          </div>
+          <template v-if="newsSlides.length">
+            <h4 class="news-title-text">{{ newsSlides[newsIdx].title }}</h4>
+            <p class="news-desc">{{ newsSlides[newsIdx].desc }}</p>
+          </template>
+          <p v-else class="news-desc">资讯内容加载中…</p>
         </div>
         <div class="news-list">
-          <a href="#" class="news-link">农业农村部发布《关于加快推进农产品仓储保鲜冷链物流设施建设的通知》</a>
-          <a href="#" class="news-link">"双十一"农产品网络零售额同比增长18.6%，生鲜品类增速领先</a>
-          <a href="#" class="news-link">832个贫困县农副产品网络销售平台交易额突破80亿元</a>
-          <a href="#" class="news-link">全国农技推广中心组织开展贫困县农技人员专项培训</a>
+          <a class="news-link" v-for="b in briefList" :key="b.id">{{ b.title }}</a>
         </div>
       </div>
 
@@ -356,15 +194,120 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useStore } from 'vuex'
 import { useRouter } from 'vue-router'
 import { get } from '../api'
+import { CATEGORIES } from '../utils/category'
 import {
   Sparkles, ArrowRight, BookOpen, User, Award, Heart, ShieldCheck,
   Truck, RotateCcw, ChevronRight, MapPin, Star, TrendingUp, TrendingDown,
-  Newspaper, Bell
+  Newspaper, Bell, Gift, Sprout,
+  Sun, CloudSun, Cloud, CloudFog, CloudDrizzle, CloudRain, CloudSnow, CloudLightning
 } from 'lucide-vue-next'
+
+/* ===== 顶部左栏：商品分类 ===== */
+const categories = CATEGORIES
+
+function goCat(name) {
+  router.push({ path: '/shop', query: { cat: name } })
+}
+
+/* ===== 顶部中栏：真实商品轮播 ===== */
+const carouselProducts = ref([])
+
+/* ===== 顶部右栏：地区天气 ===== */
+const cityOptions = [
+  { name: '北京', lat: 39.90, lon: 116.41 }, { name: '上海', lat: 31.23, lon: 121.47 },
+  { name: '广州', lat: 23.13, lon: 113.26 }, { name: '深圳', lat: 22.54, lon: 114.06 },
+  { name: '成都', lat: 30.57, lon: 104.07 }, { name: '杭州', lat: 30.27, lon: 120.16 },
+  { name: '武汉', lat: 30.59, lon: 114.31 }, { name: '西安', lat: 34.34, lon: 108.94 },
+  { name: '郑州', lat: 34.75, lon: 113.63 }, { name: '长沙', lat: 28.23, lon: 112.94 },
+  { name: '哈尔滨', lat: 45.80, lon: 126.53 }, { name: '沈阳', lat: 41.80, lon: 123.43 },
+  { name: '昆明', lat: 25.04, lon: 102.71 }, { name: '乌鲁木齐', lat: 43.83, lon: 87.62 },
+  { name: '海口', lat: 20.04, lon: 110.32 }, { name: '青岛', lat: 36.07, lon: 120.38 },
+]
+const city = ref(localStorage.getItem('rx_city') || '北京')
+const weather = ref(null)
+
+// WMO 天气代码 → 中文描述 + 图标
+const WMO = {
+  0: { t: '晴', i: Sun }, 1: { t: '晴间多云', i: CloudSun }, 2: { t: '多云', i: CloudSun }, 3: { t: '阴', i: Cloud },
+  45: { t: '雾', i: CloudFog }, 48: { t: '雾凇', i: CloudFog },
+  51: { t: '毛毛雨', i: CloudDrizzle }, 53: { t: '毛毛雨', i: CloudDrizzle }, 55: { t: '毛毛雨', i: CloudDrizzle },
+  61: { t: '小雨', i: CloudRain }, 63: { t: '中雨', i: CloudRain }, 65: { t: '大雨', i: CloudRain },
+  66: { t: '冻雨', i: CloudRain }, 67: { t: '冻雨', i: CloudRain },
+  71: { t: '小雪', i: CloudSnow }, 73: { t: '中雪', i: CloudSnow }, 75: { t: '大雪', i: CloudSnow }, 77: { t: '阵雪', i: CloudSnow },
+  80: { t: '阵雨', i: CloudRain }, 81: { t: '阵雨', i: CloudRain }, 82: { t: '暴雨', i: CloudRain },
+  85: { t: '阵雪', i: CloudSnow }, 86: { t: '阵雪', i: CloudSnow },
+  95: { t: '雷阵雨', i: CloudLightning }, 96: { t: '雷雨伴冰雹', i: CloudLightning }, 99: { t: '雷雨伴冰雹', i: CloudLightning },
+}
+const weatherMeta = computed(() => WMO[weather.value?.code] || { t: '未知', i: Cloud })
+const WIND_DIRS = ['北', '东北', '东', '东南', '南', '西南', '西', '西北']
+
+async function loadWeather() {
+  const c = cityOptions.find((x) => x.name === city.value) || cityOptions[0]
+  try {
+    const r = await fetch(
+      `https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}` +
+      `&current=temperature_2m,weather_code,relative_humidity_2m,wind_speed_10m,wind_direction_10m&timezone=auto`
+    )
+    const j = await r.json()
+    const cur = j.current || {}
+    weather.value = {
+      temp: Math.round(cur.temperature_2m ?? 0),
+      code: cur.weather_code,
+      humidity: Math.round(cur.relative_humidity_2m ?? 0),
+      wind: Math.round(cur.wind_speed_10m ?? 0),
+      windDir: WIND_DIRS[Math.round((cur.wind_direction_10m ?? 0) / 45) % 8],
+    }
+  } catch {
+    weather.value = null
+  }
+}
+
+watch(city, (v) => {
+  localStorage.setItem('rx_city', v)
+  loadWeather()
+})
+
+/* ===== 顶部右栏：农时节气（寿星通用公式） ===== */
+const TERMS = [
+  ['小寒', 5.4055], ['大寒', 20.12], ['立春', 3.87], ['雨水', 18.73],
+  ['惊蛰', 5.63], ['春分', 20.646], ['清明', 4.81], ['谷雨', 20.1],
+  ['立夏', 5.52], ['小满', 21.04], ['芒种', 5.678], ['夏至', 21.37],
+  ['小暑', 7.108], ['大暑', 22.83], ['立秋', 7.5], ['处暑', 23.13],
+  ['白露', 7.646], ['秋分', 23.042], ['寒露', 8.318], ['霜降', 23.438],
+  ['立冬', 7.438], ['小雪', 22.36], ['大雪', 7.18], ['冬至', 21.94],
+]
+
+function termDate(year, n) {
+  let y = year % 100
+  if (n < 2) y = (year - 1) % 100 // 1 月节气用上一年份后两位
+  const day = Math.floor(y * 0.2422 + TERMS[n][1]) - Math.floor(y / 4)
+  return new Date(year, Math.floor(n / 2), day)
+}
+
+const termInfo = ref({ current: '—', next: '—', days: 0, sinceText: '' })
+
+function computeTerm() {
+  const now = new Date()
+  const y = now.getFullYear()
+  const dates = TERMS.map((t, n) => ({ name: t[0], date: termDate(y, n) }))
+  let cur = null
+  for (const d of dates) if (d.date <= now) cur = d
+  let next
+  if (cur) {
+    const idx = dates.findIndex((d) => d.name === cur.name)
+    next = idx === 23 ? { name: '小寒', date: termDate(y + 1, 0) } : dates[idx + 1]
+  } else {
+    cur = { name: '冬至', date: termDate(y - 1, 23) }
+    next = dates[0]
+  }
+  const days = Math.max(0, Math.ceil((next.date - now) / 86400000))
+  const fmt = (d) => `${d.getMonth() + 1}月${d.getDate()}日`
+  termInfo.value = { current: cur.name, next: next.name, days, sinceText: `${fmt(cur.date)}起` }
+}
 
 const router = useRouter()
 const store = useStore()
@@ -373,56 +316,40 @@ const loading = ref(true)
 const calendarList = ref([])
 const products = ref([])
 
-// 预售小图数据
-const presaleList = ref([
-  { id: 1, shortName: '陕西苹果', name: '陕西洛川红富士苹果', origin: '陕西洛川', price: '49.9', unit: '10斤', percent: 65, tag: '预售中', img: '/images/products/4f9d706af7be455cb246c6615a56b631.jpg', orderId: null },
-  { id: 2, shortName: '软籽石榴', name: '突尼斯软籽石榴 会理甜石榴', origin: '四川会理', price: '29.9', unit: '2个装', percent: 42, tag: '即将开抢', img: '/images/products/87fabaebe89f4a66a3e29f1ada41c92b.jpg', orderId: null },
-  { id: 3, shortName: '新疆西梅', name: '新疆法兰西西梅 喀什鲜果', origin: '新疆喀什', price: '35.8', unit: '3斤', percent: 88, tag: '预售中', img: '/images/products/ef6dae3bb936415e849c208336537e0b.jpg', orderId: null },
-  { id: 4, shortName: '山药粉条', name: '铁棍山药粉条 河南焦作正宗', origin: '河南焦作', price: '69.0', unit: '3斤装', percent: 55, tag: '定金膨胀', img: '/images/products/53fd61682e224f3abb96bff64afbd04f.jpg', orderId: null },
-])
+// 预售小图数据（从数据库 /api/season/calendar 加载，失败时为空）
+const presaleList = ref([])
 
-// 精选商品数据
-const productList = ref([
-  { id: 1, shortName: '云南香蕉', name: '云南特产大香蕉 新鲜当季 10斤装', origin: '云南西双版纳', price: '23.0', sales: '2.3万', tag: '热销', tagColor: '#f5a623', img: '/images/products/a4418dc8694a4c51875e18c045169697.jpg', orderId: null },
-  { id: 2, shortName: '山东大葱', name: '山东章丘铁杆大葱 新鲜蘸酱 5斤', origin: '山东济南章丘', price: '34.0', sales: '1.8万', tag: '新品', tagColor: '#c8161d', img: '/images/products/8781c37f24d24376bfd037fcbcb44dc5.jpg', orderId: null },
-  { id: 3, shortName: '陕西苹果', name: '陕西洛川红富士苹果 脆甜多汁 10斤', origin: '陕西洛川县', price: '49.9', sales: '3.1万', tag: '特惠', tagColor: '#b71c1c', img: '/images/products/4f9d706af7be455cb246c6615a56b631.jpg', orderId: null },
-  { id: 4, shortName: '云南普洱茶', name: '云南普洱生茶饼 古树纯料 357g', origin: '云南西双版纳', price: '168', sales: '8,620', tag: '溯源', tagColor: '#f5a623', img: '/images/products/tea.png', orderId: null },
-  { id: 5, shortName: '折耳根', name: '新鲜折耳根 鱼腥草 现挖现发 2斤装', origin: '湖北恩施', price: '26.0', sales: '1.2万', tag: '有机', tagColor: '#f5a623', img: '/images/products/zheergen_20250513155020.png', orderId: null },
-  { id: 6, shortName: '小红杏', name: '新疆小红杏吊干杏 新鲜应季 4斤装', origin: '新疆阿克苏', price: '45.0', sales: '4.5万', tag: '爆款', tagColor: '#f5a623', img: '/images/products/a5ffef69b838400695cf8f4203e6626a.jpg', orderId: null },
-])
+// 精选商品数据（从数据库 /api/product/list 加载）
+const productList = ref([])
 
-// 行情数据
-const marketList = ref([
-  { name: '红富士苹果', price: '6.80', unit: '斤', change: 2.5 },
-  { name: '赣南脐橙', price: '5.20', unit: '斤', change: -1.2 },
-  { name: '五常大米', price: '8.50', unit: '斤', change: 0.8 },
-  { name: '新疆大枣', price: '25.00', unit: '斤', change: 3.2 },
-  { name: '山东大葱', price: '3.40', unit: '斤', change: -2.1 },
-  { name: '普洱茶', price: '168.00', unit: '饼', change: 1.5 },
-])
+// 3F 扶贫金融：利率最低的 4 个产品（从数据库 /api/finance/products 加载）
+const financeProducts = ref([])
 
-// 通知列表
-const noticeList = ref([
-  { id: 1, type: 'policy', title: '关于进一步完善消费扶贫政策的实施意见', date: '11-15' },
-  { id: 2, type: 'notice', title: '关于完善农产品溯源信息的通知', date: '11-14' },
-  { id: 3, type: 'policy', title: '2024年贫困县特色农产品扶持资金申报指南', date: '11-12' },
-  { id: 4, type: 'notice', title: '关于开展扶贫产品质量抽检的公告', date: '11-10' },
-  { id: 5, type: 'policy', title: '乡村振兴重点帮扶县产业扶持政策解读', date: '11-08' },
-  { id: 6, type: 'notice', title: '双十一物流配送时效调整通知', date: '11-06' },
-])
+// 行情数据（从数据库 /api/market/overview 加载，失败时为空）
+const marketList = ref([])
 
-// 精选大卡
-const featuredProduct = ref({
-  name: '平和红心蜜柚 · 核心产区直供',
-  origin: '福建省漳州市平和县',
-  price: '23.8',
-  img: '/images/products/3b39708a162f4e6881e3e4e502a2e3a6.jpg',
-  orderId: null
-})
+// 政策通知列表（从数据库 /api/news/list 加载，内容为真实政策文件与官方通知）
+const noticeList = ref([])
 
-const featuredPercent = ref(78)
-const featuredSold = ref('3,128')
-const featuredGoal = ref('4,000')
+// 4F 资讯头条轮播（从数据库 /api/news/list 加载，配图与真实政策对应）
+const newsSlides = ref([])
+// 资讯快讯（从数据库 /api/news/list 加载）
+const briefList = ref([])
+const newsIdx = ref(0)
+let newsTimer = null
+
+function switchNews(i) {
+  newsIdx.value = i
+  restartNewsTimer()
+}
+
+function restartNewsTimer() {
+  clearInterval(newsTimer)
+  if (!newsSlides.value.length) return
+  newsTimer = setInterval(() => {
+    newsIdx.value = (newsIdx.value + 1) % newsSlides.value.length
+  }, 5000)
+}
 
 function goProduct(orderId) {
   if (orderId) {
@@ -449,13 +376,44 @@ function imgByCategory(name, fallback) {
 }
 
 onMounted(async () => {
+  // 右栏：天气 + 节气
+  loadWeather()
+  computeTerm()
+
+  // 4F 资讯轮播
+  restartNewsTimer()
+
   try {
-    const [cal, prods, mk, kn] = await Promise.all([
+    const [cal, prods, mk, fin, news] = await Promise.all([
       get('/api/season/calendar').catch(() => null),
-      get('/api/product/list', { pageNum: 1, pageSize: 8 }).catch(() => null),
+      get('/api/product/list', { pageNum: 1, pageSize: 100 }).catch(() => null),
       get('/api/market/overview').catch(() => null),
-      get('/api/knowledge/list').catch(() => null)
+      get('/api/finance/products').catch(() => null),
+      get('/api/news/list').catch(() => null)
     ])
+
+    // 3F 扶贫金融：取利率最低的 4 个产品展示
+    const bankLogoBgs = [
+      'linear-gradient(135deg,#dc2626,#b91c1c)',
+      'linear-gradient(135deg,#f5a623,#eab308)',
+      'linear-gradient(135deg,#16a34a,#15803d)',
+      'linear-gradient(135deg,#2563eb,#1d4ed8)'
+    ]
+    financeProducts.value = (fin?.data || [])
+      .slice()
+      .sort((a, b) => (a.rate || 99) - (b.rate || 99))
+      .slice(0, 4)
+      .map((b, i) => ({
+        bankId: b.bankId,
+        bankName: b.bankName,
+        productName: b.productName,
+        minLevel: b.minLevel || 'C',
+        rate: String(b.rate).replace(/\.0$/, ''),
+        moneyText: `${Math.round(b.money / 10000)}万`,
+        termText: `${b.repayment}个月`,
+        logoChar: (b.bankName || '银').replace('中国', '').charAt(0),
+        logoBg: bankLogoBgs[i % bankLogoBgs.length]
+      }))
 
     const productPicMap = {}
     const realProducts = prods?.data?.list || []
@@ -495,6 +453,14 @@ onMounted(async () => {
 
     // 2) 精选商品：用真实在售商品
     if (realProducts.length) {
+      // 顶部农产品轮播：取前 6 个在售商品
+      carouselProducts.value = realProducts.slice(0, 6).map((it) => ({
+        id: it.orderId,
+        name: it.title,
+        origin: it.address || '产地直供',
+        price: String(it.price),
+        img: pickImg(it.picture)
+      }))
       const fb = [
         '/images/products/a4418dc8694a4c51875e18c045169697.jpg',
         '/images/products/8781c37f24d24376bfd037fcbcb44dc5.jpg',
@@ -503,7 +469,7 @@ onMounted(async () => {
         '/images/products/zheergen_20250513155020.png',
         '/images/products/a5ffef69b838400695cf8f4203e6626a.jpg'
       ]
-      productList.value = realProducts.slice(0, 6).map((it, idx) => ({
+      productList.value = realProducts.slice(0, 10).map((it, idx) => ({
         id: it.orderId,
         shortName: (it.title || '农产品').slice(0, 4),
         name: it.title,
@@ -517,31 +483,7 @@ onMounted(async () => {
       }))
     }
 
-    // 3) 首屏大卡：用第一个商品
-    if (realProducts.length) {
-      const first = realProducts[0]
-      featuredProduct.value = {
-        name: first.title,
-        origin: first.address || '产地直供',
-        price: String(first.price),
-        img: pickImg(first.picture),
-        orderId: first.orderId
-      }
-      const matched = (cal?.data || []).find((x) => x.slot.orderId === first.orderId)
-      if (matched) {
-        const soldCount = matched.slot.sold || 0
-        const quota = matched.slot.quota || 0
-        featuredSold.value = soldCount.toLocaleString()
-        featuredPercent.value = quota > 0 ? Math.min(100, Math.round((soldCount / quota) * 100)) : 0
-        featuredGoal.value = quota.toLocaleString()
-      } else {
-        featuredSold.value = '0'
-        featuredGoal.value = '—'
-        featuredPercent.value = 0
-      }
-    }
-
-    // 4) 行情：用行情库前 6 个品种
+    // 3) 行情：用行情库前 6 个品种
     if (mk?.data?.cards?.length) {
       marketList.value = mk.data.cards.map((c) => ({
         name: c.crop,
@@ -551,242 +493,38 @@ onMounted(async () => {
       }))
     }
 
-    // 5) 公告：用农技百科文章
-    if (kn?.data?.length) {
-      noticeList.value = kn.data.slice(0, 6).map((k, idx) => ({
-        id: k.knowledgeId,
-        type: idx % 2 === 0 ? 'policy' : 'notice',
-        title: k.title,
-        date: (k.createTime || '').slice(5, 10)
-      }))
+    // 4) 资讯/公告/快讯：从数据库 tb_news 加载
+    const allNews = news?.data || []
+    const slides = allNews.filter((n) => n.type === 'slide')
+    if (slides.length) {
+      newsSlides.value = slides.map((n) => ({ id: n.id, title: n.title, desc: n.summary, img: n.img }))
+      newsIdx.value = 0
+      restartNewsTimer()
+    }
+    const notices = allNews.filter((n) => n.type === 'policy' || n.type === 'notice')
+    if (notices.length) {
+      noticeList.value = notices.map((n) => ({ id: n.id, type: n.type, title: n.title, date: n.publishDate }))
+    }
+    const briefs = allNews.filter((n) => n.type === 'brief')
+    if (briefs.length) {
+      briefList.value = briefs.map((n) => ({ id: n.id, title: n.title }))
     }
   } finally {
     loading.value = false
   }
 })
+
+onUnmounted(() => {
+  clearInterval(newsTimer)
+})
 </script>
 
 <style scoped>
 .home-page {
-  width: 1200px;
+  width: 100%;
   margin: 0 auto;
 }
 
-/* ========== Hero ========== */
-.hero-section {
-  display: grid;
-  grid-template-columns: 1fr 320px;
-  gap: 20px;
-  margin-bottom: 24px;
-}
-.hero-left {
-  height: 340px;
-  background:
-    linear-gradient(135deg, rgba(200,22,29,0.92) 0%, rgba(245,166,35,0.7) 100%),
-    url('/images/products/9552bd6894ad48909996f59b9f21852a.jpg') center/cover;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  padding: 0 56px;
-  color: #fff;
-  position: relative;
-  overflow: hidden;
-}
-.hero-left::before {
-  content: "★";
-  position: absolute;
-  font-size: 320px;
-  color: rgba(255,255,255,0.05);
-  right: 60px;
-  top: 50%;
-  transform: translateY(-50%);
-  pointer-events: none;
-}
-.hero-content { position: relative; z-index: 1; max-width: 560px; }
-.hero-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  background: rgba(255,255,255,0.2);
-  backdrop-filter: blur(8px);
-  padding: 6px 14px;
-  border-radius: 20px;
-  font-size: 13px;
-  margin-bottom: 18px;
-}
-.hero-title {
-  font-size: 42px;
-  font-weight: 800;
-  line-height: 1.25;
-  margin: 0 0 16px;
-  text-shadow: 0 2px 12px rgba(0,0,0,0.15);
-}
-.hero-title .highlight { color: #ffd700; }
-.hero-desc {
-  font-size: 15px;
-  line-height: 1.8;
-  opacity: 0.95;
-  margin: 0 0 28px;
-}
-.hero-actions { display: flex; gap: 14px; }
-.btn-primary {
-  background: linear-gradient(135deg, #f5a623, #eab308);
-  color: #5d3b00;
-  border: none;
-  padding: 12px 28px;
-  border-radius: 8px;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  box-shadow: 0 4px 14px rgba(245,166,35,0.4);
-  transition: all 0.2s;
-}
-.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(245,166,35,0.5); }
-.btn-secondary {
-  background: rgba(255,255,255,0.15);
-  backdrop-filter: blur(8px);
-  color: #fff;
-  border: 1px solid rgba(255,255,255,0.3);
-  padding: 12px 24px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  transition: all 0.2s;
-}
-.btn-secondary:hover { background: rgba(255,255,255,0.25); }
-
-.hero-right { display: flex; flex-direction: column; gap: 16px; }
-
-.user-card {
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 24px 20px 18px;
-  text-align: center;
-  position: relative;
-  overflow: hidden;
-}
-.poverty-ribbon {
-  position: absolute;
-  top: 0;
-  right: -30px;
-  background: linear-gradient(135deg, #f5a623, #eab308);
-  color: #5d3b00;
-  font-size: 11px;
-  font-weight: 700;
-  padding: 4px 36px;
-  transform: rotate(45deg) translateX(8px);
-  transform-origin: top right;
-}
-.avatar-ring {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  padding: 3px;
-  background: linear-gradient(135deg, #c8161d, #f5a623);
-  margin: 0 auto 12px;
-}
-.user-avatar {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  object-fit: cover;
-  background: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.user-avatar.placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--brand);
-  background: #fff;
-}
-.greeting { font-size: 15px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
-.tip { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
-.user-btns { display: flex; gap: 8px; justify-content: center; }
-.login-btn, .register-btn, .center-btn {
-  padding: 8px 18px;
-  border-radius: 20px;
-  font-size: 13px;
-  cursor: pointer;
-  border: none;
-  font-weight: 500;
-  transition: all 0.2s;
-}
-.login-btn { background: var(--brand); color: #fff; }
-.login-btn:hover { background: #d9282f; }
-.register-btn { background: var(--brand-light); color: var(--brand); }
-.register-btn:hover { background: #f8d4d6; }
-.center-btn { background: linear-gradient(135deg, #f5a623, #eab308); color: #5d3b00; padding: 8px 22px; }
-
-.poverty-data {
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 18px;
-}
-.pd-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--brand);
-  margin-bottom: 14px;
-}
-.pd-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-.pd-item {
-  text-align: center;
-  padding: 10px 6px;
-  background: linear-gradient(135deg, #fff5f5, #fffaf0);
-  border-radius: 8px;
-}
-.pd-num {
-  font-size: 22px;
-  font-weight: 800;
-  color: var(--brand);
-  line-height: 1.2;
-}
-.pd-num sup { font-size: 11px; font-weight: 600; margin-left: 2px; }
-.pd-label { font-size: 11px; color: var(--muted); margin-top: 2px; }
-
-/* ========== 服务承诺 ========== */
-.promise-bar {
-  background: #fff;
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 20px 24px;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-bottom: 28px;
-}
-.promise-item { display: flex; align-items: center; gap: 12px; }
-.promise-icon {
-  width: 44px;
-  height: 44px;
-  border-radius: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #fff;
-  flex-shrink: 0;
-}
-.promise-title { font-size: 14px; font-weight: 600; color: var(--ink); }
-.promise-desc { font-size: 12px; color: var(--muted); margin-top: 2px; }
 
 /* ========== 楼层通用 ========== */
 .floor-section { margin-bottom: 28px; }
@@ -1179,7 +917,7 @@ onMounted(async () => {
 
 .product-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
   gap: 14px;
 }
 .product-card {
@@ -1196,7 +934,7 @@ onMounted(async () => {
   border-color: var(--brand);
 }
 .product-img {
-  height: 160px;
+  height: 230px;
   position: relative;
   display: flex;
   align-items: center;
@@ -1230,21 +968,21 @@ onMounted(async () => {
   font-weight: 600;
   z-index: 2;
 }
-.product-info { padding: 10px 12px 14px; }
+.product-info { padding: 12px 14px 16px; }
 .product-name {
   margin: 0 0 6px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 500;
   color: var(--ink);
   line-height: 1.5;
-  height: 40px;
+  height: 42px;
   overflow: hidden;
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
 .product-origin {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--muted);
   display: flex;
   align-items: center;
@@ -1257,9 +995,9 @@ onMounted(async () => {
   align-items: baseline;
 }
 .product-price { display: flex; align-items: baseline; }
-.pp-symbol { color: var(--brand); font-size: 12px; font-weight: 600; }
-.pp-num { color: var(--brand); font-size: 20px; font-weight: 800; line-height: 1; }
-.product-sales { font-size: 11px; color: var(--muted); }
+.pp-symbol { color: var(--brand); font-size: 13px; font-weight: 600; }
+.pp-num { color: var(--brand); font-size: 22px; font-weight: 800; line-height: 1; }
+.product-sales { font-size: 12px; color: var(--muted); }
 
 /* ========== 3F 金融 & 行情 ========== */
 .floor-3-section { margin-bottom: 28px; }
@@ -1276,19 +1014,18 @@ onMounted(async () => {
 }
 .finance-grid {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
   margin-top: 12px;
 }
 .finance-card {
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 16px;
-  transition: all 0.25s;
+  padding: 14px;
+  transition: box-shadow 0.25s;
 }
 .finance-card:hover {
-  border-color: var(--brand);
-  box-shadow: 0 4px 12px rgba(200,22,29,0.1);
+  box-shadow: 0 6px 16px rgba(200, 22, 29, 0.14);
 }
 .finance-bank { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 .bank-logo {
@@ -1303,8 +1040,8 @@ onMounted(async () => {
   font-weight: 700;
   font-size: 16px;
 }
-.bank-info { flex: 1; }
-.bank-name { margin: 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+.bank-info { flex: 1; min-width: 0; }
+.bank-name { margin: 0; font-size: 13px; font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .bank-tag {
   display: inline-block;
   font-size: 10px;
@@ -1313,6 +1050,10 @@ onMounted(async () => {
   padding: 1px 6px;
   border-radius: 4px;
   margin-top: 2px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .finance-rate {
   display: flex;
@@ -1321,14 +1062,14 @@ onMounted(async () => {
   margin-bottom: 8px;
 }
 .rate-num {
-  font-size: 32px;
+  font-size: 24px;
   font-weight: 800;
   color: var(--brand);
   line-height: 1;
 }
-.rate-unit { color: var(--brand); font-size: 14px; font-weight: 600; }
-.rate-label { color: var(--muted); font-size: 12px; margin-left: 8px; }
-.finance-desc { font-size: 12px; color: var(--muted); margin-bottom: 12px; }
+.rate-unit { color: var(--brand); font-size: 12px; font-weight: 600; }
+.rate-label { color: var(--muted); font-size: 11px; margin-left: 6px; }
+.finance-desc { font-size: 11px; color: var(--muted); margin-bottom: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .finance-btn {
   width: 100%;
   padding: 8px;
@@ -1422,13 +1163,38 @@ onMounted(async () => {
   align-items: center;
   gap: 6px;
 }
-.news-main-img {
+.news-carousel {
+  position: relative;
   height: 160px;
+  margin-bottom: 12px;
+}
+.news-slide {
+  position: absolute;
+  inset: 0;
   border-radius: 8px;
   background-size: cover;
   background-position: center;
-  margin-bottom: 12px;
+  opacity: 0;
+  transition: opacity 0.6s;
 }
+.news-slide.active { opacity: 1; }
+.news-dots {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  display: flex;
+  gap: 6px;
+  padding: 5px 7px;
+  background: rgba(0, 0, 0, 0.3);
+}
+.news-dot {
+  width: 14px;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.news-dot.on { background: #fff; }
 .news-title-text {
   margin: 0 0 8px;
   font-size: 16px;
@@ -1489,5 +1255,189 @@ onMounted(async () => {
   font-size: 12px;
   color: var(--muted);
   flex-shrink: 0;
+  min-width: 48px;
+  text-align: right;
+}
+
+/* ========== 顶部三栏：分类 / 轮播 / 天气节气 ========== */
+.hero-banner {
+  margin-bottom: 28px;
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: 240px 1fr 290px;
+  gap: 14px;
+  height: 460px;
+}
+
+/* 左：分类菜单 */
+.hero-cats {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.cats-head {
+  padding: 16px 18px 10px;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.cat-link {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 18px;
+  color: #495057;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.15s;
+  border-top: 1px solid #f8f5f0;
+}
+.cat-ico { color: var(--brand-accent, #f5a623); flex-shrink: 0; }
+.cat-name { flex: 1; }
+.cat-arrow { opacity: 0; transition: opacity 0.15s; color: var(--brand); }
+.cat-link:hover {
+  background: #fffaf0;
+  color: var(--brand);
+  font-weight: 600;
+}
+.cat-link:hover .cat-arrow { opacity: 1; }
+
+/* 中：商品轮播 */
+.hero-carousel {
+  height: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f1ede4;
+}
+.hero-slide {
+  position: relative;
+  height: 100%;
+  cursor: pointer;
+}
+.hero-slide-img {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  transition: transform 0.5s;
+}
+.hero-slide:hover .hero-slide-img { transform: scale(1.03); }
+.hero-slide-cap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 44px 22px 18px;
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.62), transparent);
+  color: #fff;
+}
+.cap-name {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  max-width: 480px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cap-origin {
+  font-size: 12px;
+  opacity: 0.85;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 5px;
+}
+.cap-price { color: #ffd59e; font-size: 15px; }
+.cap-price b { font-size: 26px; font-weight: 800; margin-left: 2px; }
+
+/* 右：天气 + 节气 */
+.hero-side {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-height: 0;
+}
+.side-block {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+}
+.side-block:first-child { flex: 1.35; }
+.side-block:last-child { flex: 1; }
+.side-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 6px;
+}
+.side-ico { color: var(--brand); }
+.city-select { margin-left: auto; width: 104px; }
+.weather-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  text-align: center;
+}
+.w-ico { color: var(--brand-accent, #f5a623); }
+.w-temp { font-size: 34px; font-weight: 800; color: var(--ink); line-height: 1.1; }
+.w-temp span { font-size: 15px; font-weight: 500; color: var(--muted); margin-left: 2px; }
+.w-desc { font-size: 14px; color: #495057; }
+.w-meta { font-size: 11px; color: var(--muted); margin-top: 4px; }
+.weather-empty {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.term-cur {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 2px;
+}
+.term-name {
+  font-size: 26px;
+  font-weight: 800;
+  color: var(--brand);
+  font-family: 'STZhongsong', '华文中宋', 'SimSun', serif;
+}
+.term-since { font-size: 12px; color: var(--muted); }
+.term-next {
+  font-size: 12px;
+  color: #495057;
+  background: #fffaf0;
+  border: 1px dashed #ecd9b0;
+  padding: 8px 10px;
+}
+
+.recommend-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--brand);
+  margin-bottom: 14px;
 }
 </style>

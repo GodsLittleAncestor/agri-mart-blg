@@ -212,13 +212,19 @@ function fmt(v) {
 
 function buildGallery() {
   const arr = []
-  if (product.value.picture) arr.push(product.value.picture)
+  /* 商品图支持逗号分隔多图，全部进入图库 */
+  if (product.value.picture) {
+    for (const p of product.value.picture.split(',')) {
+      const t = p.trim()
+      if (t && !arr.includes(t)) arr.push(t)
+    }
+  }
   if (trace.value) {
     const nodes = trace.value.nodes || []
     for (const n of nodes) {
       const pic = n.node?.picture || n.node?.image || n.node?.img
       if (pic && !arr.includes(pic)) arr.push(pic)
-      if (arr.length >= 4) break
+      if (arr.length >= 6) break
     }
   }
   gallery.value = arr

@@ -9,6 +9,13 @@
         ORDER BY ship_start ASC
     </select>
 
+    <!-- 时令商城：全部已审核档期（含已截止/已上市），供按月浏览 -->
+    <select id="selectAllVisible" resultType="com.qst.crop.entity.SeasonSlot">
+        SELECT * FROM tb_season_slot
+        WHERE status IN (2, 3, 4)
+        ORDER BY ship_start ASC
+    </select>
+
     <select id="selectByFarmer" resultType="com.qst.crop.entity.SeasonSlot">
         SELECT * FROM tb_season_slot WHERE farmer_name = #{farmerName} ORDER BY slot_open DESC
     </select>
